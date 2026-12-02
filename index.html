@@ -1183,6 +1183,7 @@ let currentLoveCount = 21, myAvatarPhotoUrl = localStorage.getItem('vibepulse_av
 let selectedCoinSku = null, selectedVideoIdToPromote = null, digitalGoodsService = null;
 let currentVisitedUser = { name: "Creator", avatar: "", uid: "" };
 let activeIncomingPkInviteId = null;
+let isPurchasingCoins = false;
 const offensiveWordsList = ["badword", "spam", "abuse", "scam", "hate", "toxic"];
 
 window.addEventListener('offline', () => showOfflineFallbackScreen());
@@ -1234,6 +1235,19 @@ function getDeviceUser() {
 }
 const myDevice = getDeviceUser();
 
+async function ensureDigitalGoodsReady() {
+  if (digitalGoodsService) return digitalGoodsService;
+  if ('getDigitalGoodsService' in window && typeof window.getDigitalGoodsService === 'function') {
+    try {
+      digitalGoodsService = await window.getDigitalGoodsService('https://play.google.com/billing');
+      return digitalGoodsService;
+    } catch (e) {
+      console.warn("getDigitalGoodsService unavailable:", e);
+    }
+  }
+  return null;
+}
+
 try {
   if (typeof firebase !== 'undefined') {
     if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
@@ -1243,7 +1257,7 @@ try {
       if (user) {
         currentUser = user;
         localStorage.setItem('vibepulse_uid', user.uid);
-        localStorage.setItem('vibepulse_name', user.displayName || user.email.split('@')[0]);
+        localStorage.setItem('vibepulse_name', user.displayName || (user.email ? user.email.split('@')[0] : localStorage.getItem('vibepulse_name') || 'Creator'));
       }
       renderAllAvatars();
       loadUgcVideoFeed();
@@ -1273,12 +1287,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   const savedTheme = localStorage.getItem('vibepulse_theme') || 'dark';
   if (savedTheme === 'light') document.documentElement.setAttribute('data-theme', 'light');
 
-  // Initialize Google Play Digital Goods API
-  if ('getDigitalGoodsService' in window) {
-    try {
-      digitalGoodsService = await window.getDigitalGoodsService('https://play.google.com/billing');
-    } catch(e) {}
-  }
+  await ensureDigitalGoodsReady();
 
   const audio = document.getElementById('radio-audio');
   if (audio) {
@@ -1350,18 +1359,20 @@ function uploadProfileAvatar(input) {
 
 function handleUserSignIn() {
   const email = prompt("Enter email for Sign In / Sign Up:");
-  if (email && auth) {
+  if (!email || !email.trim()) return;
+  const cleanName = email.trim().split('@')[0];
+  if (auth) {
     auth.signInAnonymously().then(() => {
-      localStorage.setItem('vibepulse_name', email.split('@')[0]);
+      localStorage.setItem('vibepulse_name', cleanName);
       renderAllAvatars();
       syncUserProfileToDb();
       alert("Signed in successfully!");
     }).catch(err => alert(err.message));
   } else {
-    localStorage.setItem('vibepulse_name', "Creator_Pro");
+    localStorage.setItem('vibepulse_name', cleanName);
     renderAllAvatars();
     syncUserProfileToDb();
-    alert("Signed in as Creator_Pro");
+    alert(`Signed in as ${cleanName}`);
   }
 }
 
@@ -2211,62 +2222,114 @@ function renderCoinStoreGrid() {
   });
 }
 
-// --- GOOGLE PLAY BILLING REPLACEMENT FOR LEMON SQUEEZY ---
+// --- GOOGLE PLAY BILLING FLOW ---
 async function executeGooglePlayRecharge() {
+  if (isPurchasingCoins) return;
   const pkg = coinPackages.find(p => p.sku === selectedCoinSku);
   if (!pkg) { alert("Please select a coin package first."); return; }
 
-  // If running inside Android TWA / Google Play Billing Web API context
-  if (digitalGoodsService && window.PaymentRequest) {
-    try {
+  isPurchasingCoins = true;
+  try {
+    const service = await ensureDigitalGoodsReady();
+
+    if (service && window.PaymentRequest) {
+      let detailsList = [];
+      try {
+        if (typeof service.getDetails === 'function') {
+          detailsList = await service.getDetails([pkg.sku]);
+        }
+      } catch (detailErr) {
+        console.warn("Could not fetch Play SKU details:", detailErr);
+      }
+
+      const playItem = Array.isArray(detailsList) && detailsList.length > 0 ? detailsList[0] : null;
+      const numericFallback = parseInt(pkg.priceVnd.replace(/[^0-9]/g, ''), 10) || 0;
+      const currency = (playItem && playItem.price && playItem.price.currency) ? playItem.price.currency : 'VND';
+      const amountValue = (playItem && playItem.price && playItem.price.value !== undefined)
+        ? String(playItem.price.value)
+        : String(numericFallback);
+
       const paymentMethodData = [{
         supportedMethods: 'https://play.google.com/billing',
         data: { sku: pkg.sku }
       }];
       const paymentDetails = {
-        total: { label: `${pkg.coins} Coins`, amount: { currency: 'VND', value: pkg.priceVnd.replace(/[^0-9]/g, '') } }
+        total: {
+          label: `${pkg.coins} Coins`,
+          amount: { currency, value: amountValue }
+        }
       };
-      
+
       const request = new PaymentRequest(paymentMethodData, paymentDetails);
       const response = await request.show();
-      const purchaseToken = response.details.purchaseToken;
-      await response.complete('success');
+      const purchaseToken = (response && response.details && response.details.purchaseToken)
+        ? response.details.purchaseToken
+        : ('play_token_' + Date.now());
+
+      if (typeof response.complete === 'function') {
+        await response.complete('success');
+      }
+
+      if (typeof service.acknowledge === 'function') {
+        try {
+          await service.acknowledge(purchaseToken, 'repeatable');
+        } catch (ackErr) {
+          console.warn("DigitalGoods acknowledge note:", ackErr);
+        }
+      }
 
       await creditUserCoins(pkg.coins, purchaseToken);
       alert(`🎉 Successfully purchased ${pkg.coins} Coins via Google Play Billing!`);
       closeTikTokModal('shop-modal');
       return;
-    } catch(err) {
-      console.warn("PaymentRequest cancelled or unavailable:", err);
     }
-  }
 
-  // Sandbox / Test Simulator Fallback
-  const testRecharge = confirm(
-    `[Google Play Billing Sandbox Mode]\n\n` +
-    `• Package: ${pkg.coins} Coins (${pkg.priceVnd})\n` +
-    `• Click [OK] to simulate instant purchase credit.`
-  );
+    // Sandbox / Test Simulator Fallback when Digital Goods / PaymentRequest is not exposed by wrapper
+    const testRecharge = confirm(
+      `[Google Play Billing Sandbox Mode]\n\n` +
+      `• Package: ${pkg.coins} Coins (${pkg.priceVnd})\n` +
+      `• Click [OK] to simulate instant purchase credit.`
+    );
 
-  if (testRecharge) {
-    await creditUserCoins(pkg.coins, 'simulated_play_token_' + Date.now());
-    alert(`🎉 Sandbox Test: Successfully credited ${pkg.coins} Coins to your account!`);
-    closeTikTokModal('shop-modal');
+    if (testRecharge) {
+      await creditUserCoins(pkg.coins, 'simulated_play_token_' + Date.now());
+      alert(`🎉 Sandbox Test: Successfully credited ${pkg.coins} Coins to your account!`);
+      closeTikTokModal('shop-modal');
+    }
+  } catch (err) {
+    if (err && err.name === 'AbortError') {
+      alert("Purchase cancelled.");
+    } else {
+      console.warn("Google Play Billing flow error:", err);
+      alert("Google Play Billing is not available in this wrapper yet. Using sandbox test or update your Android billing bridge.");
+    }
+  } finally {
+    isPurchasingCoins = false;
   }
 }
 
 async function creditUserCoins(coinsToAdd, token) {
   const myUid = currentUser ? currentUser.uid : myDevice.uid;
+  const amount = parseInt(coinsToAdd, 10) || 0;
+  if (amount <= 0) return;
+
   if (db) {
-    await db.collection("users").doc(myUid).set({
-      coins: firebase.firestore.FieldValue.increment(coinsToAdd),
-      lastPurchaseToken: token
-    }, { merge: true });
+    const userRef = db.collection("users").doc(myUid);
+    await db.runTransaction(async (tx) => {
+      const snap = await tx.get(userRef);
+      const prevCoins = (snap.exists && typeof snap.data().coins === 'number') ? snap.data().coins : 0;
+      tx.set(userRef, {
+        coins: prevCoins + amount,
+        lastPurchaseToken: token,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      }, { merge: true });
+    });
     fetchUserWalletBalance();
   } else {
-    let current = parseInt(localStorage.getItem('local_coins') || '0') + coinsToAdd;
+    let current = (parseInt(localStorage.getItem('local_coins') || '0', 10) || 0) + amount;
     localStorage.setItem('local_coins', current);
-    document.getElementById('wallet-coins-count').innerText = `🪙 ${current}`;
+    const walletEl = document.getElementById('wallet-coins-count');
+    if (walletEl) walletEl.innerText = `🪙 ${current}`;
   }
 }
 
