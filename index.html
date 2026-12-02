@@ -793,6 +793,36 @@ body {
 .btn-danger { background: #ef4444; color: white; }
 .input-field { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #3f3f46; background: #09090b; color: white; font-size: 0.82rem; pointer-events: auto !important; outline: none; }
 
+.free-gifts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.free-gift-card {
+  background: #27272a;
+  border: 1px solid #3f3f46;
+  border-radius: 10px;
+  padding: 10px 8px;
+  text-align: center;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  pointer-events: auto !important;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.free-gift-card:active {
+  transform: scale(0.97);
+  border-color: var(--accent-cyan);
+}
+
+.free-gift-icon { font-size: 1.4rem; }
+.free-gift-name { font-size: 0.75rem; font-weight: bold; color: #fff; }
+.free-gift-tag { font-size: 0.62rem; color: var(--accent-green); font-weight: bold; }
+
 #effect-overlay {
   position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 150; display: flex; justify-content: center; align-items: center; font-size: 4rem; transition: all 0.5s ease; opacity: 0;
 }
@@ -805,7 +835,7 @@ body {
 <!-- Left-Side Floating Controls -->
 <div class="left-side-floating-controls">
   <button class="floating-side-icon-btn" onclick="triggerLoveReaction()" title="Love ❤️">❤️<span class="count-badge" id="left-love-counter-display">21</span></button>
-  <button class="floating-side-icon-btn" onclick="sendFreeRose()" title="Free Friendly Rose 🌹">🌹<span class="count-badge" id="left-rose-counter-display">0</span></button>
+  <button class="floating-side-icon-btn" onclick="openFreeGiftsModal()" title="Free Friendly Roses & Gifts 🌹">🌹<span class="count-badge" id="left-rose-counter-display">0</span></button>
   <button class="floating-side-icon-btn" onclick="triggerLaughEffect()" title="Laugh 😂">😂</button>
   <button class="floating-side-icon-btn" onclick="openDuetModal()" title="Duet 👥">👥</button>
 </div>
@@ -836,7 +866,7 @@ body {
     <button class="menu-item-btn" onclick="startLiveCamera(); toggleFeatureMenu();">🔴 Go Live & PK Battle</button>
     <button class="menu-item-btn" onclick="openVideoCallModal(); toggleFeatureMenu();">📞 Voice & Video Call</button>
     <button class="menu-item-btn" onclick="triggerAction('jukebox'); toggleFeatureMenu();">🎵 YouTube Jukebox</button>
-    <button class="menu-item-btn" onclick="sendFreeRose(); toggleFeatureMenu();">🌹 Send Free Friendly Rose (<span id="menu-rose-count">0</span>)</button>
+    <button class="menu-item-btn" onclick="openFreeGiftsModal(); toggleFeatureMenu();">🌹 Free Roses & Gifts (<span id="menu-rose-count">0</span>)</button>
     <button class="menu-item-btn" onclick="openTikTokModal('profile-modal'); toggleFeatureMenu();">👤 Profile & Auth Settings</button>
     <button class="menu-item-btn" onclick="toggleThemeMode(); toggleFeatureMenu();">🌓 Toggle Dark / Light Theme</button>
 
@@ -896,11 +926,24 @@ body {
 
 <nav class="bottom-nav">
   <button class="nav-item active" onclick="switchTab('feed')">🏠<span>Home</span></button>
-  <button class="nav-item" onclick="sendFreeRose()">🌹<span>Rose</span></button>
+  <button class="nav-item" onclick="openFreeGiftsModal()">🌹<span>Gifts</span></button>
   <button class="btn-plus-tiktok" onclick="openTikTokModal('plus-modal')"><span class="btn-plus-icon">+</span></button>
   <button class="nav-item" onclick="openGlobalChatTab()">💬<span>Chat</span></button>
   <button class="nav-item" onclick="openTikTokModal('profile-modal')">👤<span>Profile</span></button>
 </nav>
+
+<!-- Free Friendly Roses & Gifts Modal -->
+<div class="tiktok-modal" id="free-gifts-modal" onclick="if(event.target === this) closeTikTokModal('free-gifts-modal')">
+  <div class="modal-body-container">
+    <div class="modal-header">
+      <span>🌹 Free Friendly Roses &amp; Gifts</span>
+      <span class="modal-close" onclick="closeTikTokModal('free-gifts-modal')">✕</span>
+    </div>
+    <p style="font-size:0.74rem; color:#a1a1aa;">Tap any rose or friendly gift below to send it for free—just fun social vibes!</p>
+    <div class="free-gifts-grid" id="free-gifts-picker-grid"></div>
+    <button class="btn btn-primary" onclick="sendFreeRose('Classic Rose', '🌹'); closeTikTokModal('free-gifts-modal');">🌹 Quick Send Classic Rose</button>
+  </div>
+</div>
 
 <!-- MODALS -->
 <div class="tiktok-modal" id="plus-modal" onclick="if(event.target === this) closeTikTokModal('plus-modal')">
@@ -1062,10 +1105,10 @@ body {
         <div><div style="font-weight: bold; font-size: 0.88rem;" id="visited-stat-likes">48.1K</div><div style="font-size: 0.62rem; color: #a1a1aa;">Likes</div></div>
       </div>
 
-      <div style="display:flex; justify-content:center; gap:10px; margin-top:10px;">
-        <button class="btn btn-primary" style="padding:6px 14px; font-size:0.75rem;" id="visited-follow-btn" onclick="toggleFollowVisitedUser()">Follow</button>
-        <button class="btn btn-secondary" style="padding:6px 14px; font-size:0.75rem;" onclick="sendFreeRose()">🌹 Free Rose</button>
-        <button class="btn btn-secondary" style="padding:6px 14px; font-size:0.75rem;" onclick="openVideoCallModal()">📞 Call</button>
+      <div style="display:flex; justify-content:center; gap:8px; margin-top:10px; flex-wrap:wrap;">
+        <button class="btn btn-primary" style="padding:6px 12px; font-size:0.75rem;" id="visited-follow-btn" onclick="toggleFollowVisitedUser()">Follow</button>
+        <button class="btn btn-secondary" style="padding:6px 12px; font-size:0.75rem;" onclick="openFreeGiftsModal()">🌹 Free Gifts</button>
+        <button class="btn btn-secondary" style="padding:6px 12px; font-size:0.75rem;" onclick="openVideoCallModal()">📞 Call</button>
       </div>
     </div>
     <div style="border-top:1px solid #27272a; padding-top:8px;">
@@ -1093,7 +1136,7 @@ body {
       <div style="display: flex; justify-content: center; gap: 20px; margin-top: 10px; background: rgba(255,255,255,0.04); padding: 8px; border-radius: 8px;">
         <div><div style="font-weight: bold; font-size: 0.88rem;" id="stat-following">128</div><div style="font-size: 0.62rem; color: #a1a1aa;">Following</div></div>
         <div><div style="font-weight: bold; font-size: 0.88rem;" id="stat-followers">1.4K</div><div style="font-size: 0.62rem; color: #a1a1aa;">Followers</div></div>
-        <div><div style="font-weight: bold; font-size: 0.88rem;" id="stat-roses">0</div><div style="font-size: 0.62rem; color: #a1a1aa;">Roses 🌹</div></div>
+        <div><div style="font-weight: bold; font-size: 0.88rem;" id="stat-roses">0</div><div style="font-size: 0.62rem; color: #a1a1aa;">Free Gifts 🌹</div></div>
       </div>
     </div>
 
@@ -1135,6 +1178,17 @@ let myAvatarPhotoUrl = localStorage.getItem('vibepulse_avatar') || "";
 let currentVisitedUser = { name: "Creator", avatar: "", uid: "" };
 let activeIncomingPkInviteId = null;
 const offensiveWordsList = ["badword", "spam", "abuse", "scam", "hate", "toxic"];
+
+const freeFriendlyGifts = [
+  { id: 'classic_rose', name: 'Classic Rose', icon: '🌹', vibe: 'Friendly Rose' },
+  { id: 'pink_blossom', name: 'Pink Blossom', icon: '🌸', vibe: 'Sweet Vibe' },
+  { id: 'sunflower', name: 'Sunny Cheer', icon: '🌻', vibe: 'Good Energy' },
+  { id: 'tulip_hug', name: 'Spring Tulip', icon: '🌷', vibe: 'Warm Hug' },
+  { id: 'high_five', name: 'High Five', icon: '🙌', vibe: 'Respect' },
+  { id: 'party_pop', name: 'Party Popper', icon: '🎉', vibe: 'Celebration' },
+  { id: 'shooting_star', name: 'Shooting Star', icon: '🌟', vibe: 'Spotlight' },
+  { id: 'friendship_crown', name: 'Buddy Crown', icon: '👑', vibe: 'Top Friend' }
+];
 
 window.addEventListener('offline', () => showOfflineFallbackScreen());
 window.addEventListener('online', () => loadUgcVideoFeed());
@@ -1178,10 +1232,35 @@ function renderRoseCounters() {
   if (profRose) profRose.innerText = currentRoseCount;
 }
 
-function sendFreeRose() {
+function renderFreeGiftsPicker() {
+  const grid = document.getElementById('free-gifts-picker-grid');
+  if (!grid) return;
+  grid.innerHTML = '';
+  freeFriendlyGifts.forEach(gift => {
+    const card = document.createElement('div');
+    card.className = 'free-gift-card';
+    card.onclick = () => {
+      sendFreeRose(gift.name, gift.icon);
+      closeTikTokModal('free-gifts-modal');
+    };
+    card.innerHTML = `
+      <div class="free-gift-icon">${gift.icon}</div>
+      <div class="free-gift-name">${gift.name}</div>
+      <div class="free-gift-tag">FREE • ${gift.vibe}</div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function openFreeGiftsModal() {
+  renderFreeGiftsPicker();
+  openTikTokModal('free-gifts-modal');
+}
+
+function sendFreeRose(giftName = "Friendly Rose", giftIcon = "🌹") {
   currentRoseCount++;
   renderRoseCounters();
-  triggerScreenEffect("🌹");
+  triggerScreenEffect(giftIcon);
   const targetName = currentVisitedUser && currentVisitedUser.name ? currentVisitedUser.name : "a friend";
   const myUid = currentUser ? currentUser.uid : myDevice.uid;
   if (db) {
@@ -1194,7 +1273,7 @@ function sendFreeRose() {
     const myName = localStorage.getItem('vibepulse_name') || "Guest";
     const bubble = document.createElement('div');
     bubble.className = 'chat-bubble';
-    bubble.innerHTML = `🌹 <b>@${myName}</b> sent a free friendly rose to <b>@${targetName}</b>!`;
+    bubble.innerHTML = `${giftIcon} <b>@${myName}</b> sent a free <b>${giftName}</b> to <b>@${targetName}</b>!`;
     chatFeed.appendChild(bubble);
     chatFeed.scrollTop = chatFeed.scrollHeight;
   }
@@ -1213,6 +1292,7 @@ try {
       }
       renderAllAvatars();
       renderRoseCounters();
+      renderFreeGiftsPicker();
       loadUgcVideoFeed();
       loadMyChannelVideos();
       syncUserProfileToDb();
@@ -1230,6 +1310,7 @@ window.addEventListener('DOMContentLoaded', () => {
   }
   renderAllAvatars();
   renderRoseCounters();
+  renderFreeGiftsPicker();
   loadUgcVideoFeed();
   loadMyChannelVideos();
   updateLiveTranslationPreview();
@@ -1442,7 +1523,7 @@ function loadUgcVideoFeed() {
           </div>
           <div class="video-side-actions">
             <button class="video-action-btn" onclick="openCommentsModal('${postId}')">💬<span>Comments</span></button>
-            <button class="video-action-btn" onclick="sendFreeRose()">🌹<span>Free Rose</span></button>
+            <button class="video-action-btn" onclick="openFreeGiftsModal()">🌹<span>Free Gifts</span></button>
             <button class="video-action-btn" onclick="openShareModal('${safeVideoUrl}')">🔗<span>Share</span></button>
             <button class="video-action-btn" onclick="repostCurrentVideo('${safeVideoUrl}', '${safeTitle}')">🔄<span>Repost</span></button>
             <button class="video-action-btn" onclick="openDuetModal('${safeVideoUrl}')">👥<span>Duet</span></button>
@@ -1528,7 +1609,7 @@ function renderSampleFeed(container) {
       </div>
       <div class="video-side-actions">
         <button class="video-action-btn" onclick="openCommentsModal('sample_1')">💬<span>Comments</span></button>
-        <button class="video-action-btn" onclick="sendFreeRose()">🌹<span>Free Rose</span></button>
+        <button class="video-action-btn" onclick="openFreeGiftsModal()">🌹<span>Free Gifts</span></button>
         <button class="video-action-btn" onclick="openShareModal('${sampleUrl}')">🔗<span>Share</span></button>
         <button class="video-action-btn" onclick="repostCurrentVideo('${sampleUrl}', 'Welcome Clip')">🔄<span>Repost</span></button>
         <button class="video-action-btn" onclick="openDuetModal('${sampleUrl}')">👥<span>Duet</span></button>
