@@ -1183,7 +1183,6 @@ let currentLoveCount = 21, myAvatarPhotoUrl = localStorage.getItem('vibepulse_av
 let selectedCoinSku = null, selectedVideoIdToPromote = null, digitalGoodsService = null;
 let currentVisitedUser = { name: "Creator", avatar: "", uid: "" };
 let activeIncomingPkInviteId = null;
-let pendingNativePurchase = null;
 const offensiveWordsList = ["badword", "spam", "abuse", "scam", "hate", "toxic"];
 
 window.addEventListener('offline', () => showOfflineFallbackScreen());
@@ -1235,26 +1234,6 @@ function getDeviceUser() {
 }
 const myDevice = getDeviceUser();
 
-// Native @JavascriptInterface callbacks
-window.onAndroidBillingSuccess = async function(coinsAmount, purchaseToken) {
-  const pkgCoins = coinsAmount || (pendingNativePurchase && pendingNativePurchase.coins) || 0;
-  const token = purchaseToken || ('android_billing_' + Date.now());
-  try {
-    await creditUserCoins(pkgCoins, token);
-    alert(`🎉 Successfully purchased ${pkgCoins} Coins via Google Play Billing!`);
-    closeTikTokModal('shop-modal');
-  } catch (err) {
-    alert("Error crediting coins: " + err.message);
-  } finally {
-    pendingNativePurchase = null;
-  }
-};
-
-window.onAndroidBillingError = function(errorMessage) {
-  pendingNativePurchase = null;
-  alert(errorMessage || "Google Play Billing purchase cancelled or failed.");
-};
-
 try {
   if (typeof firebase !== 'undefined') {
     if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
@@ -1264,7 +1243,7 @@ try {
       if (user) {
         currentUser = user;
         localStorage.setItem('vibepulse_uid', user.uid);
-        localStorage.setItem('vibepulse_name', user.displayName || (user.email ? user.email.split('@')[0] : (localStorage.getItem('vibepulse_name') || 'Creator')));
+        localStorage.setItem('vibepulse_name', user.displayName || user.email.split('@')[0]);
       }
       renderAllAvatars();
       loadUgcVideoFeed();
@@ -2232,42 +2211,12 @@ function renderCoinStoreGrid() {
   });
 }
 
-// --- GOOGLE PLAY BILLING FLOW (NATIVE @JavascriptInterface -> DIGITAL GOODS / PAYMENT REQUEST -> SANDBOX) ---
+// --- GOOGLE PLAY BILLING REPLACEMENT FOR LEMON SQUEEZY ---
 async function executeGooglePlayRecharge() {
   const pkg = coinPackages.find(p => p.sku === selectedCoinSku);
   if (!pkg) { alert("Please select a coin package first."); return; }
 
-  // 1. Check native @JavascriptInterface bridge first
-  if (window.AndroidBilling) {
-    try {
-      pendingNativePurchase = { sku: pkg.sku, coins: pkg.coins };
-      if (typeof window.AndroidBilling.purchaseSku === 'function') {
-        const res = await window.AndroidBilling.purchaseSku(pkg.sku, pkg.coins);
-        if (res && typeof res === 'object' && res.purchaseToken) {
-          await creditUserCoins(pkg.coins, res.purchaseToken);
-          alert(`🎉 Successfully purchased ${pkg.coins} Coins via Google Play Billing!`);
-          closeTikTokModal('shop-modal');
-          pendingNativePurchase = null;
-        }
-        return;
-      }
-      if (typeof window.AndroidBilling.buyCoins === 'function') {
-        window.AndroidBilling.buyCoins(pkg.sku, pkg.coins);
-        return;
-      }
-    } catch (err) {
-      pendingNativePurchase = null;
-      console.warn("AndroidBilling bridge error:", err);
-    }
-  }
-
-  // 2. Digital Goods Service + PaymentRequest second
-  if (!digitalGoodsService && 'getDigitalGoodsService' in window && typeof window.getDigitalGoodsService === 'function') {
-    try {
-      digitalGoodsService = await window.getDigitalGoodsService('https://play.google.com/billing');
-    } catch (e) {}
-  }
-
+  // If running inside Android TWA / Google Play Billing Web API context
   if (digitalGoodsService && window.PaymentRequest) {
     try {
       const paymentMethodData = [{
@@ -2292,7 +2241,7 @@ async function executeGooglePlayRecharge() {
     }
   }
 
-  // 3. Sandbox / Test Simulator Fallback
+  // Sandbox / Test Simulator Fallback
   const testRecharge = confirm(
     `[Google Play Billing Sandbox Mode]\n\n` +
     `• Package: ${pkg.coins} Coins (${pkg.priceVnd})\n` +
