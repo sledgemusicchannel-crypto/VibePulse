@@ -793,6 +793,32 @@ body {
 .btn-danger { background: #ef4444; color: white; }
 .input-field { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #3f3f46; background: #09090b; color: white; font-size: 0.82rem; pointer-events: auto !important; outline: none; }
 
+.gift-categories-bar {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+}
+.gift-categories-bar::-webkit-scrollbar { display: none; }
+
+.gift-cat-pill {
+  background: #27272a;
+  color: #d4d4d8;
+  border: 1px solid #3f3f46;
+  padding: 5px 10px;
+  border-radius: 14px;
+  font-size: 0.66rem;
+  font-weight: bold;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.gift-cat-pill.active {
+  background: var(--accent-pink);
+  color: #fff;
+  border-color: var(--accent-pink);
+}
+
 .free-gifts-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -835,7 +861,7 @@ body {
 <!-- Left-Side Floating Controls -->
 <div class="left-side-floating-controls">
   <button class="floating-side-icon-btn" onclick="triggerLoveReaction()" title="Love ❤️">❤️<span class="count-badge" id="left-love-counter-display">21</span></button>
-  <button class="floating-side-icon-btn" onclick="openFreeGiftsModal()" title="Free Friendly Roses & Gifts 🌹">🌹<span class="count-badge" id="left-rose-counter-display">0</span></button>
+  <button class="floating-side-icon-btn" onclick="openFreeGiftsModal()" title="Free Friendly Roses & Gifts 🎁">🎁<span class="count-badge" id="left-rose-counter-display">0</span></button>
   <button class="floating-side-icon-btn" onclick="triggerLaughEffect()" title="Laugh 😂">😂</button>
   <button class="floating-side-icon-btn" onclick="openDuetModal()" title="Duet 👥">👥</button>
 </div>
@@ -866,18 +892,19 @@ body {
     <button class="menu-item-btn" onclick="startLiveCamera(); toggleFeatureMenu();">🔴 Go Live & PK Battle</button>
     <button class="menu-item-btn" onclick="openVideoCallModal(); toggleFeatureMenu();">📞 Voice & Video Call</button>
     <button class="menu-item-btn" onclick="triggerAction('jukebox'); toggleFeatureMenu();">🎵 YouTube Jukebox</button>
-    <button class="menu-item-btn" onclick="openFreeGiftsModal(); toggleFeatureMenu();">🌹 Free Roses & Gifts (<span id="menu-rose-count">0</span>)</button>
+    <button class="menu-item-btn" onclick="openFreeGiftsModal(); toggleFeatureMenu();">🎁 Free Roses, Coins &amp; Gifts (<span id="menu-rose-count">0</span>)</button>
     <button class="menu-item-btn" onclick="openTikTokModal('profile-modal'); toggleFeatureMenu();">👤 Profile & Auth Settings</button>
     <button class="menu-item-btn" onclick="toggleThemeMode(); toggleFeatureMenu();">🌓 Toggle Dark / Light Theme</button>
 
     <div class="menu-radio-section">
       <div style="font-size:0.7rem; font-weight:bold; color:var(--accent-cyan);">📻 Radio Station Controller</div>
       <select class="radio-select-menu" id="radio-station-select" onchange="changeRadioStation(this.value)">
-        <option value="https://stream.zeno.fm/f3wvbbqmdg8uv">🎧 Lo-Fi Chill Hop</option>
-        <option value="https://stream.zeno.fm/f95a5yt254zuv">📻 90's Retro Hits</option>
-        <option value="https://stream.zeno.fm/0t3z2h05k9duv">🎤 Classic Hip-Hop</option>
-        <option value="https://stream.zeno.fm/3z9h5k9duv0t3">🎶 Smooth R&B Soul</option>
+        <option value="lofi">🎧 Lo-Fi Chill Hop</option>
+        <option value="retro90s">📻 90's Retro Hits</option>
+        <option value="hiphop">🎤 Classic Hip-Hop</option>
+        <option value="rnb">🎶 Smooth R&amp;B Soul</option>
       </select>
+      <div id="radio-status-display" style="font-size:0.62rem; color:#a1a1aa;">Ready</div>
       <div class="radio-controls-row">
         <button class="radio-control-btn" id="radio-play-btn" onclick="toggleRadio()">▶ Play</button>
         <button class="radio-control-btn" onclick="stopRadio()">⏹ Stop</button>
@@ -926,22 +953,48 @@ body {
 
 <nav class="bottom-nav">
   <button class="nav-item active" onclick="switchTab('feed')">🏠<span>Home</span></button>
-  <button class="nav-item" onclick="openFreeGiftsModal()">🌹<span>Gifts</span></button>
+  <button class="nav-item" onclick="openFreeGiftsModal()">🎁<span>Gifts</span></button>
   <button class="btn-plus-tiktok" onclick="openTikTokModal('plus-modal')"><span class="btn-plus-icon">+</span></button>
   <button class="nav-item" onclick="openGlobalChatTab()">💬<span>Chat</span></button>
   <button class="nav-item" onclick="openTikTokModal('profile-modal')">👤<span>Profile</span></button>
 </nav>
 
-<!-- Free Friendly Roses & Gifts Modal -->
+<!-- Free Friendly Roses, Coins & Gifts Modal -->
 <div class="tiktok-modal" id="free-gifts-modal" onclick="if(event.target === this) closeTikTokModal('free-gifts-modal')">
   <div class="modal-body-container">
     <div class="modal-header">
-      <span>🌹 Free Friendly Roses &amp; Gifts</span>
+      <span>🎁 Free Friendly Roses, Coins &amp; Gifts</span>
       <span class="modal-close" onclick="closeTikTokModal('free-gifts-modal')">✕</span>
     </div>
-    <p style="font-size:0.74rem; color:#a1a1aa;">Tap any rose or friendly gift below to send it for free—just fun social vibes!</p>
+    <p style="font-size:0.72rem; color:#a1a1aa;">100% free fun chat &amp; stream gifts—no real money or cash-out.</p>
+    <div class="gift-categories-bar">
+      <button type="button" class="gift-cat-pill active" onclick="filterGiftCategory('all', this)">All</button>
+      <button type="button" class="gift-cat-pill" onclick="filterGiftCategory('roses', this)">🌹 Roses</button>
+      <button type="button" class="gift-cat-pill" onclick="filterGiftCategory('coins', this)">🪙 Coins</button>
+      <button type="button" class="gift-cat-pill" onclick="filterGiftCategory('animals', this)">🐾 Animals &amp; Birds</button>
+      <button type="button" class="gift-cat-pill" onclick="filterGiftCategory('rides', this)">🚗 Cars &amp; Jets</button>
+      <button type="button" class="gift-cat-pill" onclick="filterGiftCategory('villas', this)">🏡 Villas</button>
+    </div>
     <div class="free-gifts-grid" id="free-gifts-picker-grid"></div>
-    <button class="btn btn-primary" onclick="sendFreeRose('Classic Rose', '🌹'); closeTikTokModal('free-gifts-modal');">🌹 Quick Send Classic Rose</button>
+    <button class="btn btn-primary" onclick="sendFreeRose('Classic Rose', '🌹'); closeTikTokModal('free-gifts-modal');">🌹 Quick Send Free Rose</button>
+  </div>
+</div>
+
+<!-- Account Create / Sign In Modal -->
+<div class="tiktok-modal" id="auth-account-modal" onclick="if(event.target === this) closeTikTokModal('auth-account-modal')">
+  <div class="modal-body-container">
+    <div class="modal-header">
+      <span>🔑 Create Account or Sign In</span>
+      <span class="modal-close" onclick="closeTikTokModal('auth-account-modal')">✕</span>
+    </div>
+    <input type="text" class="input-field" id="auth-username-input" placeholder="Creator Handle / Display Name (e.g., MrSledge)">
+    <input type="email" class="input-field" id="auth-email-input" placeholder="Email Address">
+    <input type="password" class="input-field" id="auth-password-input" placeholder="Password (6+ characters)">
+    <div style="display:flex; gap:8px;">
+      <button type="button" class="btn btn-primary" style="flex:1;" onclick="submitCreateAccount()">✨ Create Account</button>
+      <button type="button" class="btn btn-secondary" style="flex:1;" onclick="submitEmailSignIn()">🔓 Sign In</button>
+    </div>
+    <button type="button" class="btn btn-secondary" onclick="submitQuickCreatorLogin()">⚡ Quick Creator Sign-In</button>
   </div>
 </div>
 
@@ -1099,15 +1152,15 @@ body {
       <strong style="color:#fff; font-size:1.05rem;" id="visited-name-display">Creator</strong>
       <div style="font-size:0.72rem; color:var(--accent-cyan);" id="visited-region-display">Vietnam 🇻🇳</div>
 
-      <div style="display: flex; justify-content: center; gap: 20px; margin-top: 10px; background: rgba(255,255,255,0.04); padding: 8px; border-radius: 8px;">
+      <div style="display: flex; justify-content: center; gap: 16px; margin-top: 10px; background: rgba(255,255,255,0.04); padding: 8px; border-radius: 8px;">
         <div><div style="font-weight: bold; font-size: 0.88rem;" id="visited-stat-following">94</div><div style="font-size: 0.62rem; color: #a1a1aa;">Following</div></div>
         <div><div style="font-weight: bold; font-size: 0.88rem;" id="visited-stat-followers">3.2K</div><div style="font-size: 0.62rem; color: #a1a1aa;">Followers</div></div>
-        <div><div style="font-weight: bold; font-size: 0.88rem;" id="visited-stat-likes">48.1K</div><div style="font-size: 0.62rem; color: #a1a1aa;">Likes</div></div>
+        <div><div style="font-weight: bold; font-size: 0.88rem;" id="visited-stat-visitors">1</div><div style="font-size: 0.62rem; color: #a1a1aa;">Visitors 👁️</div></div>
       </div>
 
       <div style="display:flex; justify-content:center; gap:8px; margin-top:10px; flex-wrap:wrap;">
         <button class="btn btn-primary" style="padding:6px 12px; font-size:0.75rem;" id="visited-follow-btn" onclick="toggleFollowVisitedUser()">Follow</button>
-        <button class="btn btn-secondary" style="padding:6px 12px; font-size:0.75rem;" onclick="openFreeGiftsModal()">🌹 Free Gifts</button>
+        <button class="btn btn-secondary" style="padding:6px 12px; font-size:0.75rem;" onclick="openFreeGiftsModal()">🎁 Free Gifts</button>
         <button class="btn btn-secondary" style="padding:6px 12px; font-size:0.75rem;" onclick="openVideoCallModal()">📞 Call</button>
       </div>
     </div>
@@ -1133,10 +1186,10 @@ body {
       <strong style="color:#fff; font-size:1.05rem;" id="profile-card-name">Guest</strong>
       <div style="font-size:0.72rem; color:#a1a1aa;" id="profile-card-uid">ID: -</div>
 
-      <div style="display: flex; justify-content: center; gap: 20px; margin-top: 10px; background: rgba(255,255,255,0.04); padding: 8px; border-radius: 8px;">
+      <div style="display: flex; justify-content: center; gap: 14px; margin-top: 10px; background: rgba(255,255,255,0.04); padding: 8px; border-radius: 8px;">
         <div><div style="font-weight: bold; font-size: 0.88rem;" id="stat-following">128</div><div style="font-size: 0.62rem; color: #a1a1aa;">Following</div></div>
-        <div><div style="font-weight: bold; font-size: 0.88rem;" id="stat-followers">1.4K</div><div style="font-size: 0.62rem; color: #a1a1aa;">Followers</div></div>
-        <div><div style="font-weight: bold; font-size: 0.88rem;" id="stat-roses">0</div><div style="font-size: 0.62rem; color: #a1a1aa;">Free Gifts 🌹</div></div>
+        <div><div style="font-weight: bold; font-size: 0.88rem;" id="stat-visitors">1</div><div style="font-size: 0.62rem; color: #a1a1aa;">Visitors 👁️</div></div>
+        <div><div style="font-weight: bold; font-size: 0.88rem;" id="stat-roses">0</div><div style="font-size: 0.62rem; color: #a1a1aa;">Free Gifts 🎁</div></div>
       </div>
     </div>
 
@@ -1155,7 +1208,7 @@ body {
     <button class="btn btn-secondary" onclick="toggleThemeMode()">🌓 Toggle Dark / Light Theme</button>
 
     <div style="border-top: 1px solid #27272a; padding-top: 10px; display: flex; gap: 8px;">
-      <button class="btn btn-secondary" style="flex:1;" onclick="handleUserSignIn()">🔑 Sign In / Sign Up</button>
+      <button class="btn btn-secondary" style="flex:1;" onclick="handleUserSignIn()">🔑 Create / Sign In</button>
       <button class="btn btn-danger" style="flex:1;" onclick="handleUserSignOut()">🚪 Sign Out</button>
     </div>
   </div>
@@ -1174,21 +1227,53 @@ const firebaseConfig = {
 let auth = null, db = null, currentUser = null, chatMessagesUnsubscribe = null, pkInviteUnsubscribe = null;
 let activeCommentVideoId = null, feedUnsubscribe = null, channelVideosUnsubscribe = null, currentActivePostId = null, currentShareUrl = "";
 let currentLoveCount = 21, currentRoseCount = parseInt(localStorage.getItem('vibepulse_roses') || '0', 10) || 0;
+let myVisitorsCount = parseInt(localStorage.getItem('vibepulse_visitors') || '1', 10) || 1;
 let myAvatarPhotoUrl = localStorage.getItem('vibepulse_avatar') || "";
-let currentVisitedUser = { name: "Creator", avatar: "", uid: "" };
+let currentVisitedUser = { name: "Creator", avatar: "", uid: "", visitors: 1 };
 let activeIncomingPkInviteId = null;
+let selectedGiftCategory = 'all';
+let radioSynthTimer = null;
 const offensiveWordsList = ["badword", "spam", "abuse", "scam", "hate", "toxic"];
 
 const freeFriendlyGifts = [
-  { id: 'classic_rose', name: 'Classic Rose', icon: '🌹', vibe: 'Friendly Rose' },
-  { id: 'pink_blossom', name: 'Pink Blossom', icon: '🌸', vibe: 'Sweet Vibe' },
-  { id: 'sunflower', name: 'Sunny Cheer', icon: '🌻', vibe: 'Good Energy' },
-  { id: 'tulip_hug', name: 'Spring Tulip', icon: '🌷', vibe: 'Warm Hug' },
-  { id: 'high_five', name: 'High Five', icon: '🙌', vibe: 'Respect' },
-  { id: 'party_pop', name: 'Party Popper', icon: '🎉', vibe: 'Celebration' },
-  { id: 'shooting_star', name: 'Shooting Star', icon: '🌟', vibe: 'Spotlight' },
-  { id: 'friendship_crown', name: 'Buddy Crown', icon: '👑', vibe: 'Top Friend' }
+  { id: 'classic_rose', name: 'Classic Rose', icon: '🌹', cat: 'roses', vibe: 'Friendly Rose' },
+  { id: 'pink_blossom', name: 'Pink Blossom', icon: '🌸', cat: 'roses', vibe: 'Sweet Vibe' },
+  { id: 'sunflower', name: 'Sunny Cheer', icon: '🌻', cat: 'roses', vibe: 'Good Energy' },
+  { id: 'tulip_hug', name: 'Spring Tulip', icon: '🌷', cat: 'roses', vibe: 'Warm Hug' },
+  { id: 'gold_coins', name: 'Fun Coin Pack', icon: '🪙', cat: 'coins', vibe: 'Free Coins' },
+  { id: 'money_bag', name: 'Joy Sack', icon: '💰', cat: 'coins', vibe: 'Play Money' },
+  { id: 'lucky_panda', name: 'Lucky Panda', icon: '🐼', cat: 'animals', vibe: 'Cute Animal' },
+  { id: 'golden_eagle', name: 'Sky Eagle', icon: '🦅', cat: 'animals', vibe: 'Cool Bird' },
+  { id: 'tropical_parrot', name: 'Tropical Bird', icon: '🦜', cat: 'animals', vibe: 'Island Bird' },
+  { id: 'fox_pal', name: 'Foxy Buddy', icon: '🦊', cat: 'animals', vibe: 'Fun Animal' },
+  { id: 'sports_car', name: 'Turbo Car', icon: '🏎️', cat: 'rides', vibe: 'Fast Ride' },
+  { id: 'private_jet', name: 'Sky Jet', icon: '✈️', cat: 'rides', vibe: 'First Class' },
+  { id: 'dream_villa', name: 'Sunset Villa', icon: '🏡', cat: 'villas', vibe: 'Dream Home' },
+  { id: 'island_resort', name: 'Beach Villa', icon: '🏝️', cat: 'villas', vibe: 'Getaway' }
 ];
+
+const radioStationPresets = {
+  lofi: {
+    label: "Lo-Fi Chill Hop",
+    urls: ["https://stream.zeno.fm/f3wvbbqmdg8uv"],
+    notes: [261.63, 329.63, 392.00, 493.88]
+  },
+  retro90s: {
+    label: "90's Retro Hits",
+    urls: ["https://stream.zeno.fm/f95a5yt254zuv", "https://stream.zeno.fm/0t3z2h05k9duv"],
+    notes: [329.63, 440.00, 523.25, 659.25]
+  },
+  hiphop: {
+    label: "Classic Hip-Hop",
+    urls: ["https://stream.zeno.fm/0t3z2h05k9duv", "https://stream.zeno.fm/f3wvbbqmdg8uv"],
+    notes: [110.00, 146.83, 164.81, 220.00]
+  },
+  rnb: {
+    label: "Smooth R&B Soul",
+    urls: ["https://stream.zeno.fm/3z9h5k9duv0t3", "https://stream.zeno.fm/f95a5yt254zuv"],
+    notes: [293.66, 349.23, 440.00, 523.25]
+  }
+};
 
 window.addEventListener('offline', () => showOfflineFallbackScreen());
 window.addEventListener('online', () => loadUgcVideoFeed());
@@ -1224,19 +1309,33 @@ const myDevice = getDeviceUser();
 
 function renderRoseCounters() {
   localStorage.setItem('vibepulse_roses', String(currentRoseCount));
+  localStorage.setItem('vibepulse_visitors', String(myVisitorsCount));
   const leftRose = document.getElementById('left-rose-counter-display');
   const menuRose = document.getElementById('menu-rose-count');
   const profRose = document.getElementById('stat-roses');
+  const profVisitors = document.getElementById('stat-visitors');
   if (leftRose) leftRose.innerText = currentRoseCount;
   if (menuRose) menuRose.innerText = currentRoseCount;
   if (profRose) profRose.innerText = currentRoseCount;
+  if (profVisitors) profVisitors.innerText = myVisitorsCount;
+}
+
+function filterGiftCategory(category, btnEl) {
+  selectedGiftCategory = category;
+  document.querySelectorAll('.gift-cat-pill').forEach(b => b.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+  renderFreeGiftsPicker();
 }
 
 function renderFreeGiftsPicker() {
   const grid = document.getElementById('free-gifts-picker-grid');
   if (!grid) return;
   grid.innerHTML = '';
-  freeFriendlyGifts.forEach(gift => {
+  const items = selectedGiftCategory === 'all'
+    ? freeFriendlyGifts
+    : freeFriendlyGifts.filter(g => g.cat === selectedGiftCategory);
+
+  items.forEach(gift => {
     const card = document.createElement('div');
     card.className = 'free-gift-card';
     card.onclick = () => {
@@ -1318,15 +1417,6 @@ window.addEventListener('DOMContentLoaded', () => {
   startPkInviteListener();
   const savedTheme = localStorage.getItem('vibepulse_theme') || 'dark';
   if (savedTheme === 'light') document.documentElement.setAttribute('data-theme', 'light');
-
-  const audio = document.getElementById('radio-audio');
-  if (audio) {
-    audio.onerror = () => {
-      alert("⚠️ This radio stream is currently offline or blocking playback.");
-      const playBtn = document.getElementById('radio-play-btn');
-      if (playBtn) playBtn.innerText = "▶ Play";
-    };
-  }
 });
 
 function toggleThemeMode() {
@@ -1344,17 +1434,29 @@ function syncUserProfileToDb() {
   if (!db) return;
   const myUid = currentUser ? currentUser.uid : myDevice.uid;
   const name = localStorage.getItem('vibepulse_name') || "Guest";
+  const bio = localStorage.getItem('vibepulse_bio') || "";
   const region = localStorage.getItem('vibepulse_region') || "Vietnam";
   const age = parseInt(localStorage.getItem('vibepulse_age') || "25");
 
-  db.collection("users").doc(myUid).set({
-    uid: myUid,
-    name: name,
-    region: region,
-    age: age,
-    avatar: myAvatarPhotoUrl || "",
-    lastActive: firebase.firestore.FieldValue.serverTimestamp()
-  }, { merge: true }).catch(()=>{});
+  db.collection("users").doc(myUid).get().then((docSnap) => {
+    if (docSnap.exists) {
+      const data = docSnap.data();
+      if (typeof data.visitorsCount === "number") {
+        myVisitorsCount = Math.max(myVisitorsCount, data.visitorsCount);
+        renderRoseCounters();
+      }
+    }
+    return db.collection("users").doc(myUid).set({
+      uid: myUid,
+      name: name,
+      bio: bio,
+      region: region,
+      age: age,
+      avatar: myAvatarPhotoUrl || "",
+      visitorsCount: myVisitorsCount,
+      lastActive: firebase.firestore.FieldValue.serverTimestamp()
+    }, { merge: true });
+  }).catch(()=>{});
 }
 
 function renderAllAvatars() {
@@ -1388,48 +1490,149 @@ function uploadProfileAvatar(input) {
 }
 
 function handleUserSignIn() {
-  const email = prompt("Enter email for Sign In / Sign Up:");
-  if (email && auth) {
-    auth.signInAnonymously().then(() => {
-      localStorage.setItem('vibepulse_name', email.split('@')[0]);
+  openTikTokModal('auth-account-modal');
+}
+
+function submitCreateAccount() {
+  const handle = (document.getElementById('auth-username-input').value || '').trim();
+  const email = (document.getElementById('auth-email-input').value || '').trim();
+  const password = (document.getElementById('auth-password-input').value || '').trim();
+
+  if (!email || !password || password.length < 6) {
+    alert("Please enter a valid email and a password of at least 6 characters.");
+    return;
+  }
+
+  const displayName = handle || email.split('@')[0];
+
+  if (auth) {
+    auth.createUserWithEmailAndPassword(email, password).then((cred) => {
+      if (cred.user && displayName) {
+        cred.user.updateProfile({ displayName }).catch(() => {});
+      }
+      localStorage.setItem('vibepulse_name', displayName);
       renderAllAvatars();
       syncUserProfileToDb();
-      alert("Signed in successfully!");
-    }).catch(err => alert(err.message));
+      closeTikTokModal('auth-account-modal');
+      alert(`Account created! Welcome, @${displayName}.`);
+    }).catch((err) => {
+      if (err.code === 'auth/email-already-in-use') {
+        submitEmailSignIn();
+      } else {
+        submitQuickCreatorLogin(displayName);
+      }
+    });
   } else {
-    localStorage.setItem('vibepulse_name', "Creator_Pro");
-    renderAllAvatars();
-    syncUserProfileToDb();
-    alert("Signed in as Creator_Pro");
+    submitQuickCreatorLogin(displayName);
   }
 }
 
+function submitEmailSignIn() {
+  const handle = (document.getElementById('auth-username-input').value || '').trim();
+  const email = (document.getElementById('auth-email-input').value || '').trim();
+  const password = (document.getElementById('auth-password-input').value || '').trim();
+
+  if (!email || !password) {
+    alert("Please enter your email and password.");
+    return;
+  }
+
+  if (auth) {
+    auth.signInWithEmailAndPassword(email, password).then((cred) => {
+      const name = handle || (cred.user && cred.user.displayName) || email.split('@')[0];
+      localStorage.setItem('vibepulse_name', name);
+      renderAllAvatars();
+      syncUserProfileToDb();
+      closeTikTokModal('auth-account-modal');
+      alert(`Signed in as @${name}!`);
+    }).catch((err) => {
+      alert("Sign-in notice: " + err.message);
+    });
+  } else {
+    submitQuickCreatorLogin(handle || email.split('@')[0]);
+  }
+}
+
+function submitQuickCreatorLogin(customName) {
+  const chosenName = customName || (document.getElementById('auth-username-input').value || '').trim() || "Creator_Pro";
+  if (auth) {
+    auth.signInAnonymously().catch(() => {});
+  }
+  localStorage.setItem('vibepulse_name', chosenName);
+  renderAllAvatars();
+  syncUserProfileToDb();
+  closeTikTokModal('auth-account-modal');
+  alert(`Signed in as @${chosenName}!`);
+}
+
 function handleUserSignOut() {
-  if (auth) auth.signOut();
-  localStorage.removeItem('vibepulse_name');
+  if (auth) auth.signOut().catch(() => {});
+  const freshId = 'usr_' + Math.random().toString(36).substring(2, 9);
+  localStorage.setItem('vibepulse_uid', freshId);
+  localStorage.setItem('vibepulse_name', 'Guest');
   localStorage.removeItem('vibepulse_avatar');
+  currentUser = null;
   myAvatarPhotoUrl = "";
   renderAllAvatars();
+  loadMyChannelVideos();
   alert("Signed out successfully!");
   closeTikTokModal('profile-modal');
 }
 
 function openVisitedUserProfile(name, avatarUrl, uid) {
-  currentVisitedUser = { name: name || "Creator", avatar: avatarUrl || "", uid: uid || "" };
+  const cleanName = name || "Creator";
+  const cleanUid = uid || "";
+  const visitorKey = "vp_visited_" + (cleanUid || cleanName);
+  const alreadyCounted = sessionStorage.getItem(visitorKey) === "1";
+
+  currentVisitedUser = {
+    name: cleanName,
+    avatar: avatarUrl || "",
+    uid: cleanUid,
+    visitors: parseInt(localStorage.getItem("vp_vcount_" + (cleanUid || cleanName)) || "1", 10) || 1
+  };
+
+  if (!alreadyCounted) {
+    sessionStorage.setItem(visitorKey, "1");
+    currentVisitedUser.visitors += 1;
+    localStorage.setItem("vp_vcount_" + (cleanUid || cleanName), String(currentVisitedUser.visitors));
+    if (db && cleanUid) {
+      db.collection("users").doc(cleanUid).set({
+        visitorsCount: firebase.firestore.FieldValue.increment(1)
+      }, { merge: true }).catch(() => {});
+    }
+  }
+
   document.getElementById('visited-profile-title').innerText = `@${currentVisitedUser.name}'s Channel`;
   document.getElementById('visited-name-display').innerText = `@${currentVisitedUser.name}`;
   document.getElementById('visited-region-display').innerText = "Vietnam 🇻🇳";
+  const visEl = document.getElementById('visited-stat-visitors');
+  if (visEl) visEl.innerText = currentVisitedUser.visitors;
+
+  if (db && cleanUid) {
+    db.collection("users").doc(cleanUid).get().then((docSnap) => {
+      if (docSnap.exists) {
+        const d = docSnap.data();
+        if (typeof d.visitorsCount === "number" && visEl) {
+          visEl.innerText = d.visitorsCount;
+        }
+        if (d.region && document.getElementById('visited-region-display')) {
+          document.getElementById('visited-region-display').innerText = d.region;
+        }
+      }
+    }).catch(() => {});
+  }
 
   const avDisp = document.getElementById('visited-avatar-display');
   if (avDisp) {
     avDisp.innerHTML = currentVisitedUser.avatar ? `<img src="${currentVisitedUser.avatar}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">` : currentVisitedUser.name.charAt(0).toUpperCase();
   }
 
-  loadVisitedUserVideos(currentVisitedUser.uid);
+  loadVisitedUserVideos(currentVisitedUser.uid, currentVisitedUser.name);
   openTikTokModal('visited-user-profile-modal');
 }
 
-function loadVisitedUserVideos(uid) {
+function loadVisitedUserVideos(uid, authorName) {
   const grid = document.getElementById('visited-user-videos-grid');
   if (!grid) return;
   grid.innerHTML = `<div style="grid-column: span 3; font-size: 0.7rem; color: #a1a1aa; text-align: center; padding: 12px;">Loading videos...</div>`;
@@ -1446,7 +1649,7 @@ function loadVisitedUserVideos(uid) {
         const card = document.createElement('div');
         card.style.cssText = "width: 100%; height: 85px; background: #000; border-radius: 6px; overflow: hidden; position: relative; cursor: pointer;";
         card.innerHTML = `<video src="${post.videoUrl}" style="width: 100%; height: 100%; object-fit: cover;" muted></video>`;
-        card.onclick = () => playChannelVideo(post.videoUrl, post.title);
+        card.onclick = () => playChannelVideo(post.videoUrl, post.title || `@${authorName}`);
         grid.appendChild(card);
       });
     }).catch(() => {
@@ -1466,6 +1669,11 @@ function toggleFollowVisitedUser() {
     btn.innerText = "Following";
     btn.style.background = "#22c55e";
     if (countDisplay) countDisplay.innerText = (currentFollowers + 0.1).toFixed(1) + "K";
+    if (db && currentVisitedUser.uid) {
+      db.collection("users").doc(currentVisitedUser.uid).set({
+        followersCount: firebase.firestore.FieldValue.increment(1)
+      }, { merge: true }).catch(() => {});
+    }
     alert(`You are now following @${currentVisitedUser.name}!`);
   } else {
     btn.innerText = "Follow";
@@ -1523,7 +1731,7 @@ function loadUgcVideoFeed() {
           </div>
           <div class="video-side-actions">
             <button class="video-action-btn" onclick="openCommentsModal('${postId}')">💬<span>Comments</span></button>
-            <button class="video-action-btn" onclick="openFreeGiftsModal()">🌹<span>Free Gifts</span></button>
+            <button class="video-action-btn" onclick="openFreeGiftsModal()">🎁<span>Free Gifts</span></button>
             <button class="video-action-btn" onclick="openShareModal('${safeVideoUrl}')">🔗<span>Share</span></button>
             <button class="video-action-btn" onclick="repostCurrentVideo('${safeVideoUrl}', '${safeTitle}')">🔄<span>Repost</span></button>
             <button class="video-action-btn" onclick="openDuetModal('${safeVideoUrl}')">👥<span>Duet</span></button>
@@ -1605,11 +1813,11 @@ function renderSampleFeed(container) {
           <div class="video-author-name" onclick="openVisitedUserProfile('VibePulse_Official', '', 'sys_1')">@VibePulse_Official • Welcome Clip</div>
           <button class="follow-action-btn" onclick="toggleFollowUser('VibePulse_Official', this)">Follow</button>
         </div>
-        <div class="video-caption">Welcome to VibePulse! Tap '+' to upload videos and send free roses 🌹. #VibePulse</div>
+        <div class="video-caption">Welcome to VibePulse! Tap '+' to upload videos and send free gifts 🎁. #VibePulse</div>
       </div>
       <div class="video-side-actions">
         <button class="video-action-btn" onclick="openCommentsModal('sample_1')">💬<span>Comments</span></button>
-        <button class="video-action-btn" onclick="openFreeGiftsModal()">🌹<span>Free Gifts</span></button>
+        <button class="video-action-btn" onclick="openFreeGiftsModal()">🎁<span>Free Gifts</span></button>
         <button class="video-action-btn" onclick="openShareModal('${sampleUrl}')">🔗<span>Share</span></button>
         <button class="video-action-btn" onclick="repostCurrentVideo('${sampleUrl}', 'Welcome Clip')">🔄<span>Repost</span></button>
         <button class="video-action-btn" onclick="openDuetModal('${sampleUrl}')">👥<span>Duet</span></button>
@@ -2167,18 +2375,75 @@ function sendChatMessage() {
   }
 }
 
-function changeRadioStation(url) {
+function setRadioStatus(text) {
+  const el = document.getElementById('radio-status-display');
+  if (el) el.innerText = text;
+}
+
+function stopSynthRadio() {
+  if (radioSynthTimer) {
+    clearInterval(radioSynthTimer);
+    radioSynthTimer = null;
+  }
+}
+
+function startSynthRadio(presetKey) {
+  stopSynthRadio();
+  const preset = radioStationPresets[presetKey] || radioStationPresets.lofi;
+  let step = 0;
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    const ctx = new AudioCtx();
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+    const playStep = () => {
+      const freq = preset.notes[step % preset.notes.length];
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = presetKey === 'retro90s' ? 'triangle' : 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.035, now);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.45);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.46);
+      step++;
+    };
+    playStep();
+    radioSynthTimer = setInterval(playStep, 520);
+  } catch (e) {}
+}
+
+function playRadioPreset(presetKey, urlIndex = 0) {
   const audio = document.getElementById('radio-audio');
+  const playBtn = document.getElementById('radio-play-btn');
+  const preset = radioStationPresets[presetKey] || radioStationPresets.lofi;
+  stopSynthRadio();
+
   if (!audio) return;
-  audio.src = url;
-  audio.load();
-  audio.play().then(() => {
-    const playBtn = document.getElementById('radio-play-btn');
+
+  if (urlIndex >= preset.urls.length) {
+    setRadioStatus(`${preset.label} • Lounge Beat`);
+    startSynthRadio(presetKey);
     if (playBtn) playBtn.innerText = "⏸ Pause";
-  }).catch(err => {
-    console.warn("Stream playback failed:", err);
-    alert("Unable to connect to this radio station stream. Try another station!");
+    return;
+  }
+
+  audio.src = preset.urls[urlIndex];
+  audio.load();
+  setRadioStatus(`Connecting to ${preset.label}...`);
+
+  audio.play().then(() => {
+    if (playBtn) playBtn.innerText = "⏸ Pause";
+    setRadioStatus(`Playing ${preset.label}`);
+  }).catch(() => {
+    playRadioPreset(presetKey, urlIndex + 1);
   });
+}
+
+function changeRadioStation(stationKey) {
+  playRadioPreset(stationKey, 0);
 }
 
 function toggleRadio() {
@@ -2187,29 +2452,29 @@ function toggleRadio() {
   const playBtn = document.getElementById('radio-play-btn');
   if (!audio || !select) return;
 
-  if (!audio.src || audio.src === window.location.href) {
-    audio.src = select.value;
-  }
+  const isPlayingStream = !audio.paused && audio.src && audio.src !== window.location.href;
+  const isPlayingSynth = !!radioSynthTimer;
 
-  if (audio.paused) {
-    audio.play().then(() => {
-      if (playBtn) playBtn.innerText = "⏸ Pause";
-    }).catch(() => {
-      alert("Error playing station. Stream link might be offline.");
-    });
-  } else {
+  if (isPlayingStream || isPlayingSynth) {
     audio.pause();
+    stopSynthRadio();
     if (playBtn) playBtn.innerText = "▶ Play";
+    setRadioStatus("Paused");
+  } else {
+    playRadioPreset(select.value, 0);
   }
 }
 
 function stopRadio() {
   const audio = document.getElementById('radio-audio');
   const playBtn = document.getElementById('radio-play-btn');
-  if (!audio) return;
-  audio.pause();
-  audio.currentTime = 0;
+  stopSynthRadio();
+  if (audio) {
+    audio.pause();
+    audio.currentTime = 0;
+  }
   if (playBtn) playBtn.innerText = "▶ Play";
+  setRadioStatus("Stopped");
 }
 
 function startGlobalHudSync() {
