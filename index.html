@@ -421,7 +421,7 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   pointer-events: auto;
 }
 
@@ -488,7 +488,6 @@ body {
   z-index: 10;
 }
 
-/* Raised & Highly Responsive PK Button Group */
 .live-pk-controls-row {
   position: absolute;
   bottom: 210px;
@@ -749,33 +748,33 @@ body {
 .btn-plus-icon { color: #000; font-weight: 900; font-size: 1.05rem; }
 
 .tiktok-modal {
-  display: none; 
-  position: fixed; 
-  top: 0; 
-  left: 0; 
-  width: 100vw; 
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
   height: 100vh;
   height: 100svh;
-  background: rgba(0, 0, 0, 0.85); 
-  z-index: 99999 !important; 
-  justify-content: center; 
+  background: rgba(0, 0, 0, 0.85);
+  z-index: 99999 !important;
+  justify-content: center;
   align-items: flex-end;
   pointer-events: auto !important;
 }
 .tiktok-modal.active { display: flex !important; }
 
 .modal-body-container {
-  width: 100%; 
-  max-width: 480px; 
-  background: #18181b; 
+  width: 100%;
+  max-width: 480px;
+  background: #18181b;
   color: #fff;
-  border-top-left-radius: 18px; 
+  border-top-left-radius: 18px;
   border-top-right-radius: 18px;
-  padding: 18px; 
-  display: flex; 
-  flex-direction: column; 
-  gap: 12px; 
-  max-height: 85vh; 
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 85vh;
   overflow-y: auto;
   pointer-events: auto !important;
   position: relative;
@@ -794,15 +793,6 @@ body {
 .btn-danger { background: #ef4444; color: white; }
 .input-field { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #3f3f46; background: #09090b; color: white; font-size: 0.82rem; pointer-events: auto !important; outline: none; }
 
-.coin-grid-store { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; max-height: 240px; overflow-y: auto; }
-.coin-card-item {
-  background: #27272a; border: 1px solid #3f3f46; border-radius: 8px; padding: 10px 8px; text-align: center; cursor: pointer; display: flex; flex-direction: column; gap: 4px;
-  pointer-events: auto !important;
-}
-.coin-card-item.selected { border-color: var(--accent-pink); background: rgba(254, 44, 85, 0.18); }
-.coin-card-title { font-size: 0.75rem; font-weight: bold; color: #fff; }
-.coin-card-price { font-size: 0.68rem; color: #a1a1aa; }
-
 #effect-overlay {
   position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 150; display: flex; justify-content: center; align-items: center; font-size: 4rem; transition: all 0.5s ease; opacity: 0;
 }
@@ -815,6 +805,7 @@ body {
 <!-- Left-Side Floating Controls -->
 <div class="left-side-floating-controls">
   <button class="floating-side-icon-btn" onclick="triggerLoveReaction()" title="Love ❤️">❤️<span class="count-badge" id="left-love-counter-display">21</span></button>
+  <button class="floating-side-icon-btn" onclick="sendFreeRose()" title="Free Friendly Rose 🌹">🌹<span class="count-badge" id="left-rose-counter-display">0</span></button>
   <button class="floating-side-icon-btn" onclick="triggerLaughEffect()" title="Laugh 😂">😂</button>
   <button class="floating-side-icon-btn" onclick="openDuetModal()" title="Duet 👥">👥</button>
 </div>
@@ -845,8 +836,7 @@ body {
     <button class="menu-item-btn" onclick="startLiveCamera(); toggleFeatureMenu();">🔴 Go Live & PK Battle</button>
     <button class="menu-item-btn" onclick="openVideoCallModal(); toggleFeatureMenu();">📞 Voice & Video Call</button>
     <button class="menu-item-btn" onclick="triggerAction('jukebox'); toggleFeatureMenu();">🎵 YouTube Jukebox</button>
-    <button class="menu-item-btn" onclick="triggerAction('gifts'); toggleFeatureMenu();">🎁 Send 100-Level Gifts</button>
-    <button class="menu-item-btn" onclick="openTikTokModal('shop-modal'); toggleFeatureMenu();">🪙 Coin Recharge Store</button>
+    <button class="menu-item-btn" onclick="sendFreeRose(); toggleFeatureMenu();">🌹 Send Free Friendly Rose (<span id="menu-rose-count">0</span>)</button>
     <button class="menu-item-btn" onclick="openTikTokModal('profile-modal'); toggleFeatureMenu();">👤 Profile & Auth Settings</button>
     <button class="menu-item-btn" onclick="toggleThemeMode(); toggleFeatureMenu();">🌓 Toggle Dark / Light Theme</button>
 
@@ -885,7 +875,7 @@ body {
     <!-- Chat Input Row with In-Chat Voice & Text Translator Button -->
     <form class="chat-input-row" onsubmit="sendChatMessage(); return false;">
       <button type="button" class="chat-translate-btn" onclick="openVoiceTranslatorModal()" title="Voice & Text Translator">🎤 Translate</button>
-      
+
       <div class="chat-input-wrapper">
         <input type="text" class="chat-input" id="chat-box" placeholder="Say something in Global Lounge..." autocomplete="off">
         <button type="button" class="emoji-picker-toggle" onclick="toggleEmojiDrawer()">😊</button>
@@ -894,8 +884,8 @@ body {
           <button type="button" class="emoji-item" onclick="insertEmoji('😍')">😍</button>
           <button type="button" class="emoji-item" onclick="insertEmoji('🔥')">🔥</button>
           <button type="button" class="emoji-item" onclick="insertEmoji('❤️')">❤️</button>
+          <button type="button" class="emoji-item" onclick="insertEmoji('🌹')">🌹</button>
           <button type="button" class="emoji-item" onclick="insertEmoji('🚀')">🚀</button>
-          <button type="button" class="emoji-item" onclick="insertEmoji('💎')">💎</button>
           <button type="button" class="emoji-item" onclick="insertEmoji('🎉')">🎉</button>
         </div>
       </div>
@@ -906,7 +896,7 @@ body {
 
 <nav class="bottom-nav">
   <button class="nav-item active" onclick="switchTab('feed')">🏠<span>Home</span></button>
-  <button class="nav-item" onclick="openTikTokModal('shop-modal')">🪙<span>Store</span></button>
+  <button class="nav-item" onclick="sendFreeRose()">🌹<span>Rose</span></button>
   <button class="btn-plus-tiktok" onclick="openTikTokModal('plus-modal')"><span class="btn-plus-icon">+</span></button>
   <button class="nav-item" onclick="openGlobalChatTab()">💬<span>Chat</span></button>
   <button class="nav-item" onclick="openTikTokModal('profile-modal')">👤<span>Profile</span></button>
@@ -963,31 +953,6 @@ body {
     <input type="text" id="upload-title-input" class="input-field" placeholder="Video Title (e.g., Amazing Sunset 🌅)">
     <textarea id="upload-caption-input" class="input-field" rows="2" placeholder="Video Description / Caption... #VibePulse"></textarea>
     <button type="button" class="btn btn-primary" id="publish-video-btn" onclick="publishUgcVideoPost()">🚀 Post Video to Feed</button>
-  </div>
-</div>
-
-<!-- Promote Video Modal -->
-<div class="tiktok-modal" id="promote-video-modal" onclick="if(event.target === this) closeTikTokModal('promote-video-modal')">
-  <div class="modal-body-container">
-    <div class="modal-header"><span>🚀 Promote Your Video (TikTok Style)</span><span class="modal-close" onclick="closeTikTokModal('promote-video-modal')">✕</span></div>
-    <p style="font-size:0.75rem; color:#a1a1aa;">Boost your post visibility across VibePulse to reach thousands of new viewers instantly!</p>
-    
-    <label style="font-size:0.72rem; font-weight:bold; color:var(--accent-cyan); margin-top:4px;">Select Promotion Goal:</label>
-    <select id="promote-goal-select" class="input-field">
-      <option value="views">More Video Views & Reach 👁️</option>
-      <option value="followers">More Profile Followers 👤</option>
-      <option value="engagement">More Likes & Comments 🔥</option>
-    </select>
-
-    <label style="font-size:0.72rem; font-weight:bold; color:var(--accent-cyan); margin-top:4px;">Select Budget & Duration:</label>
-    <select id="promote-budget-select" class="input-field">
-      <option value="100">🪙 100 Coins (Est. 2,500 - 5,000 Views)</option>
-      <option value="300">🪙 300 Coins (Est. 10,000 - 20,000 Views)</option>
-      <option value="600">🪙 600 Coins (Est. 25,000 - 50,000 Views)</option>
-      <option value="1200">🪙 1,200 Coins (Est. 60,000+ Views & VIP Boost)</option>
-    </select>
-
-    <button type="button" class="btn btn-primary" style="background: linear-gradient(135deg, #fe2c55, #25f4ee); color:#000; font-weight:900; margin-top:6px;" onclick="executeVideoPromotion()">🚀 Launch Promotion Campaign</button>
   </div>
 </div>
 
@@ -1090,8 +1055,7 @@ body {
       </div>
       <strong style="color:#fff; font-size:1.05rem;" id="visited-name-display">Creator</strong>
       <div style="font-size:0.72rem; color:var(--accent-cyan);" id="visited-region-display">Vietnam 🇻🇳</div>
-      
-      <!-- Dynamic Stats Counters for Visited Creator -->
+
       <div style="display: flex; justify-content: center; gap: 20px; margin-top: 10px; background: rgba(255,255,255,0.04); padding: 8px; border-radius: 8px;">
         <div><div style="font-weight: bold; font-size: 0.88rem;" id="visited-stat-following">94</div><div style="font-size: 0.62rem; color: #a1a1aa;">Following</div></div>
         <div><div style="font-weight: bold; font-size: 0.88rem;" id="visited-stat-followers">3.2K</div><div style="font-size: 0.62rem; color: #a1a1aa;">Followers</div></div>
@@ -1100,6 +1064,7 @@ body {
 
       <div style="display:flex; justify-content:center; gap:10px; margin-top:10px;">
         <button class="btn btn-primary" style="padding:6px 14px; font-size:0.75rem;" id="visited-follow-btn" onclick="toggleFollowVisitedUser()">Follow</button>
+        <button class="btn btn-secondary" style="padding:6px 14px; font-size:0.75rem;" onclick="sendFreeRose()">🌹 Free Rose</button>
         <button class="btn btn-secondary" style="padding:6px 14px; font-size:0.75rem;" onclick="openVideoCallModal()">📞 Call</button>
       </div>
     </div>
@@ -1115,7 +1080,7 @@ body {
 <div class="tiktok-modal" id="profile-modal" onclick="if(event.target === this) closeTikTokModal('profile-modal')">
   <div class="modal-body-container">
     <div class="modal-header"><span>👤 Creator Profile Dashboard & Channel</span><span class="modal-close" onclick="closeTikTokModal('profile-modal')">✕</span></div>
-    
+
     <div style="background:#09090b; padding:12px; border-radius:10px; text-align:center;">
       <div class="avatar-ring-container" style="width:68px; height:68px; margin:0 auto; cursor:pointer;" onclick="document.getElementById('profile-avatar-file').click()" title="Change Avatar">
         <div class="avatar-ring-img" id="my-profile-avatar-display">👤</div>
@@ -1125,15 +1090,13 @@ body {
       <strong style="color:#fff; font-size:1.05rem;" id="profile-card-name">Guest</strong>
       <div style="font-size:0.72rem; color:#a1a1aa;" id="profile-card-uid">ID: -</div>
 
-      <!-- TikTok-style Stats Counters -->
       <div style="display: flex; justify-content: center; gap: 20px; margin-top: 10px; background: rgba(255,255,255,0.04); padding: 8px; border-radius: 8px;">
         <div><div style="font-weight: bold; font-size: 0.88rem;" id="stat-following">128</div><div style="font-size: 0.62rem; color: #a1a1aa;">Following</div></div>
         <div><div style="font-weight: bold; font-size: 0.88rem;" id="stat-followers">1.4K</div><div style="font-size: 0.62rem; color: #a1a1aa;">Followers</div></div>
-        <div><div style="font-weight: bold; font-size: 0.88rem;" id="stat-likes">12.8K</div><div style="font-size: 0.62rem; color: #a1a1aa;">Likes</div></div>
+        <div><div style="font-weight: bold; font-size: 0.88rem;" id="stat-roses">0</div><div style="font-size: 0.62rem; color: #a1a1aa;">Roses 🌹</div></div>
       </div>
     </div>
 
-    <!-- My Channel Videos Section -->
     <div style="border-top: 1px solid #27272a; padding-top: 8px;">
       <div style="font-size: 0.78rem; color: var(--accent-cyan); font-weight: bold; margin-bottom: 6px;">📺 My Channel Videos (100+ Capacity Scrollable)</div>
       <div id="my-channel-videos-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; max-height: 220px; overflow-y: auto; background: #000; padding: 6px; border-radius: 8px;">
@@ -1147,23 +1110,11 @@ body {
     <input type="number" class="input-field" id="edit-age" placeholder="Age (e.g., 25)">
     <button class="btn btn-primary" onclick="saveProfileDetails()">Save Profile Dashboard</button>
     <button class="btn btn-secondary" onclick="toggleThemeMode()">🌓 Toggle Dark / Light Theme</button>
-    
+
     <div style="border-top: 1px solid #27272a; padding-top: 10px; display: flex; gap: 8px;">
       <button class="btn btn-secondary" style="flex:1;" onclick="handleUserSignIn()">🔑 Sign In / Sign Up</button>
       <button class="btn btn-danger" style="flex:1;" onclick="handleUserSignOut()">🚪 Sign Out</button>
     </div>
-  </div>
-</div>
-
-<div class="tiktok-modal" id="shop-modal" onclick="if(event.target === this) closeTikTokModal('shop-modal')">
-  <div class="modal-body-container">
-    <div class="modal-header"><span>🪙 Coin Recharge Store (Google Play Billing)</span><span class="modal-close" onclick="closeTikTokModal('shop-modal')">✕</span></div>
-    <div style="background:#1c1c1e; padding:12px; border-radius:10px; display:flex; justify-content:space-between;">
-      <div><div style="font-size:0.68rem; color:#a1a1aa;">Balance</div><div style="font-size:1.05rem; font-weight:bold; color:#facc15;" id="wallet-coins-count">🪙 0</div></div>
-      <div style="text-align:right;"><div style="font-size:0.68rem; color:#a1a1aa;">Earned</div><div style="font-size:0.85rem; font-weight:bold; color:var(--accent-cyan);" id="wallet-earned-count">🪙 0</div></div>
-    </div>
-    <div class="coin-grid-store" id="coin-packages-grid"></div>
-    <button class="btn btn-primary" onclick="executeGooglePlayRecharge()">Recharge Coins via Google Play Billing 🚀</button>
   </div>
 </div>
 
@@ -1179,8 +1130,8 @@ const firebaseConfig = {
 
 let auth = null, db = null, currentUser = null, chatMessagesUnsubscribe = null, pkInviteUnsubscribe = null;
 let activeCommentVideoId = null, feedUnsubscribe = null, channelVideosUnsubscribe = null, currentActivePostId = null, currentShareUrl = "";
-let currentLoveCount = 21, myAvatarPhotoUrl = localStorage.getItem('vibepulse_avatar') || "";
-let selectedCoinSku = null, selectedVideoIdToPromote = null, digitalGoodsService = null;
+let currentLoveCount = 21, currentRoseCount = parseInt(localStorage.getItem('vibepulse_roses') || '0', 10) || 0;
+let myAvatarPhotoUrl = localStorage.getItem('vibepulse_avatar') || "";
 let currentVisitedUser = { name: "Creator", avatar: "", uid: "" };
 let activeIncomingPkInviteId = null;
 const offensiveWordsList = ["badword", "spam", "abuse", "scam", "hate", "toxic"];
@@ -1208,23 +1159,6 @@ function filterOffensiveWords(text) {
   return filtered;
 }
 
-const coinPackages = [
-  { sku: 'vibepulse_coins_18', coins: 18, priceVnd: '₫13,000' },
-  { sku: 'vibepulse_coins_117', coins: 117, priceVnd: '₫26,000' },
-  { sku: 'vibepulse_coins_397', coins: 397, priceVnd: '₫133,000' },
-  { sku: 'vibepulse_coins_860', coins: 860, priceVnd: '₫266,000' },
-  { sku: 'vibepulse_coins_1697', coins: 1697, priceVnd: '₫532,000' },
-  { sku: 'vibepulse_coins_3772', coins: 3772, priceVnd: '₫1,330,000' },
-  { sku: 'vibepulse_coins_7272', coins: 7272, priceVnd: '₫2,660,000' },
-  { sku: 'vibepulse_coins_17772', coins: 17772, priceVnd: '₫6,650,000' }
-];
-
-const levelGifts100 = [];
-const emojisList = ['🌹', '⭐', '💍', '🚀', '👑', '🪐', '💎', '🔥', '💖', '🎉'];
-for (let i = 1; i <= 50; i++) {
-  levelGifts100.push({ level: i, name: `Lvl ${i} Gift`, cost: i * 15, icon: emojisList[(i-1)%emojisList.length], effect: emojisList[(i-1)%emojisList.length] });
-}
-
 function getDeviceUser() {
   let localId = localStorage.getItem('vibepulse_uid') || ('usr_' + Math.random().toString(36).substring(2, 9));
   let localName = localStorage.getItem('vibepulse_name') || ('User_' + localId.substring(4, 9));
@@ -1233,6 +1167,38 @@ function getDeviceUser() {
   return { uid: localId, name: localName };
 }
 const myDevice = getDeviceUser();
+
+function renderRoseCounters() {
+  localStorage.setItem('vibepulse_roses', String(currentRoseCount));
+  const leftRose = document.getElementById('left-rose-counter-display');
+  const menuRose = document.getElementById('menu-rose-count');
+  const profRose = document.getElementById('stat-roses');
+  if (leftRose) leftRose.innerText = currentRoseCount;
+  if (menuRose) menuRose.innerText = currentRoseCount;
+  if (profRose) profRose.innerText = currentRoseCount;
+}
+
+function sendFreeRose() {
+  currentRoseCount++;
+  renderRoseCounters();
+  triggerScreenEffect("🌹");
+  const targetName = currentVisitedUser && currentVisitedUser.name ? currentVisitedUser.name : "a friend";
+  const myUid = currentUser ? currentUser.uid : myDevice.uid;
+  if (db) {
+    db.collection("users").doc(myUid).set({
+      rosesSent: firebase.firestore.FieldValue.increment(1)
+    }, { merge: true }).catch(() => {});
+  }
+  const chatFeed = document.getElementById('chat-messages-container');
+  if (chatFeed) {
+    const myName = localStorage.getItem('vibepulse_name') || "Guest";
+    const bubble = document.createElement('div');
+    bubble.className = 'chat-bubble';
+    bubble.innerHTML = `🌹 <b>@${myName}</b> sent a free friendly rose to <b>@${targetName}</b>!`;
+    chatFeed.appendChild(bubble);
+    chatFeed.scrollTop = chatFeed.scrollHeight;
+  }
+}
 
 try {
   if (typeof firebase !== 'undefined') {
@@ -1243,42 +1209,34 @@ try {
       if (user) {
         currentUser = user;
         localStorage.setItem('vibepulse_uid', user.uid);
-        localStorage.setItem('vibepulse_name', user.displayName || user.email.split('@')[0]);
+        localStorage.setItem('vibepulse_name', user.displayName || (user.email ? user.email.split('@')[0] : (localStorage.getItem('vibepulse_name') || 'Creator')));
       }
       renderAllAvatars();
+      renderRoseCounters();
       loadUgcVideoFeed();
       loadMyChannelVideos();
       syncUserProfileToDb();
       startGlobalHudSync();
       startGlobalChatListener();
       startPkInviteListener();
-      fetchUserWalletBalance();
     });
   }
 } catch(e) {}
 
-window.addEventListener('DOMContentLoaded', async () => {
+window.addEventListener('DOMContentLoaded', () => {
   if (!navigator.onLine) {
     showOfflineFallbackScreen();
     return;
   }
-  renderCoinStoreGrid();
   renderAllAvatars();
+  renderRoseCounters();
   loadUgcVideoFeed();
   loadMyChannelVideos();
-  fetchUserWalletBalance();
   updateLiveTranslationPreview();
   startGlobalChatListener();
   startPkInviteListener();
   const savedTheme = localStorage.getItem('vibepulse_theme') || 'dark';
   if (savedTheme === 'light') document.documentElement.setAttribute('data-theme', 'light');
-
-  // Initialize Google Play Digital Goods API
-  if ('getDigitalGoodsService' in window) {
-    try {
-      digitalGoodsService = await window.getDigitalGoodsService('https://play.google.com/billing');
-    } catch(e) {}
-  }
 
   const audio = document.getElementById('radio-audio');
   if (audio) {
@@ -1328,7 +1286,7 @@ function renderAllAvatars() {
   const cardUid = document.getElementById('profile-card-uid');
   if (cardName) cardName.innerText = name;
   if (cardUid) cardUid.innerText = "ID: " + (currentUser ? currentUser.uid : myDevice.uid);
-  
+
   if (document.getElementById('edit-name')) document.getElementById('edit-name').value = name;
   if (document.getElementById('edit-bio')) document.getElementById('edit-bio').value = localStorage.getItem('vibepulse_bio') || '';
   if (document.getElementById('edit-region')) document.getElementById('edit-region').value = localStorage.getItem('vibepulse_region') || 'Vietnam';
@@ -1380,7 +1338,7 @@ function openVisitedUserProfile(name, avatarUrl, uid) {
   document.getElementById('visited-profile-title').innerText = `@${currentVisitedUser.name}'s Channel`;
   document.getElementById('visited-name-display').innerText = `@${currentVisitedUser.name}`;
   document.getElementById('visited-region-display').innerText = "Vietnam 🇻🇳";
-  
+
   const avDisp = document.getElementById('visited-avatar-display');
   if (avDisp) {
     avDisp.innerHTML = currentVisitedUser.avatar ? `<img src="${currentVisitedUser.avatar}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">` : currentVisitedUser.name.charAt(0).toUpperCase();
@@ -1484,8 +1442,7 @@ function loadUgcVideoFeed() {
           </div>
           <div class="video-side-actions">
             <button class="video-action-btn" onclick="openCommentsModal('${postId}')">💬<span>Comments</span></button>
-            <button class="video-action-btn" onclick="openPromoteModal('${postId}')">🚀<span>Promote</span></button>
-            <button class="video-action-btn" onclick="triggerAction('gifts')">🎁<span>Gift</span></button>
+            <button class="video-action-btn" onclick="sendFreeRose()">🌹<span>Free Rose</span></button>
             <button class="video-action-btn" onclick="openShareModal('${safeVideoUrl}')">🔗<span>Share</span></button>
             <button class="video-action-btn" onclick="repostCurrentVideo('${safeVideoUrl}', '${safeTitle}')">🔄<span>Repost</span></button>
             <button class="video-action-btn" onclick="openDuetModal('${safeVideoUrl}')">👥<span>Duet</span></button>
@@ -1515,15 +1472,11 @@ function loadMyChannelVideos() {
       }
       snapshot.forEach(docSnap => {
         const post = docSnap.data();
-        const postId = docSnap.id;
         const card = document.createElement('div');
         card.style.cssText = "width: 100%; height: 95px; background: #000; border-radius: 6px; overflow: hidden; position: relative; cursor: pointer;";
         card.innerHTML = `
           <video src="${post.videoUrl}" style="width: 100%; height: 100%; object-fit: cover;" preload="metadata" muted></video>
-          <div style="position: absolute; bottom: 4px; right: 4px; display: flex; gap: 3px;">
-            <button style="background: rgba(254,44,85,0.9); color: #fff; font-size: 0.52rem; padding: 2px 4px; border-radius: 3px; border:none; cursor:pointer;" onclick="event.stopPropagation(); openPromoteModal('${postId}')">🚀 Promote</button>
-            <div style="background: rgba(0,0,0,0.75); color: #fff; font-size: 0.58rem; padding: 2px 5px; border-radius: 4px;">▶ Play</div>
-          </div>
+          <div style="position: absolute; bottom: 4px; right: 4px; background: rgba(0,0,0,0.75); color: #fff; font-size: 0.58rem; padding: 2px 5px; border-radius: 4px;">▶ Play</div>
         `;
         card.onclick = () => playChannelVideo(post.videoUrl, post.title);
         grid.appendChild(card);
@@ -1539,7 +1492,7 @@ function playChannelVideo(videoUrl, title) {
   closeTikTokModal('visited-user-profile-modal');
   const preview = document.getElementById('preview-area');
   if (!preview) return;
-  
+
   preview.innerHTML = `
     <div style="width:100%; height:100%; position:relative; background:#000; display:flex; justify-content:center; align-items:center;">
       <video id="active-channel-player" src="${videoUrl}" autoplay controls playsinline style="width:100%; height:100%; object-fit:cover;"></video>
@@ -1571,12 +1524,11 @@ function renderSampleFeed(container) {
           <div class="video-author-name" onclick="openVisitedUserProfile('VibePulse_Official', '', 'sys_1')">@VibePulse_Official • Welcome Clip</div>
           <button class="follow-action-btn" onclick="toggleFollowUser('VibePulse_Official', this)">Follow</button>
         </div>
-        <div class="video-caption">Welcome to VibePulse! Tap '+' to upload videos with titles and descriptions. #VibePulse</div>
+        <div class="video-caption">Welcome to VibePulse! Tap '+' to upload videos and send free roses 🌹. #VibePulse</div>
       </div>
       <div class="video-side-actions">
         <button class="video-action-btn" onclick="openCommentsModal('sample_1')">💬<span>Comments</span></button>
-        <button class="video-action-btn" onclick="openPromoteModal('sample_1')">🚀<span>Promote</span></button>
-        <button class="video-action-btn" onclick="triggerAction('gifts')">🎁<span>Gift</span></button>
+        <button class="video-action-btn" onclick="sendFreeRose()">🌹<span>Free Rose</span></button>
         <button class="video-action-btn" onclick="openShareModal('${sampleUrl}')">🔗<span>Share</span></button>
         <button class="video-action-btn" onclick="repostCurrentVideo('${sampleUrl}', 'Welcome Clip')">🔄<span>Repost</span></button>
         <button class="video-action-btn" onclick="openDuetModal('${sampleUrl}')">👥<span>Duet</span></button>
@@ -1637,19 +1589,6 @@ function submitVideoComment() {
     text: filterOffensiveWords(input.value.trim()),
     timestamp: firebase.firestore.FieldValue.serverTimestamp()
   }).then(() => { input.value = ''; });
-}
-
-function openPromoteModal(postId) {
-  selectedVideoIdToPromote = postId;
-  openTikTokModal('promote-video-modal');
-}
-
-function executeVideoPromotion() {
-  const goal = document.getElementById('promote-goal-select').value;
-  const budget = document.getElementById('promote-budget-select').value;
-  
-  alert(`🚀 Promotion campaign successfully launched!\n\n• Video ID: ${selectedVideoIdToPromote || 'Featured Post'}\n• Goal: ${goal.toUpperCase()}\n• Budget Spent: 🪙 ${budget} Coins\n\nYour post is now being boosted to active viewers across VibePulse!`);
-  closeTikTokModal('promote-video-modal');
 }
 
 function deleteUgcPost(postId) {
@@ -1719,11 +1658,11 @@ function publishUgcVideoPost() {
   const captionInput = document.getElementById('upload-caption-input');
   const postBtn = document.getElementById('publish-video-btn');
 
-  if (!fileInput.files || fileInput.files.length === 0) { 
-    alert("Please select a video file."); 
-    return; 
+  if (!fileInput.files || fileInput.files.length === 0) {
+    alert("Please select a video file.");
+    return;
   }
-  
+
   const file = fileInput.files[0];
 
   if (postBtn) {
@@ -1778,7 +1717,7 @@ function publishUgcVideoPost() {
           loadUgcVideoFeed();
           loadMyChannelVideos();
         }
-      }).catch(err => {
+      }).catch(() => {
         if (!hasCompleted) {
           hasCompleted = true;
           clearTimeout(timeoutGuard);
@@ -1854,12 +1793,11 @@ function triggerScreenEffect(emoji) {
   setTimeout(() => { overlay.style.transform = "scale(1)"; overlay.style.opacity = "0"; overlay.innerText = ""; }, 1000);
 }
 
-// --- REAL PK BATTLE INVITATION & MATCHMAKING SYSTEM ---
 function startLiveCamera() {
   closeTikTokModal('plus-modal');
   navigator.mediaDevices.getUserMedia({ video: true, audio: true }).then(stream => {
     renderLiveCameraView(stream, false);
-  }).catch(err => {
+  }).catch(() => {
     alert("Camera permission denied or unavailable.");
   });
 }
@@ -1970,7 +1908,7 @@ function acceptPkBattleInvitation() {
   if (db && activeIncomingPkInviteId) {
     db.collection("pk_invites").doc(activeIncomingPkInviteId).update({ status: "accepted" }).catch(()=>{});
   }
-  
+
   navigator.mediaDevices.getUserMedia({ video: true, audio: true }).then(stream => {
     renderLiveCameraView(stream, true, "Challenger PK");
     alert("⚔️ PK Battle connected! Both creators are now live.");
@@ -2033,7 +1971,7 @@ function openGlobalChatTab() {
 function startGlobalChatListener() {
   const container = document.getElementById('chat-messages-container');
   if (!container || !db) return;
-  
+
   if (chatMessagesUnsubscribe) chatMessagesUnsubscribe();
 
   chatMessagesUnsubscribe = db.collection("global_lounge_messages").orderBy("timestamp", "asc").limit(50).onSnapshot((snapshot) => {
@@ -2175,7 +2113,7 @@ function toggleRadio() {
   if (audio.paused) {
     audio.play().then(() => {
       if (playBtn) playBtn.innerText = "⏸ Pause";
-    }).catch(err => {
+    }).catch(() => {
       alert("Error playing station. Stream link might be offline.");
     });
   } else {
@@ -2193,98 +2131,6 @@ function stopRadio() {
   if (playBtn) playBtn.innerText = "▶ Play";
 }
 
-function renderCoinStoreGrid() {
-  const grid = document.getElementById('coin-packages-grid');
-  if (!grid) return;
-  grid.innerHTML = '';
-  coinPackages.forEach((pkg, idx) => {
-    const card = document.createElement('div');
-    card.className = `coin-card-item ${idx === 0 ? 'selected' : ''}`;
-    if (idx === 0) selectedCoinSku = pkg.sku;
-    card.onclick = () => {
-      document.querySelectorAll('.coin-card-item').forEach(el => el.classList.remove('selected'));
-      card.classList.add('selected');
-      selectedCoinSku = pkg.sku;
-    };
-    card.innerHTML = `<div class="coin-card-title">🪙 ${pkg.coins} Coins</div><div class="coin-card-price">${pkg.priceVnd}</div>`;
-    grid.appendChild(card);
-  });
-}
-
-// --- GOOGLE PLAY BILLING REPLACEMENT FOR LEMON SQUEEZY ---
-async function executeGooglePlayRecharge() {
-  const pkg = coinPackages.find(p => p.sku === selectedCoinSku);
-  if (!pkg) { alert("Please select a coin package first."); return; }
-
-  // If running inside Android TWA / Google Play Billing Web API context
-  if (digitalGoodsService && window.PaymentRequest) {
-    try {
-      const paymentMethodData = [{
-        supportedMethods: 'https://play.google.com/billing',
-        data: { sku: pkg.sku }
-      }];
-      const paymentDetails = {
-        total: { label: `${pkg.coins} Coins`, amount: { currency: 'VND', value: pkg.priceVnd.replace(/[^0-9]/g, '') } }
-      };
-      
-      const request = new PaymentRequest(paymentMethodData, paymentDetails);
-      const response = await request.show();
-      const purchaseToken = response.details.purchaseToken;
-      await response.complete('success');
-
-      await creditUserCoins(pkg.coins, purchaseToken);
-      alert(`🎉 Successfully purchased ${pkg.coins} Coins via Google Play Billing!`);
-      closeTikTokModal('shop-modal');
-      return;
-    } catch(err) {
-      console.warn("PaymentRequest cancelled or unavailable:", err);
-    }
-  }
-
-  // Sandbox / Test Simulator Fallback
-  const testRecharge = confirm(
-    `[Google Play Billing Sandbox Mode]\n\n` +
-    `• Package: ${pkg.coins} Coins (${pkg.priceVnd})\n` +
-    `• Click [OK] to simulate instant purchase credit.`
-  );
-
-  if (testRecharge) {
-    await creditUserCoins(pkg.coins, 'simulated_play_token_' + Date.now());
-    alert(`🎉 Sandbox Test: Successfully credited ${pkg.coins} Coins to your account!`);
-    closeTikTokModal('shop-modal');
-  }
-}
-
-async function creditUserCoins(coinsToAdd, token) {
-  const myUid = currentUser ? currentUser.uid : myDevice.uid;
-  if (db) {
-    await db.collection("users").doc(myUid).set({
-      coins: firebase.firestore.FieldValue.increment(coinsToAdd),
-      lastPurchaseToken: token
-    }, { merge: true });
-    fetchUserWalletBalance();
-  } else {
-    let current = parseInt(localStorage.getItem('local_coins') || '0') + coinsToAdd;
-    localStorage.setItem('local_coins', current);
-    document.getElementById('wallet-coins-count').innerText = `🪙 ${current}`;
-  }
-}
-
-function fetchUserWalletBalance() {
-  const myUid = currentUser ? currentUser.uid : myDevice.uid;
-  if (db) {
-    db.collection("users").doc(myUid).get().then(doc => {
-      const coins = doc.exists && doc.data().coins !== undefined ? doc.data().coins : 0;
-      const earned = doc.exists && doc.data().earnedCoins !== undefined ? doc.data().earnedCoins : 0;
-      document.getElementById('wallet-coins-count').innerText = `🪙 ${coins}`;
-      const earnedEl = document.getElementById('wallet-earned-count');
-      if (earnedEl) earnedEl.innerText = `🪙 ${earned}`;
-    }).catch(()=>{});
-  } else {
-    document.getElementById('wallet-coins-count').innerText = `🪙 ${localStorage.getItem('local_coins') || '0'}`;
-  }
-}
-
 function startGlobalHudSync() {
   if (!db) return;
   db.collection("users").limit(100).onSnapshot((snapshot) => {
@@ -2294,78 +2140,8 @@ function startGlobalHudSync() {
 
 function triggerAction(action) {
   const preview = document.getElementById('preview-area');
-  if (action === 'gifts') {
-    preview.innerHTML = `
-      <div class="media-placeholder">
-        🎁 <b>100-Level Gift Store</b><br><br>
-        <select id="gift-tier-dropdown" class="input-field">
-          ${levelGifts100.map(g => `<option value="${g.level}">Lvl ${g.level} (${g.icon}) — Cost: ${g.cost} Coins</option>`).join('')}
-        </select>
-        <button class="btn btn-primary" style="margin-top:10px;" onclick="sendLevelGift()">Send Gift (80% Creator / 20% Owner Split) 🚀</button>
-      </div>
-    `;
-  } else if (action === 'jukebox') {
+  if (action === 'jukebox') {
     preview.innerHTML = `<div class="media-placeholder">🎵 <b>Live YouTube Jukebox</b><br><br><input type="text" id="song-link-input" class="input-field" placeholder="Paste YouTube link..."><button class="btn btn-primary" style="margin-top:10px;" onclick="playYouTubeTrack()">Play Track ▶</button><div id="youtube-player-frame" style="margin-top:10px; height:150px; background:#000;"></div></div>`;
-  }
-}
-
-async function sendLevelGift() {
-  const dropdown = document.getElementById('gift-tier-dropdown');
-  if (!dropdown) return;
-  const level = parseInt(dropdown.value);
-  const gift = levelGifts100.find(g => g.level === level);
-  if (!gift) return;
-
-  const myUid = currentUser ? currentUser.uid : myDevice.uid;
-  const recipientUid = currentVisitedUser.uid || "platform_pool";
-  const ownerCommission = Math.floor(gift.cost * 0.20); // 20% Owner Commission
-  const creatorShare = gift.cost - ownerCommission;      // 80% Creator Earnings
-
-  if (db) {
-    try {
-      const senderRef = db.collection("users").doc(myUid);
-      const senderDoc = await senderRef.get();
-      const currentCoins = (senderDoc.exists && senderDoc.data().coins) ? senderDoc.data().coins : 0;
-
-      if (currentCoins < gift.cost) {
-        alert(`Insufficient coins! You need 🪙 ${gift.cost} Coins.`);
-        openTikTokModal('shop-modal');
-        return;
-      }
-
-      // 1. Deduct full gift cost from sender
-      await senderRef.set({
-        coins: firebase.firestore.FieldValue.increment(-gift.cost)
-      }, { merge: true });
-
-      // 2. Credit 80% to the creator's earned balance
-      if (recipientUid !== "platform_pool" && recipientUid !== myUid) {
-        await db.collection("users").doc(recipientUid).set({
-          earnedCoins: firebase.firestore.FieldValue.increment(creatorShare)
-        }, { merge: true });
-      }
-
-      // 3. Log 20% owner commission to platform revenue ledger
-      await db.collection("platform_revenue").add({
-        type: "gift_commission",
-        senderUid: myUid,
-        recipientUid: recipientUid,
-        giftLevel: gift.level,
-        totalCoins: gift.cost,
-        ownerCommissionCoins: ownerCommission,
-        creatorEarnedCoins: creatorShare,
-        timestamp: firebase.firestore.FieldValue.serverTimestamp()
-      });
-
-      fetchUserWalletBalance();
-      triggerScreenEffect(gift.effect);
-      alert(`🎁 Sent ${gift.name} (${gift.cost} Coins)!\n• Creator received: 🪙 ${creatorShare} (80%)\n• Owner Commission: 🪙 ${ownerCommission} (20%)`);
-    } catch (err) {
-      alert("Error processing gift: " + err.message);
-    }
-  } else {
-    triggerScreenEffect(gift.effect);
-    alert(`🎁 Gift sent! (80% creator share: ${creatorShare} coins, 20% owner commission: ${ownerCommission} coins)`);
   }
 }
 
