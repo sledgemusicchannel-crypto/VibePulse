@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -9,16 +10,18 @@
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-storage-compat.js"></script>
 
 <style>
 :root {
   --bg-dark: #050505;
-  --card-bg: rgba(24, 24, 27, 0.95);
+  --card-bg: rgba(24, 24, 27, 0.96);
   --text-light: #ffffff;
   --text-muted: #a1a1aa;
   --accent-pink: #fe2c55;
   --accent-cyan: #25f4ee;
   --accent-green: #22c55e;
+  --accent-amber: #f59e0b;
 }
 
 [data-theme="light"] {
@@ -145,6 +148,7 @@ body {
   font-size: 0.75rem;
   font-weight: bold;
   color: #fff;
+  overflow: hidden;
 }
 
 .online-dot-badge {
@@ -216,7 +220,7 @@ body {
   border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 14px;
   padding: 12px;
-  width: 280px;
+  width: 290px;
   z-index: 4000;
   box-shadow: 0 12px 36px rgba(0,0,0,0.9);
   flex-direction: column;
@@ -324,7 +328,7 @@ body {
 
 .video-overlay-info {
   position: absolute;
-  bottom: 110px;
+  bottom: 118px;
   left: 14px;
   right: 80px;
   z-index: 20;
@@ -339,9 +343,16 @@ body {
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-wrap: wrap;
 }
 
-.video-author-name { font-size: 0.95rem; font-weight: 800; color: #fff; cursor: pointer; pointer-events: auto !important; }
+.video-author-name {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #fff;
+  cursor: pointer;
+  pointer-events: auto !important;
+}
 
 .follow-action-btn {
   background: var(--accent-pink);
@@ -353,6 +364,10 @@ body {
   font-weight: bold;
   cursor: pointer;
   pointer-events: auto !important;
+}
+
+.follow-action-btn.following {
+  background: var(--accent-green);
 }
 
 .video-caption {
@@ -369,13 +384,13 @@ body {
 
 .video-side-actions {
   position: absolute;
-  bottom: 115px;
+  bottom: 118px;
   right: 12px;
   z-index: 400 !important;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
+  gap: 11px;
   pointer-events: auto !important;
 }
 
@@ -386,16 +401,16 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 3px;
+  gap: 2px;
   cursor: pointer;
-  font-size: 1.3rem;
+  font-size: 1.25rem;
   text-shadow: 0 2px 6px rgba(0,0,0,0.8);
   pointer-events: auto !important;
   z-index: 401 !important;
   position: relative;
 }
 
-.video-action-btn span { font-size: 0.65rem; font-weight: bold; }
+.video-action-btn span { font-size: 0.62rem; font-weight: bold; }
 
 .video-delete-badge {
   position: absolute;
@@ -421,7 +436,7 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
   pointer-events: auto;
 }
 
@@ -451,6 +466,7 @@ body {
   transform: translateX(-50%);
   color: #fff;
   text-shadow: 0 1px 4px rgba(0,0,0,0.9);
+  white-space: nowrap;
 }
 
 .pk-split-container {
@@ -478,19 +494,23 @@ body {
 .pk-label-tag {
   position: absolute;
   top: 60px;
-  left: 12px;
-  background: rgba(0,0,0,0.75);
+  left: 10px;
+  background: rgba(0,0,0,0.78);
   padding: 5px 10px;
   border-radius: 6px;
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   font-weight: bold;
   color: var(--accent-cyan);
   z-index: 10;
+  max-width: calc(100% - 20px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .live-pk-controls-row {
   position: absolute;
-  bottom: 210px;
+  bottom: 215px;
   right: 14px;
   display: flex;
   flex-direction: column;
@@ -503,15 +523,14 @@ body {
   background: linear-gradient(135deg, #fe2c55, #ff007f);
   color: white;
   border: none;
-  padding: 12px 20px;
-  border-radius: 28px;
-  font-weight: 900;
-  font-size: 0.82rem;
+  padding: 10px 16px;
+  border-radius: 24px;
+  font-weight: 800;
+  font-size: 0.76rem;
   cursor: pointer;
-  box-shadow: 0 8px 25px rgba(254, 44, 85, 0.9);
+  box-shadow: 0 8px 25px rgba(254, 44, 85, 0.75);
   pointer-events: auto !important;
   touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
 }
 
 .media-placeholder {
@@ -543,7 +562,7 @@ body {
 }
 
 .chat-feed {
-  max-height: 52px;
+  max-height: 62px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
@@ -554,7 +573,7 @@ body {
 .chat-feed::-webkit-scrollbar { display: none; }
 
 .chat-bubble {
-  background: rgba(0, 0, 0, 0.8);
+  background: rgba(0, 0, 0, 0.82);
   backdrop-filter: blur(6px);
   border: 1px solid rgba(255, 255, 255, 0.15);
   padding: 4px 8px;
@@ -562,6 +581,7 @@ body {
   font-size: 0.7rem;
   color: #fff;
   width: fit-content;
+  max-width: 100%;
   word-break: break-word;
   display: flex;
   align-items: center;
@@ -849,6 +869,31 @@ body {
 .free-gift-name { font-size: 0.75rem; font-weight: bold; color: #fff; }
 .free-gift-tag { font-size: 0.62rem; color: var(--accent-green); font-weight: bold; }
 
+.toast-banner {
+  position: fixed;
+  top: 62px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(24, 24, 27, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #fff;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  z-index: 100005;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.65);
+  max-width: 90vw;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.toast-banner.visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(2px);
+}
+
 #effect-overlay {
   position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 150; display: flex; justify-content: center; align-items: center; font-size: 4rem; transition: all 0.5s ease; opacity: 0;
 }
@@ -857,6 +902,7 @@ body {
 <body>
 
 <div id="effect-overlay"></div>
+<div id="toast-banner" class="toast-banner" role="status" aria-live="polite"></div>
 
 <!-- Left-Side Floating Controls -->
 <div class="left-side-floating-controls">
@@ -883,17 +929,18 @@ body {
     </div>
 
     <div class="right-header-group">
-      <div class="active-users-pill" onclick="openGlobalChatTab()">🟢 <span id="top-hud-count">30</span> Online</div>
+      <div class="active-users-pill" onclick="openOnlineUsersModal()" title="View Online Users">🟢 <span id="top-hud-count">1</span> Online</div>
     </div>
   </div>
 
   <div class="feature-menu-panel" id="feature-dropdown-menu">
+    <button class="menu-item-btn" onclick="openOnlineUsersModal(); toggleFeatureMenu();">🟢 Live Online Users (<span id="menu-online-count">1</span>)</button>
     <button class="menu-item-btn" onclick="openGlobalChatTab(); toggleFeatureMenu();">💬 Global Lounge Chat Tab</button>
-    <button class="menu-item-btn" onclick="startLiveCamera(); toggleFeatureMenu();">🔴 Go Live & PK Battle</button>
-    <button class="menu-item-btn" onclick="openVideoCallModal(); toggleFeatureMenu();">📞 Voice & Video Call</button>
+    <button class="menu-item-btn" onclick="startLiveCamera(); toggleFeatureMenu();">🔴 Go Live &amp; PK Battle</button>
+    <button class="menu-item-btn" onclick="openVideoCallModal(); toggleFeatureMenu();">📞 Voice &amp; Video Call</button>
     <button class="menu-item-btn" onclick="triggerAction('jukebox'); toggleFeatureMenu();">🎵 YouTube Jukebox</button>
     <button class="menu-item-btn" onclick="openFreeGiftsModal(); toggleFeatureMenu();">🎁 Free Roses, Coins &amp; Gifts (<span id="menu-rose-count">0</span>)</button>
-    <button class="menu-item-btn" onclick="openTikTokModal('profile-modal'); toggleFeatureMenu();">👤 Profile & Auth Settings</button>
+    <button class="menu-item-btn" onclick="openTikTokModal('profile-modal'); toggleFeatureMenu();">👤 Profile &amp; Auth Settings</button>
     <button class="menu-item-btn" onclick="toggleThemeMode(); toggleFeatureMenu();">🌓 Toggle Dark / Light Theme</button>
 
     <div class="menu-radio-section">
@@ -931,7 +978,7 @@ body {
 
     <!-- Chat Input Row with In-Chat Voice & Text Translator Button -->
     <form class="chat-input-row" onsubmit="sendChatMessage(); return false;">
-      <button type="button" class="chat-translate-btn" onclick="openVoiceTranslatorModal()" title="Voice & Text Translator">🎤 Translate</button>
+      <button type="button" class="chat-translate-btn" onclick="openVoiceTranslatorModal()" title="Voice &amp; Text Translator">🎤 Translate</button>
 
       <div class="chat-input-wrapper">
         <input type="text" class="chat-input" id="chat-box" placeholder="Say something in Global Lounge..." autocomplete="off">
@@ -959,6 +1006,20 @@ body {
   <button class="nav-item" onclick="openTikTokModal('profile-modal')">👤<span>Profile</span></button>
 </nav>
 
+<!-- Real-Time Online Users Modal -->
+<div class="tiktok-modal" id="online-users-modal" onclick="if(event.target === this) closeTikTokModal('online-users-modal')">
+  <div class="modal-body-container">
+    <div class="modal-header">
+      <span>🟢 Live Online Community (<span id="modal-online-count">0</span>)</span>
+      <span class="modal-close" onclick="closeTikTokModal('online-users-modal')">✕</span>
+    </div>
+    <p style="font-size:0.72rem; color:#a1a1aa;">Active users seen within the last 90 seconds. Tap a user to view their channel or challenge them to PK.</p>
+    <div id="live-online-users-list" style="display:flex; flex-direction:column; gap:8px; max-height:280px; overflow-y:auto; background:#09090b; padding:10px; border-radius:10px;">
+      <div style="font-size:0.75rem; color:#a1a1aa; text-align:center; padding:12px;">Checking live users...</div>
+    </div>
+  </div>
+</div>
+
 <!-- Free Friendly Roses, Coins & Gifts Modal -->
 <div class="tiktok-modal" id="free-gifts-modal" onclick="if(event.target === this) closeTikTokModal('free-gifts-modal')">
   <div class="modal-body-container">
@@ -966,7 +1027,7 @@ body {
       <span>🎁 Free Friendly Roses, Coins &amp; Gifts</span>
       <span class="modal-close" onclick="closeTikTokModal('free-gifts-modal')">✕</span>
     </div>
-    <p style="font-size:0.72rem; color:#a1a1aa;">100% free fun chat &amp; stream gifts—no real money or cash-out.</p>
+    <p style="font-size:0.72rem; color:#a1a1aa;">100% free fun chat &amp; stream gifts synced live in the lounge—no real money or cash-out.</p>
     <div class="gift-categories-bar">
       <button type="button" class="gift-cat-pill active" onclick="filterGiftCategory('all', this)">All</button>
       <button type="button" class="gift-cat-pill" onclick="filterGiftCategory('roses', this)">🌹 Roses</button>
@@ -1001,20 +1062,20 @@ body {
 <!-- MODALS -->
 <div class="tiktok-modal" id="plus-modal" onclick="if(event.target === this) closeTikTokModal('plus-modal')">
   <div class="modal-body-container">
-    <div class="modal-header"><span>🎥 Create & Post Content</span><span class="modal-close" onclick="closeTikTokModal('plus-modal')">✕</span></div>
-    <button class="btn btn-primary" onclick="openUploadVideoModal()">📤 Upload Video with Title & Description</button>
+    <div class="modal-header"><span>🎥 Create &amp; Post Content</span><span class="modal-close" onclick="closeTikTokModal('plus-modal')">✕</span></div>
+    <button class="btn btn-primary" onclick="openUploadVideoModal()">📤 Upload Video with Title &amp; Description</button>
     <button class="btn btn-secondary" onclick="openHighlightStoryModal()">✨ Add Highlight Story</button>
-    <button class="btn btn-secondary" onclick="startLiveCamera()">🔴 Go Live & PK Battle</button>
+    <button class="btn btn-secondary" onclick="startLiveCamera()">🔴 Go Live &amp; PK Battle</button>
   </div>
 </div>
 
 <!-- PK Battle Invitation & Matchmaking Modal -->
 <div class="tiktok-modal" id="pk-invite-modal" onclick="if(event.target === this) closeTikTokModal('pk-invite-modal')">
   <div class="modal-body-container">
-    <div class="modal-header"><span>⚔️ PK Battle Matchmaking & Creator Lobby</span><span class="modal-close" onclick="closeTikTokModal('pk-invite-modal')">✕</span></div>
-    <p style="font-size:0.75rem; color:#a1a1aa;">Select an online creator below to send a live 1v1 PK Battle invitation request:</p>
+    <div class="modal-header"><span>⚔️ PK Battle Matchmaking &amp; Creator Lobby</span><span class="modal-close" onclick="closeTikTokModal('pk-invite-modal')">✕</span></div>
+    <p style="font-size:0.75rem; color:#a1a1aa;">Select a creator below to send a real-time 1v1 WebRTC PK Battle invitation:</p>
     <div id="online-creators-pk-list" style="display:flex; flex-direction:column; gap:6px; max-height:220px; overflow-y:auto; background:#09090b; padding:8px; border-radius:8px;">
-      <div style="font-size:0.7rem; color:#a1a1aa; text-align:center; padding:12px;">Searching for online creators...</div>
+      <div style="font-size:0.7rem; color:#a1a1aa; text-align:center; padding:12px;">Searching for creators...</div>
     </div>
     <button class="btn btn-secondary" onclick="closeTikTokModal('pk-invite-modal')">Cancel</button>
   </div>
@@ -1025,10 +1086,23 @@ body {
   <div class="modal-body-container" style="text-align:center;">
     <div class="modal-header"><span>⚔️ Incoming PK Battle Challenge!</span><span class="modal-close" onclick="closeTikTokModal('pk-incoming-modal')">✕</span></div>
     <div style="font-size:1.1rem; font-weight:bold; color:var(--accent-pink); margin:10px 0;" id="incoming-challenger-name">@Creator</div>
-    <p style="font-size:0.78rem; color:#a1a1aa;">Has challenged you to a live 1v1 PK Battle! Accept to go live side-by-side.</p>
+    <p style="font-size:0.78rem; color:#a1a1aa;">Has challenged you to a live 1v1 PK Battle! Accept to stream side-by-side over WebRTC.</p>
     <div style="display:flex; gap:10px; margin-top:10px;">
-      <button class="btn btn-primary" style="flex:1; background:var(--accent-green);" onclick="acceptPkBattleInvitation()">✅ Accept & Go Live</button>
+      <button class="btn btn-primary" style="flex:1; background:var(--accent-green);" onclick="acceptPkBattleInvitation()">✅ Accept &amp; Go Live</button>
       <button class="btn btn-danger" style="flex:1;" onclick="declinePkBattleInvitation()">❌ Decline</button>
+    </div>
+  </div>
+</div>
+
+<!-- Incoming Voice / Video Call Modal -->
+<div class="tiktok-modal" id="incoming-call-modal" onclick="if(event.target === this) closeTikTokModal('incoming-call-modal')">
+  <div class="modal-body-container" style="text-align:center;">
+    <div class="modal-header"><span>📞 Incoming P2P Call!</span><span class="modal-close" onclick="closeTikTokModal('incoming-call-modal')">✕</span></div>
+    <div style="font-size:1.05rem; font-weight:bold; color:var(--accent-cyan); margin:10px 0;" id="incoming-caller-name">@Caller</div>
+    <p style="font-size:0.76rem; color:#a1a1aa;">Wants to connect on a live voice &amp; video call.</p>
+    <div style="display:flex; gap:10px; margin-top:10px;">
+      <button class="btn btn-primary" style="flex:1; background:var(--accent-green);" onclick="acceptIncomingCall()">✅ Answer</button>
+      <button class="btn btn-danger" style="flex:1;" onclick="declineIncomingCall()">❌ Decline</button>
     </div>
   </div>
 </div>
@@ -1044,10 +1118,11 @@ body {
 
 <div class="tiktok-modal" id="upload-video-modal" onclick="if(event.target === this) closeTikTokModal('upload-video-modal')">
   <div class="modal-body-container">
-    <div class="modal-header"><span>📤 Share Video to Feed & Channel</span><span class="modal-close" onclick="closeTikTokModal('upload-video-modal')">✕</span></div>
+    <div class="modal-header"><span>📤 Share Video to Feed &amp; Channel</span><span class="modal-close" onclick="closeTikTokModal('upload-video-modal')">✕</span></div>
     <input type="file" id="upload-file-input" class="input-field" accept="video/*">
     <input type="text" id="upload-title-input" class="input-field" placeholder="Video Title (e.g., Amazing Sunset 🌅)">
     <textarea id="upload-caption-input" class="input-field" rows="2" placeholder="Video Description / Caption... #VibePulse"></textarea>
+    <div id="upload-progress-text" style="font-size:0.72rem; color:var(--accent-cyan); min-height:16px;"></div>
     <button type="button" class="btn btn-primary" id="publish-video-btn" onclick="publishUgcVideoPost()">🚀 Post Video to Feed</button>
   </div>
 </div>
@@ -1067,11 +1142,11 @@ body {
   <div class="modal-body-container">
     <div class="modal-header"><span>🔗 Share, Repost or Download</span><span class="modal-close" onclick="closeTikTokModal('share-modal')">✕</span></div>
     <div style="display:grid; grid-template-columns: repeat(2, 1fr); gap:6px;">
-      <button class="btn btn-primary" onclick="repostCurrentVideo()">🔄 Repost to Feed</button>
+      <button class="btn btn-primary" onclick="repostCurrentVideo(currentShareUrl, '')">🔄 Repost to Feed</button>
       <button class="btn btn-secondary" onclick="shareToPlatform('facebook')">📘 Facebook</button>
       <button class="btn btn-secondary" onclick="shareToPlatform('twitter')">🐦 X / Twitter</button>
       <button class="btn btn-secondary" onclick="shareToPlatform('whatsapp')">💬 WhatsApp</button>
-      <button class="btn btn-secondary" onclick="shareToPlatform('copy')">📋 Copy Link</button>
+      <button class="btn btn-secondary" style="grid-column: span 2;" onclick="shareToPlatform('copy')">📋 Copy Link</button>
     </div>
     <a id="download-video-anchor" class="btn btn-secondary" style="text-align:center; text-decoration:none;" download="vibepulse_video.mp4">📥 Download Video</a>
   </div>
@@ -1079,17 +1154,18 @@ body {
 
 <div class="tiktok-modal" id="duet-modal" onclick="if(event.target === this) closeTikTokModal('duet-modal')">
   <div class="modal-body-container">
-    <div class="modal-header"><span>👥 Record Duet</span><span class="modal-close" onclick="closeTikTokModal('duet-modal')">✕</span></div>
+    <div class="modal-header"><span>👥 Record Duet</span><span class="modal-close" onclick="closeDuetModalCleanup()">✕</span></div>
     <div style="width:100%; height:180px; background:#000; border-radius:8px; overflow:hidden;">
       <video id="duet-preview-cam" autoplay playsinline muted style="width:100%; height:100%; object-fit:cover;"></video>
     </div>
+    <input type="text" id="duet-caption-input" class="input-field" placeholder="Add a duet note...">
     <button class="btn btn-primary" onclick="publishDuetPost()">🚀 Publish Duet</button>
   </div>
 </div>
 
 <div class="tiktok-modal" id="voice-translator-modal" onclick="if(event.target === this) closeTikTokModal('voice-translator-modal')">
   <div class="modal-body-container">
-    <div class="modal-header"><span>🌐 Multi-Language Voice & Chat Translator</span><span class="modal-close" onclick="closeTikTokModal('voice-translator-modal')">✕</span></div>
+    <div class="modal-header"><span>🌐 Multi-Language Voice &amp; Chat Translator</span><span class="modal-close" onclick="closeTikTokModal('voice-translator-modal')">✕</span></div>
     <label style="font-size:0.75rem; color:var(--accent-cyan); font-weight:bold;">Select Target Language:</label>
     <select id="target-lang-select" class="input-field" style="padding:6px; font-size:0.8rem;" onchange="updateLiveTranslationPreview()">
       <option value="vi">Vietnamese 🇻🇳</option>
@@ -1100,7 +1176,7 @@ body {
       <option value="ja">Japanese 🇯🇵</option>
       <option value="ko">Korean 🇰🇷</option>
     </select>
-    <textarea id="translator-input-text" class="input-field" rows="2" placeholder="Type text to translate..." oninput="updateLiveTranslationPreview()">Hello</textarea>
+    <textarea id="translator-input-text" class="input-field" rows="2" placeholder="Type text to translate..." oninput="scheduleTranslationPreview()">Hello</textarea>
     <div id="translator-output-preview" style="background:#09090b; border:1px solid #3f3f46; padding:8px; border-radius:8px; font-size:0.8rem; color:#25f4ee;">Xin Chào</div>
     <div style="display:flex; gap:6px;">
       <button class="btn btn-secondary" style="flex:1;" id="mic-record-action-btn" onclick="toggleInteractiveMicRecording()">🎙️ Record Speech</button>
@@ -1126,17 +1202,24 @@ body {
 </div>
 
 <!-- Voice & Video Call Modal -->
-<div class="tiktok-modal" id="video-call-modal" onclick="if(event.target === this) closeTikTokModal('video-call-modal')">
+<div class="tiktok-modal" id="video-call-modal" onclick="if(event.target === this) endActiveCallAndClose()">
   <div class="modal-body-container">
-    <div class="modal-header"><span>📞 Secure P2P Voice & Video Call</span><span class="modal-close" onclick="closeTikTokModal('video-call-modal')">✕</span></div>
-    <div style="width:100%; height:200px; background:#000; border-radius:8px; overflow:hidden; position:relative;">
-      <video id="p2p-call-video-preview" autoplay playsinline muted style="width:100%; height:100%; object-fit:cover;"></video>
-      <div style="position:absolute; bottom:10px; left:10px; background:rgba(0,0,0,0.6); padding:4px 8px; border-radius:6px; font-size:0.7rem; color:var(--accent-green);">🟢 Connected (HD 1080p)</div>
+    <div class="modal-header"><span>📞 Real-Time WebRTC Voice &amp; Video Call</span><span class="modal-close" onclick="endActiveCallAndClose()">✕</span></div>
+    <div style="width:100%; height:210px; background:#000; border-radius:8px; overflow:hidden; position:relative;">
+      <video id="p2p-remote-video" autoplay playsinline style="width:100%; height:100%; object-fit:cover;"></video>
+      <video id="p2p-call-video-preview" autoplay playsinline muted style="position:absolute; bottom:10px; right:10px; width:86px; height:64px; border-radius:8px; object-fit:cover; border:1px solid rgba(255,255,255,0.4); background:#111;"></video>
+      <div id="p2p-call-status-badge" style="position:absolute; top:10px; left:10px; background:rgba(0,0,0,0.72); padding:4px 8px; border-radius:6px; font-size:0.68rem; color:var(--accent-cyan);">🟡 Ready to Call</div>
+    </div>
+    <div id="call-peer-picker-row" style="display:flex; gap:6px; align-items:center;">
+      <select id="call-target-select" class="input-field" style="flex:1; padding:8px; font-size:0.75rem;">
+        <option value="">Select an online user to call...</option>
+      </select>
+      <button class="btn btn-primary" style="padding:8px 12px; font-size:0.75rem;" onclick="startOutgoingPeerCall()">📞 Call</button>
     </div>
     <div style="display:flex; gap:8px;">
-      <button class="btn btn-secondary" style="flex:1;" onclick="toggleCallMute()">🎤 Mute</button>
-      <button class="btn btn-secondary" style="flex:1;" onclick="toggleCallVideo()">📷 Video</button>
-      <button class="btn btn-danger" style="flex:1;" onclick="closeTikTokModal('video-call-modal')">📞 End Call</button>
+      <button class="btn btn-secondary" style="flex:1;" id="call-mute-btn" onclick="toggleCallMute()">🎤 Mute</button>
+      <button class="btn btn-secondary" style="flex:1;" id="call-video-btn" onclick="toggleCallVideo()">📷 Video</button>
+      <button class="btn btn-danger" style="flex:1;" onclick="endActiveCallAndClose()">📞 End Call</button>
     </div>
   </div>
 </div>
@@ -1161,7 +1244,7 @@ body {
       <div style="display:flex; justify-content:center; gap:8px; margin-top:10px; flex-wrap:wrap;">
         <button class="btn btn-primary" style="padding:6px 12px; font-size:0.75rem;" id="visited-follow-btn" onclick="toggleFollowVisitedUser()">Follow</button>
         <button class="btn btn-secondary" style="padding:6px 12px; font-size:0.75rem;" onclick="openFreeGiftsModal()">🎁 Free Gifts</button>
-        <button class="btn btn-secondary" style="padding:6px 12px; font-size:0.75rem;" onclick="openVideoCallModal()">📞 Call</button>
+        <button class="btn btn-secondary" style="padding:6px 12px; font-size:0.75rem;" onclick="callVisitedUser()">📞 Call</button>
       </div>
     </div>
     <div style="border-top:1px solid #27272a; padding-top:8px;">
@@ -1175,7 +1258,7 @@ body {
 
 <div class="tiktok-modal" id="profile-modal" onclick="if(event.target === this) closeTikTokModal('profile-modal')">
   <div class="modal-body-container">
-    <div class="modal-header"><span>👤 Creator Profile Dashboard & Channel</span><span class="modal-close" onclick="closeTikTokModal('profile-modal')">✕</span></div>
+    <div class="modal-header"><span>👤 Creator Profile Dashboard &amp; Channel</span><span class="modal-close" onclick="closeTikTokModal('profile-modal')">✕</span></div>
 
     <div style="background:#09090b; padding:12px; border-radius:10px; text-align:center;">
       <div class="avatar-ring-container" style="width:68px; height:68px; margin:0 auto; cursor:pointer;" onclick="document.getElementById('profile-avatar-file').click()" title="Change Avatar">
@@ -1194,7 +1277,7 @@ body {
     </div>
 
     <div style="border-top: 1px solid #27272a; padding-top: 8px;">
-      <div style="font-size: 0.78rem; color: var(--accent-cyan); font-weight: bold; margin-bottom: 6px;">📺 My Channel Videos (100+ Capacity Scrollable)</div>
+      <div style="font-size: 0.78rem; color: var(--accent-cyan); font-weight: bold; margin-bottom: 6px;">📺 My Channel Videos (Scrollable)</div>
       <div id="my-channel-videos-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; max-height: 220px; overflow-y: auto; background: #000; padding: 6px; border-radius: 8px;">
         <div style="grid-column: span 3; font-size: 0.7rem; color: #a1a1aa; text-align: center; padding: 12px;">Loading your channel videos...</div>
       </div>
@@ -1224,15 +1307,38 @@ const firebaseConfig = {
   appId: "1:845177411967:web:cc46d730fdd6b161a5224a"
 };
 
-let auth = null, db = null, currentUser = null, chatMessagesUnsubscribe = null, pkInviteUnsubscribe = null;
+const ONLINE_WINDOW_MS = 90 * 1000;
+const HEARTBEAT_INTERVAL_MS = 30 * 1000;
+const FIRESTORE_INLINE_MAX_BYTES = 700 * 1024; // ~700KB safe base64 headroom under 1MB doc limit
+const RTC_CONFIG = {
+  iceServers: [
+    { urls: "stun:stun.l.google.com:19302" },
+    { urls: "stun:stun1.l.google.com:19302" }
+  ]
+};
+
+let auth = null, db = null, storage = null, currentUser = null;
+let chatMessagesUnsubscribe = null, pkInviteUnsubscribe = null, pkAcceptedUnsubscribe = null;
+let presenceUnsubscribe = null, liveEventsUnsubscribe = null, callIncomingUnsubscribe = null, callSignalUnsubscribe = null;
+let heartbeatTimer = null, toastTimer = null, translationDebounceTimer = null, radioSynthTimer = null;
+
 let activeCommentVideoId = null, feedUnsubscribe = null, channelVideosUnsubscribe = null, currentActivePostId = null, currentShareUrl = "";
 let currentLoveCount = 21, currentRoseCount = parseInt(localStorage.getItem('vibepulse_roses') || '0', 10) || 0;
 let myVisitorsCount = parseInt(localStorage.getItem('vibepulse_visitors') || '1', 10) || 1;
 let myAvatarPhotoUrl = localStorage.getItem('vibepulse_avatar') || "";
 let currentVisitedUser = { name: "Creator", avatar: "", uid: "", visitors: 1 };
-let activeIncomingPkInviteId = null;
+let activeIncomingPkInviteId = null, activePkSessionId = null, activePkOpponentUid = null, activePkOpponentName = "Opponent";
+let activeIncomingCallId = null, activeCallDocId = null, activeCallPeerUid = null, activeCallPeerName = "Friend";
 let selectedGiftCategory = 'all';
-let radioSynthTimer = null;
+let latestUsersList = [];
+let seenLiveEventIds = new Set();
+let isInitialEventLoad = true;
+let isCallMuted = false, isCallVideoOff = false, isPkActive = false;
+
+let localMediaStream = null, duetMediaStream = null;
+let peerConnection = null, remoteMediaStream = null, pendingIceCandidates = [];
+let activeStreamMode = null; // 'pk' | 'call' | null
+
 const offensiveWordsList = ["badword", "spam", "abuse", "scam", "hate", "toxic"];
 
 const freeFriendlyGifts = [
@@ -1275,8 +1381,49 @@ const radioStationPresets = {
   }
 };
 
+function showToast(message) {
+  const banner = document.getElementById('toast-banner');
+  if (!banner) return;
+  banner.textContent = message;
+  banner.classList.add('visible');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    banner.classList.remove('visible');
+  }, 2800);
+}
+
+function escapeAttr(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function getEffectiveUid() {
+  return (currentUser && currentUser.uid) ? currentUser.uid : myDevice.uid;
+}
+
+function getEffectiveName() {
+  return localStorage.getItem('vibepulse_name') || 'Guest';
+}
+
 window.addEventListener('offline', () => showOfflineFallbackScreen());
-window.addEventListener('online', () => loadUgcVideoFeed());
+window.addEventListener('online', () => {
+  showToast("🟢 Back online! Syncing VibePulse...");
+  syncUserProfileToDb(true);
+  loadUgcVideoFeed();
+});
 
 function showOfflineFallbackScreen() {
   const preview = document.getElementById('preview-area');
@@ -1293,8 +1440,10 @@ function showOfflineFallbackScreen() {
 
 function filterOffensiveWords(text) {
   if (!text) return "";
-  let filtered = text;
-  offensiveWordsList.forEach(w => filtered = filtered.replace(new RegExp(w, "gi"), "****"));
+  let filtered = String(text);
+  offensiveWordsList.forEach(w => {
+    filtered = filtered.replace(new RegExp(w, "gi"), "****");
+  });
   return filtered;
 }
 
@@ -1344,8 +1493,8 @@ function renderFreeGiftsPicker() {
     };
     card.innerHTML = `
       <div class="free-gift-icon">${gift.icon}</div>
-      <div class="free-gift-name">${gift.name}</div>
-      <div class="free-gift-tag">FREE • ${gift.vibe}</div>
+      <div class="free-gift-name">${escapeHtml(gift.name)}</div>
+      <div class="free-gift-tag">FREE • ${escapeHtml(gift.vibe)}</div>
     `;
     grid.appendChild(card);
   });
@@ -1356,51 +1505,103 @@ function openFreeGiftsModal() {
   openTikTokModal('free-gifts-modal');
 }
 
+function publishLiveSocialEvent(type, payload = {}) {
+  if (!db) return;
+  const myUid = getEffectiveUid();
+  const myName = getEffectiveName();
+  db.collection("live_events").add({
+    type,
+    fromUid: myUid,
+    fromName: myName,
+    toUid: payload.toUid || "",
+    toName: payload.toName || "",
+    label: payload.label || "",
+    emoji: payload.emoji || "",
+    timestamp: firebase.firestore.FieldValue.serverTimestamp()
+  }).catch(() => {});
+}
+
 function sendFreeRose(giftName = "Friendly Rose", giftIcon = "🌹") {
   currentRoseCount++;
   renderRoseCounters();
   triggerScreenEffect(giftIcon);
-  const targetName = currentVisitedUser && currentVisitedUser.name ? currentVisitedUser.name : "a friend";
-  const myUid = currentUser ? currentUser.uid : myDevice.uid;
+  const targetName = currentVisitedUser && currentVisitedUser.name ? currentVisitedUser.name : "everyone";
+  const targetUid = currentVisitedUser && currentVisitedUser.uid ? currentVisitedUser.uid : "";
+  const myUid = getEffectiveUid();
+  const myName = getEffectiveName();
+
   if (db) {
     db.collection("users").doc(myUid).set({
-      rosesSent: firebase.firestore.FieldValue.increment(1)
+      rosesSent: firebase.firestore.FieldValue.increment(1),
+      isOnline: true,
+      lastActive: firebase.firestore.FieldValue.serverTimestamp()
     }, { merge: true }).catch(() => {});
-  }
-  const chatFeed = document.getElementById('chat-messages-container');
-  if (chatFeed) {
-    const myName = localStorage.getItem('vibepulse_name') || "Guest";
-    const bubble = document.createElement('div');
-    bubble.className = 'chat-bubble';
-    bubble.innerHTML = `${giftIcon} <b>@${myName}</b> sent a free <b>${giftName}</b> to <b>@${targetName}</b>!`;
-    chatFeed.appendChild(bubble);
-    chatFeed.scrollTop = chatFeed.scrollHeight;
+
+    db.collection("global_lounge_messages").add({
+      sender: myName,
+      senderUid: myUid,
+      avatar: myAvatarPhotoUrl || "",
+      text: `${giftIcon} sent a free ${giftName} to @${targetName}!`,
+      timestamp: firebase.firestore.FieldValue.serverTimestamp()
+    }).catch(() => {});
+
+    publishLiveSocialEvent("gift", {
+      toUid: targetUid,
+      toName: targetName,
+      label: giftName,
+      emoji: giftIcon
+    });
+  } else {
+    const chatFeed = document.getElementById('chat-messages-container');
+    if (chatFeed) {
+      const bubble = document.createElement('div');
+      bubble.className = 'chat-bubble';
+      bubble.innerHTML = `${giftIcon} <b>@${escapeHtml(myName)}</b> sent a free <b>${escapeHtml(giftName)}</b> to <b>@${escapeHtml(targetName)}</b>!`;
+      chatFeed.appendChild(bubble);
+      chatFeed.scrollTop = chatFeed.scrollHeight;
+    }
   }
 }
 
-try {
-  if (typeof firebase !== 'undefined') {
+function initFirebaseAndListeners() {
+  try {
+    if (typeof firebase === 'undefined') return;
     if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
     auth = firebase.auth();
     db = firebase.firestore();
+    if (typeof firebase.storage === 'function') {
+      storage = firebase.storage();
+    }
+
     auth.onAuthStateChanged((user) => {
       if (user) {
         currentUser = user;
         localStorage.setItem('vibepulse_uid', user.uid);
-        localStorage.setItem('vibepulse_name', user.displayName || (user.email ? user.email.split('@')[0] : (localStorage.getItem('vibepulse_name') || 'Creator')));
+        const derivedName = user.displayName || (user.email ? user.email.split('@')[0] : null);
+        if (derivedName && (!localStorage.getItem('vibepulse_name') || localStorage.getItem('vibepulse_name').startsWith('User_'))) {
+          localStorage.setItem('vibepulse_name', derivedName);
+        }
+      } else {
+        currentUser = null;
       }
+
       renderAllAvatars();
       renderRoseCounters();
       renderFreeGiftsPicker();
       loadUgcVideoFeed();
       loadMyChannelVideos();
-      syncUserProfileToDb();
+      syncUserProfileToDb(true);
+      startHeartbeatLoop();
       startGlobalHudSync();
       startGlobalChatListener();
+      startLiveEventsListener();
       startPkInviteListener();
+      startCallSignalingListener();
     });
+  } catch (e) {
+    console.warn("Firebase init warning:", e);
   }
-} catch(e) {}
+}
 
 window.addEventListener('DOMContentLoaded', () => {
   if (!navigator.onLine) {
@@ -1413,11 +1614,40 @@ window.addEventListener('DOMContentLoaded', () => {
   loadUgcVideoFeed();
   loadMyChannelVideos();
   updateLiveTranslationPreview();
-  startGlobalChatListener();
-  startPkInviteListener();
+  initFirebaseAndListeners();
   const savedTheme = localStorage.getItem('vibepulse_theme') || 'dark';
   if (savedTheme === 'light') document.documentElement.setAttribute('data-theme', 'light');
 });
+
+window.addEventListener('beforeunload', () => {
+  markUserOfflineInDb();
+  stopAllMediaStreams();
+  closePeerConnection();
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) {
+    syncUserProfileToDb(true);
+  }
+});
+
+function startHeartbeatLoop() {
+  if (heartbeatTimer) clearInterval(heartbeatTimer);
+  heartbeatTimer = setInterval(() => {
+    if (navigator.onLine && !document.hidden) {
+      syncUserProfileToDb(false);
+    }
+  }, HEARTBEAT_INTERVAL_MS);
+}
+
+function markUserOfflineInDb() {
+  if (!db) return;
+  const uid = getEffectiveUid();
+  db.collection("users").doc(uid).set({
+    isOnline: false,
+    lastActive: firebase.firestore.FieldValue.serverTimestamp()
+  }, { merge: true }).catch(() => {});
+}
 
 function toggleThemeMode() {
   const current = document.documentElement.getAttribute('data-theme');
@@ -1430,22 +1660,15 @@ function toggleThemeMode() {
   }
 }
 
-function syncUserProfileToDb() {
+function syncUserProfileToDb(fetchExistingStats = false) {
   if (!db) return;
-  const myUid = currentUser ? currentUser.uid : myDevice.uid;
-  const name = localStorage.getItem('vibepulse_name') || "Guest";
+  const myUid = getEffectiveUid();
+  const name = getEffectiveName();
   const bio = localStorage.getItem('vibepulse_bio') || "";
   const region = localStorage.getItem('vibepulse_region') || "Vietnam";
-  const age = parseInt(localStorage.getItem('vibepulse_age') || "25");
+  const age = parseInt(localStorage.getItem('vibepulse_age') || "25", 10) || 25;
 
-  db.collection("users").doc(myUid).get().then((docSnap) => {
-    if (docSnap.exists) {
-      const data = docSnap.data();
-      if (typeof data.visitorsCount === "number") {
-        myVisitorsCount = Math.max(myVisitorsCount, data.visitorsCount);
-        renderRoseCounters();
-      }
-    }
+  const applyWrite = () => {
     return db.collection("users").doc(myUid).set({
       uid: myUid,
       name: name,
@@ -1453,22 +1676,50 @@ function syncUserProfileToDb() {
       region: region,
       age: age,
       avatar: myAvatarPhotoUrl || "",
+      isOnline: true,
       visitorsCount: myVisitorsCount,
       lastActive: firebase.firestore.FieldValue.serverTimestamp()
     }, { merge: true });
-  }).catch(()=>{});
+  };
+
+  if (fetchExistingStats) {
+    db.collection("users").doc(myUid).get().then((docSnap) => {
+      if (docSnap.exists) {
+        const data = docSnap.data();
+        if (typeof data.visitorsCount === "number") {
+          myVisitorsCount = Math.max(myVisitorsCount, data.visitorsCount);
+        }
+        if (typeof data.rosesSent === "number") {
+          currentRoseCount = Math.max(currentRoseCount, data.rosesSent);
+        }
+        renderRoseCounters();
+      }
+      return applyWrite();
+    }).catch(() => applyWrite().catch(() => {}));
+  } else {
+    applyWrite().catch(() => {});
+  }
 }
 
 function renderAllAvatars() {
   const top = document.getElementById('top-left-avatar-display');
   const mod = document.getElementById('my-profile-avatar-display');
-  const name = localStorage.getItem('vibepulse_name') || 'User';
-  if (top) top.innerHTML = myAvatarPhotoUrl ? `<img src="${myAvatarPhotoUrl}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">` : name.charAt(0).toUpperCase();
-  if (mod) mod.innerHTML = myAvatarPhotoUrl ? `<img src="${myAvatarPhotoUrl}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">` : name.charAt(0).toUpperCase();
+  const name = getEffectiveName();
+  const initial = name.charAt(0).toUpperCase() || 'U';
+  if (top) {
+    top.innerHTML = myAvatarPhotoUrl
+      ? `<img src="${escapeAttr(myAvatarPhotoUrl)}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">`
+      : escapeHtml(initial);
+  }
+  if (mod) {
+    mod.innerHTML = myAvatarPhotoUrl
+      ? `<img src="${escapeAttr(myAvatarPhotoUrl)}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">`
+      : escapeHtml(initial);
+  }
   const cardName = document.getElementById('profile-card-name');
   const cardUid = document.getElementById('profile-card-uid');
   if (cardName) cardName.innerText = name;
-  if (cardUid) cardUid.innerText = "ID: " + (currentUser ? currentUser.uid : myDevice.uid);
+  if (cardUid) cardUid.innerText = "ID: " + getEffectiveUid();
 
   if (document.getElementById('edit-name')) document.getElementById('edit-name').value = name;
   if (document.getElementById('edit-bio')) document.getElementById('edit-bio').value = localStorage.getItem('vibepulse_bio') || '';
@@ -1483,7 +1734,8 @@ function uploadProfileAvatar(input) {
       myAvatarPhotoUrl = e.target.result;
       localStorage.setItem('vibepulse_avatar', myAvatarPhotoUrl);
       renderAllAvatars();
-      syncUserProfileToDb();
+      syncUserProfileToDb(false);
+      showToast("✅ Avatar updated!");
     };
     reader.readAsDataURL(input.files[0]);
   }
@@ -1499,7 +1751,7 @@ function submitCreateAccount() {
   const password = (document.getElementById('auth-password-input').value || '').trim();
 
   if (!email || !password || password.length < 6) {
-    alert("Please enter a valid email and a password of at least 6 characters.");
+    showToast("Please enter a valid email and password (6+ chars).");
     return;
   }
 
@@ -1512,14 +1764,14 @@ function submitCreateAccount() {
       }
       localStorage.setItem('vibepulse_name', displayName);
       renderAllAvatars();
-      syncUserProfileToDb();
+      syncUserProfileToDb(true);
       closeTikTokModal('auth-account-modal');
-      alert(`Account created! Welcome, @${displayName}.`);
+      showToast(`✨ Account created! Welcome, @${displayName}`);
     }).catch((err) => {
       if (err.code === 'auth/email-already-in-use') {
         submitEmailSignIn();
       } else {
-        submitQuickCreatorLogin(displayName);
+        showToast("Sign-up issue: " + err.message);
       }
     });
   } else {
@@ -1533,7 +1785,7 @@ function submitEmailSignIn() {
   const password = (document.getElementById('auth-password-input').value || '').trim();
 
   if (!email || !password) {
-    alert("Please enter your email and password.");
+    showToast("Please enter your email and password.");
     return;
   }
 
@@ -1542,11 +1794,11 @@ function submitEmailSignIn() {
       const name = handle || (cred.user && cred.user.displayName) || email.split('@')[0];
       localStorage.setItem('vibepulse_name', name);
       renderAllAvatars();
-      syncUserProfileToDb();
+      syncUserProfileToDb(true);
       closeTikTokModal('auth-account-modal');
-      alert(`Signed in as @${name}!`);
+      showToast(`🔓 Signed in as @${name}!`);
     }).catch((err) => {
-      alert("Sign-in notice: " + err.message);
+      showToast("Sign-in notice: " + err.message);
     });
   } else {
     submitQuickCreatorLogin(handle || email.split('@')[0]);
@@ -1555,17 +1807,28 @@ function submitEmailSignIn() {
 
 function submitQuickCreatorLogin(customName) {
   const chosenName = customName || (document.getElementById('auth-username-input').value || '').trim() || "Creator_Pro";
-  if (auth) {
-    auth.signInAnonymously().catch(() => {});
-  }
   localStorage.setItem('vibepulse_name', chosenName);
-  renderAllAvatars();
-  syncUserProfileToDb();
+  if (auth) {
+    auth.signInAnonymously().then((cred) => {
+      if (cred.user) {
+        localStorage.setItem('vibepulse_uid', cred.user.uid);
+      }
+      renderAllAvatars();
+      syncUserProfileToDb(true);
+    }).catch(() => {
+      renderAllAvatars();
+      syncUserProfileToDb(true);
+    });
+  } else {
+    renderAllAvatars();
+    syncUserProfileToDb(true);
+  }
   closeTikTokModal('auth-account-modal');
-  alert(`Signed in as @${chosenName}!`);
+  showToast(`⚡ Signed in as @${chosenName}!`);
 }
 
 function handleUserSignOut() {
+  markUserOfflineInDb();
   if (auth) auth.signOut().catch(() => {});
   const freshId = 'usr_' + Math.random().toString(36).substring(2, 9);
   localStorage.setItem('vibepulse_uid', freshId);
@@ -1575,8 +1838,83 @@ function handleUserSignOut() {
   myAvatarPhotoUrl = "";
   renderAllAvatars();
   loadMyChannelVideos();
-  alert("Signed out successfully!");
+  showToast("🚪 Signed out successfully!");
   closeTikTokModal('profile-modal');
+}
+
+function isUserRecentlyActive(userDoc) {
+  if (!userDoc) return false;
+  if (userDoc.isOnline === false) return false;
+  const ts = userDoc.lastActive;
+  if (!ts) return false;
+  const millis = typeof ts.toMillis === 'function' ? ts.toMillis() : (ts instanceof Date ? ts.getTime() : 0);
+  if (!millis) return false;
+  return (Date.now() - millis) <= ONLINE_WINDOW_MS;
+}
+
+function getOnlineUsersList() {
+  const myUid = getEffectiveUid();
+  return latestUsersList.filter(u => u.uid && u.uid !== myUid && isUserRecentlyActive(u));
+}
+
+function renderOnlineUsersModalList() {
+  const listEl = document.getElementById('live-online-users-list');
+  const countEl = document.getElementById('modal-online-count');
+  if (!listEl) return;
+
+  const onlinePeers = getOnlineUsersList();
+  const totalCount = onlinePeers.length + 1; // include self
+  if (countEl) countEl.innerText = String(totalCount);
+
+  if (onlinePeers.length === 0) {
+    listEl.innerHTML = `<div style="font-size:0.75rem; color:#a1a1aa; text-align:center; padding:14px;">You're currently the only active user online. Share the link with a friend to chat &amp; PK live!</div>`;
+    return;
+  }
+
+  listEl.innerHTML = '';
+  onlinePeers.forEach(u => {
+    const safeName = u.name || 'Creator';
+    const initial = safeName.charAt(0).toUpperCase() || 'U';
+    const row = document.createElement('div');
+    row.style.cssText = "background:rgba(255,255,255,0.06); padding:8px 10px; border-radius:8px; display:flex; justify-content:space-between; align-items:center; gap:8px;";
+    row.innerHTML = `
+      <div style="display:flex; align-items:center; gap:8px; cursor:pointer; flex:1; min-width:0;" onclick="closeTikTokModal('online-users-modal'); openVisitedUserProfile('${escapeAttr(safeName)}', '${escapeAttr(u.avatar || '')}', '${escapeAttr(u.uid)}')">
+        <div class="avatar-ring-container" style="width:32px; height:32px;">
+          <div class="avatar-ring-img">
+            ${u.avatar ? `<img src="${escapeAttr(u.avatar)}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">` : escapeHtml(initial)}
+          </div>
+          <div class="online-dot-badge"></div>
+        </div>
+        <div style="overflow:hidden;">
+          <div style="font-size:0.78rem; font-weight:700; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">@${escapeHtml(safeName)}</div>
+          <div style="font-size:0.62rem; color:#22c55e;">🟢 Online now • ${escapeHtml(u.region || 'Global')}</div>
+        </div>
+      </div>
+      <div style="display:flex; gap:6px; flex-shrink:0;">
+        <button class="btn btn-secondary" style="padding:5px 8px; font-size:0.68rem;" onclick="closeTikTokModal('online-users-modal'); startCallWithPeer('${escapeAttr(u.uid)}', '${escapeAttr(safeName)}')">📞</button>
+        <button class="btn btn-primary" style="padding:5px 8px; font-size:0.68rem;" onclick="closeTikTokModal('online-users-modal'); sendPkBattleInvite('${escapeAttr(u.uid)}', '${escapeAttr(safeName)}')">⚔️ PK</button>
+      </div>
+    `;
+    listEl.appendChild(row);
+  });
+}
+
+function populateCallPeerSelect() {
+  const sel = document.getElementById('call-target-select');
+  if (!sel) return;
+  const peers = getOnlineUsersList();
+  sel.innerHTML = `<option value="">${peers.length ? 'Select an online user to call...' : 'No other online users right now'}</option>`;
+  peers.forEach(p => {
+    const opt = document.createElement('option');
+    opt.value = p.uid;
+    opt.textContent = `@${p.name || 'Creator'} (🟢 Online)`;
+    sel.appendChild(opt);
+  });
+}
+
+function openOnlineUsersModal() {
+  renderOnlineUsersModalList();
+  openTikTokModal('online-users-modal');
 }
 
 function openVisitedUserProfile(name, avatarUrl, uid) {
@@ -1600,6 +1938,7 @@ function openVisitedUserProfile(name, avatarUrl, uid) {
       db.collection("users").doc(cleanUid).set({
         visitorsCount: firebase.firestore.FieldValue.increment(1)
       }, { merge: true }).catch(() => {});
+      publishLiveSocialEvent("visit", { toUid: cleanUid, toName: cleanName });
     }
   }
 
@@ -1625,7 +1964,9 @@ function openVisitedUserProfile(name, avatarUrl, uid) {
 
   const avDisp = document.getElementById('visited-avatar-display');
   if (avDisp) {
-    avDisp.innerHTML = currentVisitedUser.avatar ? `<img src="${currentVisitedUser.avatar}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">` : currentVisitedUser.name.charAt(0).toUpperCase();
+    avDisp.innerHTML = currentVisitedUser.avatar
+      ? `<img src="${escapeAttr(currentVisitedUser.avatar)}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">`
+      : escapeHtml(currentVisitedUser.name.charAt(0).toUpperCase());
   }
 
   loadVisitedUserVideos(currentVisitedUser.uid, currentVisitedUser.name);
@@ -1648,15 +1989,15 @@ function loadVisitedUserVideos(uid, authorName) {
         const post = docSnap.data();
         const card = document.createElement('div');
         card.style.cssText = "width: 100%; height: 85px; background: #000; border-radius: 6px; overflow: hidden; position: relative; cursor: pointer;";
-        card.innerHTML = `<video src="${post.videoUrl}" style="width: 100%; height: 100%; object-fit: cover;" muted></video>`;
+        card.innerHTML = `<video src="${escapeAttr(post.videoUrl)}" style="width: 100%; height: 100%; object-fit: cover;" muted></video>`;
         card.onclick = () => playChannelVideo(post.videoUrl, post.title || `@${authorName}`);
         grid.appendChild(card);
       });
     }).catch(() => {
-      grid.innerHTML = `<div style="grid-column: span 3; font-size: 0.7rem; color: #a1a1aa; text-align: center; padding: 12px;">Sample videos loaded.</div>`;
+      grid.innerHTML = `<div style="grid-column: span 3; font-size: 0.7rem; color: #a1a1aa; text-align: center; padding: 12px;">Could not load channel videos.</div>`;
     });
   } else {
-    grid.innerHTML = `<div style="grid-column: span 3; font-size: 0.7rem; color: #a1a1aa; text-align: center; padding: 12px;">Sample creator feed.</div>`;
+    grid.innerHTML = `<div style="grid-column: span 3; font-size: 0.7rem; color: #a1a1aa; text-align: center; padding: 12px;">Creator channel preview.</div>`;
   }
 }
 
@@ -1673,8 +2014,12 @@ function toggleFollowVisitedUser() {
       db.collection("users").doc(currentVisitedUser.uid).set({
         followersCount: firebase.firestore.FieldValue.increment(1)
       }, { merge: true }).catch(() => {});
+      publishLiveSocialEvent("follow", {
+        toUid: currentVisitedUser.uid,
+        toName: currentVisitedUser.name
+      });
     }
-    alert(`You are now following @${currentVisitedUser.name}!`);
+    showToast(`Following @${currentVisitedUser.name}!`);
   } else {
     btn.innerText = "Follow";
     btn.style.background = "var(--accent-pink)";
@@ -1693,8 +2038,11 @@ function loadUgcVideoFeed() {
   const feedContainer = document.getElementById('ugc-video-feed');
   if (!feedContainer) return;
 
-  if (feedUnsubscribe) feedUnsubscribe();
-  const myUid = currentUser ? currentUser.uid : myDevice.uid;
+  if (feedUnsubscribe) {
+    feedUnsubscribe();
+    feedUnsubscribe = null;
+  }
+  const myUid = getEffectiveUid();
 
   if (db) {
     feedUnsubscribe = db.collection("ugc_videos").orderBy("timestamp", "desc").limit(100).onSnapshot((snapshot) => {
@@ -1706,35 +2054,40 @@ function loadUgcVideoFeed() {
         const item = document.createElement('div');
         item.className = 'video-feed-item';
         item.dataset.postId = postId;
-        let deleteBtnHtml = (post.authorUid === myUid) ? `<button class="video-delete-badge" onclick="deleteUgcPost('${postId}')">🗑️ Delete</button>` : '';
+
+        const deleteBtnHtml = (post.authorUid === myUid)
+          ? `<button class="video-delete-badge" onclick="deleteUgcPost('${escapeAttr(postId)}')">🗑️ Delete</button>`
+          : '';
         const safeTitle = filterOffensiveWords(post.title || '');
         const safeCaption = filterOffensiveWords(post.caption || '#VibePulse');
-        const safeVideoUrl = post.videoUrl ? post.videoUrl.replace(/'/g, "\\'") : '';
+        const safeVideoUrl = post.videoUrl || '';
         const authorName = post.authorName || 'Creator';
         const authorAvatar = post.authorAvatar || '';
         const authorUid = post.authorUid || '';
+        const likesCount = typeof post.likesCount === 'number' ? post.likesCount : 0;
 
         item.innerHTML = `
           ${deleteBtnHtml}
-          <video src="${post.videoUrl}" autoplay loop playsinline preload="auto"></video>
+          <video src="${escapeAttr(safeVideoUrl)}" autoplay loop playsinline preload="auto"></video>
           <div class="video-overlay-info">
             <div class="video-author-row">
-              <div class="avatar-ring-container" style="width:34px; height:34px;" onclick="openVisitedUserProfile('${authorName}', '${authorAvatar}', '${authorUid}')">
+              <div class="avatar-ring-container" style="width:34px; height:34px;" onclick="openVisitedUserProfile('${escapeAttr(authorName)}', '${escapeAttr(authorAvatar)}', '${escapeAttr(authorUid)}')">
                 <div class="avatar-ring-img">
-                  ${authorAvatar ? `<img src="${authorAvatar}" style="width:100%;height:100%;object-fit:cover;">` : authorName.charAt(0).toUpperCase()}
+                  ${authorAvatar ? `<img src="${escapeAttr(authorAvatar)}" style="width:100%;height:100%;object-fit:cover;">` : escapeHtml(authorName.charAt(0).toUpperCase())}
                 </div>
               </div>
-              <div class="video-author-name" onclick="openVisitedUserProfile('${authorName}', '${authorAvatar}', '${authorUid}')">@${authorName} ${safeTitle ? '• ' + safeTitle : ''}</div>
-              <button class="follow-action-btn" onclick="toggleFollowUser('${authorName}', this)">Follow</button>
+              <div class="video-author-name" onclick="openVisitedUserProfile('${escapeAttr(authorName)}', '${escapeAttr(authorAvatar)}', '${escapeAttr(authorUid)}')">@${escapeHtml(authorName)} ${safeTitle ? '• ' + escapeHtml(safeTitle) : ''}</div>
+              <button class="follow-action-btn" onclick="toggleFollowUser('${escapeAttr(authorName)}', '${escapeAttr(authorUid)}', this)">Follow</button>
             </div>
-            <div class="video-caption">${safeCaption}</div>
+            <div class="video-caption">${escapeHtml(safeCaption)}</div>
           </div>
           <div class="video-side-actions">
-            <button class="video-action-btn" onclick="openCommentsModal('${postId}')">💬<span>Comments</span></button>
+            <button class="video-action-btn" onclick="likeFeedVideo('${escapeAttr(postId)}', this)">❤️<span>${likesCount}</span></button>
+            <button class="video-action-btn" onclick="openCommentsModal('${escapeAttr(postId)}')">💬<span>Comments</span></button>
             <button class="video-action-btn" onclick="openFreeGiftsModal()">🎁<span>Free Gifts</span></button>
-            <button class="video-action-btn" onclick="openShareModal('${safeVideoUrl}')">🔗<span>Share</span></button>
-            <button class="video-action-btn" onclick="repostCurrentVideo('${safeVideoUrl}', '${safeTitle}')">🔄<span>Repost</span></button>
-            <button class="video-action-btn" onclick="openDuetModal('${safeVideoUrl}')">👥<span>Duet</span></button>
+            <button class="video-action-btn" onclick="openShareModal('${escapeAttr(safeVideoUrl)}')">🔗<span>Share</span></button>
+            <button class="video-action-btn" data-url="${escapeAttr(safeVideoUrl)}" data-title="${escapeAttr(safeTitle)}" onclick="repostCurrentVideo(this.dataset.url, this.dataset.title)">🔄<span>Repost</span></button>
+            <button class="video-action-btn" onclick="openDuetModal()">👥<span>Duet</span></button>
           </div>
         `;
         feedContainer.appendChild(item);
@@ -1746,11 +2099,33 @@ function loadUgcVideoFeed() {
   }
 }
 
+function likeFeedVideo(postId, btnEl) {
+  currentLoveCount++;
+  const loveBadge = document.getElementById('left-love-counter-display');
+  if (loveBadge) loveBadge.innerText = currentLoveCount;
+  triggerScreenEffect("❤️");
+
+  if (btnEl) {
+    const span = btnEl.querySelector('span');
+    if (span) span.innerText = String((parseInt(span.innerText, 10) || 0) + 1);
+  }
+
+  if (db && postId && !postId.startsWith('sample_')) {
+    db.collection("ugc_videos").doc(postId).set({
+      likesCount: firebase.firestore.FieldValue.increment(1)
+    }, { merge: true }).catch(() => {});
+  }
+  publishLiveSocialEvent("reaction", { emoji: "❤️", label: "liked a video" });
+}
+
 function loadMyChannelVideos() {
   const grid = document.getElementById('my-channel-videos-grid');
   if (!grid) return;
-  if (channelVideosUnsubscribe) channelVideosUnsubscribe();
-  const myUid = currentUser ? currentUser.uid : myDevice.uid;
+  if (channelVideosUnsubscribe) {
+    channelVideosUnsubscribe();
+    channelVideosUnsubscribe = null;
+  }
+  const myUid = getEffectiveUid();
 
   if (db) {
     channelVideosUnsubscribe = db.collection("ugc_videos").where("authorUid", "==", myUid).limit(100).onSnapshot((snapshot) => {
@@ -1764,14 +2139,14 @@ function loadMyChannelVideos() {
         const card = document.createElement('div');
         card.style.cssText = "width: 100%; height: 95px; background: #000; border-radius: 6px; overflow: hidden; position: relative; cursor: pointer;";
         card.innerHTML = `
-          <video src="${post.videoUrl}" style="width: 100%; height: 100%; object-fit: cover;" preload="metadata" muted></video>
+          <video src="${escapeAttr(post.videoUrl)}" style="width: 100%; height: 100%; object-fit: cover;" preload="metadata" muted></video>
           <div style="position: absolute; bottom: 4px; right: 4px; background: rgba(0,0,0,0.75); color: #fff; font-size: 0.58rem; padding: 2px 5px; border-radius: 4px;">▶ Play</div>
         `;
         card.onclick = () => playChannelVideo(post.videoUrl, post.title);
         grid.appendChild(card);
       });
     }, () => {
-      grid.innerHTML = `<div style="grid-column: span 3; font-size: 0.7rem; color: #a1a1aa; text-align: center; padding: 12px;">Channel feed synchronized locally.</div>`;
+      grid.innerHTML = `<div style="grid-column: span 3; font-size: 0.7rem; color: #a1a1aa; text-align: center; padding: 12px;">Channel feed unavailable.</div>`;
     });
   }
 }
@@ -1784,9 +2159,9 @@ function playChannelVideo(videoUrl, title) {
 
   preview.innerHTML = `
     <div style="width:100%; height:100%; position:relative; background:#000; display:flex; justify-content:center; align-items:center;">
-      <video id="active-channel-player" src="${videoUrl}" autoplay controls playsinline style="width:100%; height:100%; object-fit:cover;"></video>
+      <video id="active-channel-player" src="${escapeAttr(videoUrl)}" autoplay controls playsinline style="width:100%; height:100%; object-fit:cover;"></video>
       <div style="position:absolute; top:70px; left:14px; color:#fff; font-weight:bold; font-size:0.85rem; text-shadow:0 2px 4px rgba(0,0,0,0.9); z-index:100; pointer-events:none;">
-        📺 ${title || 'Channel Video'}
+        📺 ${escapeHtml(title || 'Channel Video')}
       </div>
     </div>
   `;
@@ -1794,9 +2169,7 @@ function playChannelVideo(videoUrl, title) {
   const activeVideo = document.getElementById('active-channel-player');
   if (activeVideo) {
     activeVideo.muted = false;
-    activeVideo.play().catch(err => {
-      console.log("Playback failed or unmuted autoplay blocked:", err);
-    });
+    activeVideo.play().catch(() => {});
   }
 }
 
@@ -1804,23 +2177,24 @@ function renderSampleFeed(container) {
   const sampleUrl = "https://assets.mixkit.co/videos/preview/mixkit-vertical-aerial-view-of-a-beach-and-the-ocean-40673-large.mp4";
   container.innerHTML = `
     <div class="video-feed-item" data-post-id="sample_1">
-      <video src="${sampleUrl}" autoplay loop playsinline muted></video>
+      <video src="${escapeAttr(sampleUrl)}" autoplay loop playsinline muted></video>
       <div class="video-overlay-info">
         <div class="video-author-row">
           <div class="avatar-ring-container" style="width:34px; height:34px;" onclick="openVisitedUserProfile('VibePulse_Official', '', 'sys_1')">
             <div class="avatar-ring-img">VP</div>
           </div>
           <div class="video-author-name" onclick="openVisitedUserProfile('VibePulse_Official', '', 'sys_1')">@VibePulse_Official • Welcome Clip</div>
-          <button class="follow-action-btn" onclick="toggleFollowUser('VibePulse_Official', this)">Follow</button>
+          <button class="follow-action-btn" onclick="toggleFollowUser('VibePulse_Official', 'sys_1', this)">Follow</button>
         </div>
         <div class="video-caption">Welcome to VibePulse! Tap '+' to upload videos and send free gifts 🎁. #VibePulse</div>
       </div>
       <div class="video-side-actions">
+        <button class="video-action-btn" onclick="likeFeedVideo('sample_1', this)">❤️<span>0</span></button>
         <button class="video-action-btn" onclick="openCommentsModal('sample_1')">💬<span>Comments</span></button>
         <button class="video-action-btn" onclick="openFreeGiftsModal()">🎁<span>Free Gifts</span></button>
-        <button class="video-action-btn" onclick="openShareModal('${sampleUrl}')">🔗<span>Share</span></button>
-        <button class="video-action-btn" onclick="repostCurrentVideo('${sampleUrl}', 'Welcome Clip')">🔄<span>Repost</span></button>
-        <button class="video-action-btn" onclick="openDuetModal('${sampleUrl}')">👥<span>Duet</span></button>
+        <button class="video-action-btn" onclick="openShareModal('${escapeAttr(sampleUrl)}')">🔗<span>Share</span></button>
+        <button class="video-action-btn" onclick="repostCurrentVideo('${escapeAttr(sampleUrl)}', 'Welcome Clip')">🔄<span>Repost</span></button>
+        <button class="video-action-btn" onclick="openDuetModal()">👥<span>Duet</span></button>
       </div>
     </div>
   `;
@@ -1841,13 +2215,21 @@ function setupFeedScrollObserver() {
   items.forEach(item => observer.observe(item));
 }
 
-function toggleFollowUser(authorName, btn) {
+function toggleFollowUser(authorName, authorUid, btn) {
   if (btn.innerText === "Follow") {
     btn.innerText = "Following";
+    btn.classList.add('following');
     btn.style.background = "#22c55e";
-    alert(`You are now following @${authorName}!`);
+    if (db && authorUid && !authorUid.startsWith('sys_')) {
+      db.collection("users").doc(authorUid).set({
+        followersCount: firebase.firestore.FieldValue.increment(1)
+      }, { merge: true }).catch(() => {});
+      publishLiveSocialEvent("follow", { toUid: authorUid, toName: authorName });
+    }
+    showToast(`Following @${authorName}!`);
   } else {
     btn.innerText = "Follow";
+    btn.classList.remove('following');
     btn.style.background = "var(--accent-pink)";
   }
 }
@@ -1856,15 +2238,22 @@ function openCommentsModal(postId) {
   activeCommentVideoId = postId;
   openTikTokModal('comments-modal');
   const container = document.getElementById('video-comments-list');
-  if (!container || !db) return;
+  if (!container) return;
+  if (!db || !postId || postId.startsWith('sample_')) {
+    container.innerHTML = `<div style="font-size:0.75rem; color:#a1a1aa; text-align:center;">No comments yet. Post a video to save live comments!</div>`;
+    return;
+  }
   db.collection("ugc_videos").doc(postId).collection("comments").orderBy("timestamp", "asc").onSnapshot((snapshot) => {
     container.innerHTML = '';
-    if (snapshot.empty) { container.innerHTML = `<div style="font-size:0.75rem; color:#a1a1aa; text-align:center;">No comments yet. Be the first to comment!</div>`; return; }
+    if (snapshot.empty) {
+      container.innerHTML = `<div style="font-size:0.75rem; color:#a1a1aa; text-align:center;">No comments yet. Be the first to comment!</div>`;
+      return;
+    }
     snapshot.forEach((doc) => {
       const com = doc.data();
       const div = document.createElement('div');
       div.style.cssText = "background:rgba(255,255,255,0.06); padding:8px; border-radius:6px; font-size:0.75rem; color:#fff;";
-      div.innerHTML = `<b>@${com.sender}:</b> ${filterOffensiveWords(com.text)}`;
+      div.innerHTML = `<b>@${escapeHtml(com.sender)}:</b> ${escapeHtml(filterOffensiveWords(com.text))}`;
       container.appendChild(div);
     });
   });
@@ -1872,192 +2261,240 @@ function openCommentsModal(postId) {
 
 function submitVideoComment() {
   const input = document.getElementById('video-comment-input');
-  if (!input || !input.value.trim() || !activeCommentVideoId || !db) return;
+  if (!input || !input.value.trim()) return;
+  if (!db || !activeCommentVideoId || activeCommentVideoId.startsWith('sample_')) {
+    showToast("Sample video comments are read-only. Upload a clip to comment live!");
+    return;
+  }
   db.collection("ugc_videos").doc(activeCommentVideoId).collection("comments").add({
-    sender: localStorage.getItem('vibepulse_name') || "Guest",
+    sender: getEffectiveName(),
+    senderUid: getEffectiveUid(),
     text: filterOffensiveWords(input.value.trim()),
     timestamp: firebase.firestore.FieldValue.serverTimestamp()
   }).then(() => { input.value = ''; });
 }
 
 function deleteUgcPost(postId) {
-  if (!confirm("Delete this video?")) return;
-  if (db) db.collection("ugc_videos").doc(postId).delete().then(() => {
+  if (!db || !postId) return;
+  db.collection("ugc_videos").doc(postId).delete().then(() => {
+    showToast("🗑️ Video deleted");
     loadUgcVideoFeed();
     loadMyChannelVideos();
-  });
+  }).catch(() => showToast("Could not delete video."));
 }
 
 function openShareModal(url) {
-  currentShareUrl = url;
-  document.getElementById('download-video-anchor').href = url;
+  currentShareUrl = url || "";
+  const dlAnchor = document.getElementById('download-video-anchor');
+  if (dlAnchor) dlAnchor.href = currentShareUrl || "#";
   openTikTokModal('share-modal');
 }
 
 function repostCurrentVideo(videoUrl, title) {
-  const myUid = currentUser ? currentUser.uid : myDevice.uid;
-  const myName = localStorage.getItem('vibepulse_name') || "Creator";
+  const myUid = getEffectiveUid();
+  const myName = getEffectiveName();
+  const urlToUse = videoUrl || currentShareUrl || "https://assets.mixkit.co/videos/preview/mixkit-vertical-aerial-view-of-a-beach-and-the-ocean-40673-large.mp4";
   if (db) {
     db.collection("ugc_videos").add({
       authorUid: myUid,
       authorName: myName + " (Repost)",
       authorAvatar: myAvatarPhotoUrl || "",
-      videoUrl: videoUrl || "https://assets.mixkit.co/videos/preview/mixkit-vertical-aerial-view-of-a-beach-and-the-ocean-40673-large.mp4",
+      videoUrl: urlToUse,
       title: title ? `Repost: ${title}` : "Reposted Video",
       caption: "🔄 Reposted via VibePulse Profile Stream",
+      likesCount: 0,
       timestamp: firebase.firestore.FieldValue.serverTimestamp()
     }).then(() => {
-      alert("Successfully reposted to your channel feed!");
+      showToast("🔄 Reposted to your channel feed!");
+      closeTikTokModal('share-modal');
       loadUgcVideoFeed();
       loadMyChannelVideos();
-    });
+    }).catch(() => showToast("Could not repost right now."));
   } else {
-    alert("Successfully reposted locally!");
+    showToast("Reposted locally!");
   }
 }
 
 function shareToPlatform(p) {
-  if (p === 'copy') { navigator.clipboard.writeText(currentShareUrl); alert("Copied!"); closeTikTokModal('share-modal'); return; }
-  window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(currentShareUrl)}`, '_blank');
+  const targetUrl = currentShareUrl || window.location.href;
+  if (p === 'copy') {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(targetUrl).catch(() => {});
+    }
+    showToast("📋 Link copied!");
+    closeTikTokModal('share-modal');
+    return;
+  }
+  if (p === 'twitter') {
+    window.open(`https://twitter.com/intent/tweet?url=${encodeURIComponent(targetUrl)}`, '_blank', 'noopener,noreferrer');
+    return;
+  }
+  if (p === 'whatsapp') {
+    window.open(`https://wa.me/?text=${encodeURIComponent(targetUrl)}`, '_blank', 'noopener,noreferrer');
+    return;
+  }
+  window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(targetUrl)}`, '_blank', 'noopener,noreferrer');
 }
 
 function openDuetModal() {
   openTikTokModal('duet-modal');
   navigator.mediaDevices.getUserMedia({ video: true, audio: true }).then(stream => {
-    document.getElementById('duet-preview-cam').srcObject = stream;
-  }).catch(()=>{});
+    stopDuetStream();
+    duetMediaStream = stream;
+    const vid = document.getElementById('duet-preview-cam');
+    if (vid) vid.srcObject = stream;
+  }).catch(() => showToast("Camera permission needed for Duet preview."));
 }
 
-function publishDuetPost() { alert("Duet published!"); closeTikTokModal('duet-modal'); }
+function stopDuetStream() {
+  if (duetMediaStream) {
+    duetMediaStream.getTracks().forEach(t => t.stop());
+    duetMediaStream = null;
+  }
+}
+
+function closeDuetModalCleanup() {
+  stopDuetStream();
+  closeTikTokModal('duet-modal');
+}
+
+function publishDuetPost() {
+  const note = (document.getElementById('duet-caption-input').value || '').trim();
+  stopDuetStream();
+  closeTikTokModal('duet-modal');
+  publishLiveSocialEvent("reaction", { emoji: "👥", label: note ? `Duet: ${note}` : "posted a Duet" });
+  showToast("👥 Duet shared with the lounge!");
+}
+
 function openUploadVideoModal() { closeTikTokModal('plus-modal'); openTikTokModal('upload-video-modal'); }
 function openHighlightStoryModal() { closeTikTokModal('plus-modal'); openTikTokModal('highlight-story-modal'); }
 
 function publishHighlightStory() {
   const fileInput = document.getElementById('story-file-input');
   const titleInput = document.getElementById('story-title-input');
-  if (!fileInput.files || fileInput.files.length === 0) { alert("Please select a story file."); return; }
-  alert(`Highlight Story "${titleInput.value || 'Untitled'}" published successfully to your profile!`);
+  if (!fileInput.files || fileInput.files.length === 0) {
+    showToast("Please select a story file.");
+    return;
+  }
+  const storyTitle = (titleInput.value || '').trim() || "Highlight Story";
+  publishLiveSocialEvent("reaction", { emoji: "✨", label: `story: ${storyTitle}` });
   closeTikTokModal('highlight-story-modal');
-  fileInput.value = ''; titleInput.value = '';
+  fileInput.value = '';
+  titleInput.value = '';
+  showToast(`✨ "${storyTitle}" shared to your profile!`);
 }
 
-function publishUgcVideoPost() {
+async function publishUgcVideoPost() {
   const fileInput = document.getElementById('upload-file-input');
   const titleInput = document.getElementById('upload-title-input');
   const captionInput = document.getElementById('upload-caption-input');
   const postBtn = document.getElementById('publish-video-btn');
+  const progEl = document.getElementById('upload-progress-text');
 
-  if (!fileInput.files || fileInput.files.length === 0) {
-    alert("Please select a video file.");
+  if (!fileInput || !fileInput.files || fileInput.files.length === 0) {
+    showToast("Please select a video file first.");
     return;
   }
 
   const file = fileInput.files[0];
+  const myUid = getEffectiveUid();
+  const myName = getEffectiveName();
+  const safeTitle = filterOffensiveWords((titleInput.value || '').trim());
+  const safeCaption = filterOffensiveWords((captionInput.value || '').trim()) || '#VibePulse';
 
-  if (postBtn) {
-    postBtn.innerText = "⏳ Processing & Uploading...";
-    postBtn.disabled = true;
-  }
-
-  const reader = new FileReader();
-
-  reader.onload = function(e) {
-    let fileDataUrl = e.target.result;
-    const myUid = currentUser ? currentUser.uid : myDevice.uid;
-    const myName = localStorage.getItem('vibepulse_name') || "Creator";
-
-    let hasCompleted = false;
-
-    const timeoutGuard = setTimeout(() => {
-      if (!hasCompleted) {
-        hasCompleted = true;
-        if (postBtn) {
-          postBtn.innerText = "🚀 Post Video to Feed";
-          postBtn.disabled = false;
-        }
-        closeTikTokModal('upload-video-modal');
-        fileInput.value = ''; titleInput.value = ''; captionInput.value = '';
-        alert("✅ Video upload registered! Feed updated.");
-        loadUgcVideoFeed();
-        loadMyChannelVideos();
-      }
-    }, 4000);
-
-    if (db) {
-      db.collection("ugc_videos").add({
-        authorUid: myUid,
-        authorName: myName,
-        authorAvatar: myAvatarPhotoUrl || "",
-        videoUrl: fileDataUrl,
-        title: filterOffensiveWords(titleInput.value || ''),
-        caption: filterOffensiveWords(captionInput.value || '#VibePulse'),
-        timestamp: firebase.firestore.FieldValue.serverTimestamp()
-      }).then(() => {
-        if (!hasCompleted) {
-          hasCompleted = true;
-          clearTimeout(timeoutGuard);
-          if (postBtn) {
-            postBtn.innerText = "🚀 Post Video to Feed";
-            postBtn.disabled = false;
-          }
-          closeTikTokModal('upload-video-modal');
-          fileInput.value = ''; titleInput.value = ''; captionInput.value = '';
-          alert("✅ Video successfully posted and confirmed to your channel!");
-          loadUgcVideoFeed();
-          loadMyChannelVideos();
-        }
-      }).catch(() => {
-        if (!hasCompleted) {
-          hasCompleted = true;
-          clearTimeout(timeoutGuard);
-          if (postBtn) {
-            postBtn.innerText = "🚀 Post Video to Feed";
-            postBtn.disabled = false;
-          }
-          localStorage.setItem('temp_fallback_video', fileDataUrl);
-          closeTikTokModal('upload-video-modal');
-          alert("✅ Video saved successfully via local stream storage!");
-          loadUgcVideoFeed();
-          loadMyChannelVideos();
-        }
-      });
-    } else {
-      if (!hasCompleted) {
-        hasCompleted = true;
-        clearTimeout(timeoutGuard);
-        if (postBtn) {
-          postBtn.innerText = "🚀 Post Video to Feed";
-          postBtn.disabled = false;
-        }
-        closeTikTokModal('upload-video-modal');
-        alert("✅ Video posted locally!");
-        loadUgcVideoFeed();
-        loadMyChannelVideos();
-      }
-    }
-  };
-
-  reader.onerror = function() {
+  const resetBtn = () => {
     if (postBtn) {
       postBtn.innerText = "🚀 Post Video to Feed";
       postBtn.disabled = false;
     }
-    alert("Error reading video file. Please try a different clip.");
+    if (progEl) progEl.innerText = "";
   };
 
-  reader.readAsDataURL(file);
+  if (postBtn) {
+    postBtn.innerText = "⏳ Uploading...";
+    postBtn.disabled = true;
+  }
+
+  try {
+    let downloadUrl = null;
+
+    // Prefer Firebase Storage when available and file is larger than inline threshold
+    if (storage && file.size > FIRESTORE_INLINE_MAX_BYTES) {
+      const ext = (file.name && file.name.includes('.')) ? file.name.split('.').pop() : 'mp4';
+      const storagePath = `ugc_videos/${myUid}/${Date.now()}_${Math.random().toString(36).slice(2, 7)}.${ext}`;
+      const ref = storage.ref().child(storagePath);
+      const uploadTask = ref.put(file);
+
+      downloadUrl = await new Promise((resolve, reject) => {
+        uploadTask.on(
+          'state_changed',
+          (snap) => {
+            const pct = snap.totalBytes ? Math.round((snap.bytesTransferred / snap.totalBytes) * 100) : 0;
+            if (progEl) progEl.innerText = `Uploading to cloud storage: ${pct}%`;
+          },
+          (err) => reject(err),
+          async () => {
+            const url = await uploadTask.snapshot.ref.getDownloadURL();
+            resolve(url);
+          }
+        );
+      });
+    } else {
+      if (file.size > FIRESTORE_INLINE_MAX_BYTES && !storage) {
+        throw new Error("Video is too large for direct database storage without Firebase Storage. Please select a clip under 700KB.");
+      }
+      if (progEl) progEl.innerText = "Encoding video clip...";
+      downloadUrl = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error("Failed to read video file."));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    if (!db) {
+      throw new Error("Database not connected.");
+    }
+
+    if (progEl) progEl.innerText = "Publishing to feed...";
+    await db.collection("ugc_videos").add({
+      authorUid: myUid,
+      authorName: myName,
+      authorAvatar: myAvatarPhotoUrl || "",
+      videoUrl: downloadUrl,
+      title: safeTitle,
+      caption: safeCaption,
+      likesCount: 0,
+      timestamp: firebase.firestore.FieldValue.serverTimestamp()
+    });
+
+    fileInput.value = '';
+    titleInput.value = '';
+    captionInput.value = '';
+    resetBtn();
+    closeTikTokModal('upload-video-modal');
+    showToast("✅ Video published to feed & channel!");
+    loadUgcVideoFeed();
+    loadMyChannelVideos();
+  } catch (err) {
+    resetBtn();
+    showToast("❌ Upload failed: " + (err && err.message ? err.message : "Please try again."));
+  }
 }
 
 function likeUgcPost() {
   currentLoveCount++;
-  document.getElementById('left-love-counter-display').innerText = currentLoveCount;
+  const el = document.getElementById('left-love-counter-display');
+  if (el) el.innerText = currentLoveCount;
   triggerScreenEffect("❤️");
+  publishLiveSocialEvent("reaction", { emoji: "❤️", label: "sent love" });
 }
 
 function triggerLoveReaction() { likeUgcPost(); }
 
 function triggerLaughEffect() {
   triggerScreenEffect("😂");
+  publishLiveSocialEvent("reaction", { emoji: "😂", label: "laughed" });
   try {
     const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     [320, 290, 340].forEach((freq, i) => {
@@ -2072,22 +2509,59 @@ function triggerLaughEffect() {
         osc.start(now); osc.stop(now + 0.15);
       }, i * 140);
     });
-  } catch(e) {}
+  } catch (e) {}
 }
 
 function triggerScreenEffect(emoji) {
   const overlay = document.getElementById('effect-overlay');
   if (!overlay) return;
-  overlay.innerText = emoji; overlay.style.transform = "scale(3)"; overlay.style.opacity = "1";
-  setTimeout(() => { overlay.style.transform = "scale(1)"; overlay.style.opacity = "0"; overlay.innerText = ""; }, 1000);
+  overlay.innerText = emoji;
+  overlay.style.transform = "scale(3)";
+  overlay.style.opacity = "1";
+  setTimeout(() => {
+    overlay.style.transform = "scale(1)";
+    overlay.style.opacity = "0";
+    overlay.innerText = "";
+  }, 1000);
+}
+
+function stopAllMediaStreams() {
+  if (localMediaStream) {
+    localMediaStream.getTracks().forEach(track => track.stop());
+    localMediaStream = null;
+  }
+  stopDuetStream();
+}
+
+function closePeerConnection() {
+  if (callSignalUnsubscribe) {
+    callSignalUnsubscribe();
+    callSignalUnsubscribe = null;
+  }
+  if (peerConnection) {
+    try { peerConnection.close(); } catch (e) {}
+    peerConnection = null;
+  }
+  remoteMediaStream = null;
+  pendingIceCandidates = [];
+  activeStreamMode = null;
+  isPkActive = false;
 }
 
 function startLiveCamera() {
   closeTikTokModal('plus-modal');
+  closePeerConnection();
+  stopAllMediaStreams();
+  activeStreamMode = 'pk';
+
   navigator.mediaDevices.getUserMedia({ video: true, audio: true }).then(stream => {
-    renderLiveCameraView(stream, false);
+    localMediaStream = stream;
+    isCallMuted = false;
+    isCallVideoOff = false;
+    renderLiveCameraView(stream, false, "Waiting for Opponent...");
   }).catch(() => {
-    alert("Camera permission denied or unavailable.");
+    activeStreamMode = null;
+    showToast("Camera/mic permission denied or unavailable.");
   });
 }
 
@@ -2096,153 +2570,424 @@ function renderLiveCameraView(stream, isPkConnected, opponentName = "Opponent") 
   preview.innerHTML = `
     <div id="pk-split-view" class="pk-split-container">
       <div class="pk-pane">
-        <div class="pk-label-tag">🔴 You (Live)</div>
+        <div class="pk-label-tag">🔴 You (${escapeHtml(getEffectiveName())})</div>
         <video id="local-live-video" autoplay playsinline muted style="width:100%;height:100%;object-fit:cover;"></video>
       </div>
       <div class="pk-pane" id="opponent-pane" style="display:${isPkConnected ? 'flex' : 'none'}; background:#1e1e24;">
-        <div class="pk-label-tag" id="opponent-tag-label">⚔️ ${opponentName} (PK)</div>
+        <div class="pk-label-tag" id="opponent-tag-label">⚔️ ${escapeHtml(opponentName)} (PK)</div>
         <video id="opponent-live-video" autoplay playsinline style="width:100%;height:100%;object-fit:cover;"></video>
       </div>
     </div>
     <div class="live-pk-controls-row">
-      <button id="pk-invite-btn" class="live-pk-toggle-btn" onclick="openPkInviteModal()">⚔️ Invite Creator to PK</button>
-      <button id="pk-toggle-btn" class="live-pk-toggle-btn" style="background:#27272a;" onclick="toggleLivePKBattleSim()">🤖 Simulate Opponent</button>
+      <button id="pk-invite-btn" class="live-pk-toggle-btn" onclick="openPkInviteModal()">⚔️ Invite Online Creator</button>
+      <button id="pk-mute-btn" class="live-pk-toggle-btn" style="background:#27272a;" onclick="toggleCallMute()">🎤 Mute</button>
+      <button id="pk-cam-btn" class="live-pk-toggle-btn" style="background:#27272a;" onclick="toggleCallVideo()">📷 Cam</button>
+      <button id="pk-toggle-btn" class="live-pk-toggle-btn" style="background:#3f3f46;" onclick="toggleLocalSelfPreviewMirror()">🪞 Self Test Mirror</button>
     </div>
   `;
   const localVid = document.getElementById('local-live-video');
   if (localVid) localVid.srcObject = stream;
-  if (isPkConnected) {
-    const oppVid = document.getElementById('opponent-live-video');
-    if (oppVid) oppVid.srcObject = stream;
-  }
+  const oppVid = document.getElementById('opponent-live-video');
+  if (oppVid && remoteMediaStream) oppVid.srcObject = remoteMediaStream;
 }
 
 function openPkInviteModal() {
   openTikTokModal('pk-invite-modal');
   const list = document.getElementById('online-creators-pk-list');
-  if (!list || !db) return;
+  if (!list) return;
 
-  db.collection("users").limit(20).get().then(snapshot => {
-    list.innerHTML = '';
-    const myUid = currentUser ? currentUser.uid : myDevice.uid;
-    if (snapshot.empty) {
-      list.innerHTML = `<div style="font-size:0.7rem; color:#a1a1aa; text-align:center; padding:12px;">No online creators available right now.</div>`;
-      return;
-    }
-    snapshot.forEach(docSnap => {
-      const user = docSnap.data();
-      if (user.uid === myUid) return;
-      const row = document.createElement('div');
-      row.style.cssText = "background:rgba(255,255,255,0.06); padding:8px; border-radius:6px; display:flex; justify-content:space-between; align-items:center;";
-      row.innerHTML = `
-        <div style="display:flex; align-items:center; gap:8px;">
-          <div class="avatar-ring-container" style="width:30px; height:30px;">
-            <div class="avatar-ring-img">${user.avatar ? `<img src="${user.avatar}" style="width:100%;height:100%;object-fit:cover;">` : (user.name ? user.name.charAt(0) : 'U')}</div>
+  const peers = getOnlineUsersList();
+  list.innerHTML = '';
+  if (peers.length === 0) {
+    list.innerHTML = `<div style="font-size:0.7rem; color:#a1a1aa; text-align:center; padding:12px;">No other online creators right now. Open VibePulse on another device/browser to test a live PK battle!</div>`;
+    return;
+  }
+
+  peers.forEach(user => {
+    const safeName = user.name || 'Creator';
+    const initial = safeName.charAt(0).toUpperCase() || 'U';
+    const row = document.createElement('div');
+    row.style.cssText = "background:rgba(255,255,255,0.06); padding:8px; border-radius:6px; display:flex; justify-content:space-between; align-items:center; gap:8px;";
+    row.innerHTML = `
+      <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+        <div class="avatar-ring-container" style="width:30px; height:30px;">
+          <div class="avatar-ring-img">
+            ${user.avatar ? `<img src="${escapeAttr(user.avatar)}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">` : escapeHtml(initial)}
           </div>
-          <div><strong style="font-size:0.75rem; color:#fff;">@${user.name || 'Creator'}</strong><div style="font-size:0.6rem; color:#22c55e;">🟢 Online</div></div>
         </div>
-        <button class="btn btn-primary" style="padding:4px 10px; font-size:0.68rem;" onclick="sendPkBattleInvite('${user.uid}', '${user.name || 'Creator'}')">⚔️ Invite PK</button>
-      `;
-      list.appendChild(row);
-    });
-  }).catch(() => {
-    list.innerHTML = `<div style="font-size:0.7rem; color:#a1a1aa; text-align:center; padding:12px;">Simulation mode active.</div>`;
+        <div style="overflow:hidden;">
+          <strong style="font-size:0.75rem; color:#fff; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">@${escapeHtml(safeName)}</strong>
+          <div style="font-size:0.6rem; color:#22c55e;">🟢 Online</div>
+        </div>
+      </div>
+      <button class="btn btn-primary" style="padding:5px 10px; font-size:0.68rem; flex-shrink:0;" onclick="sendPkBattleInvite('${escapeAttr(user.uid)}', '${escapeAttr(safeName)}')">⚔️ Invite PK</button>
+    `;
+    list.appendChild(row);
   });
 }
 
+async function createWebRtcPeer(sessionId, isCaller, targetUid) {
+  closePeerConnection();
+  activeStreamMode = activeStreamMode || 'pk';
+  if (!localMediaStream) {
+    localMediaStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+  }
+
+  remoteMediaStream = new MediaStream();
+  const pc = new RTCPeerConnection(RTC_CONFIG);
+  peerConnection = pc;
+
+  localMediaStream.getTracks().forEach(track => {
+    pc.addTrack(track, localMediaStream);
+  });
+
+  pc.ontrack = (event) => {
+    event.streams[0].getTracks().forEach(t => remoteMediaStream.addTrack(t));
+    const oppVid = document.getElementById('opponent-live-video');
+    if (oppVid) oppVid.srcObject = remoteMediaStream;
+    const callRemoteVid = document.getElementById('p2p-remote-video');
+    if (callRemoteVid) callRemoteVid.srcObject = remoteMediaStream;
+    const statusBadge = document.getElementById('p2p-call-status-badge');
+    if (statusBadge) {
+      statusBadge.innerText = "🟢 Live WebRTC Connected";
+      statusBadge.style.color = "#22c55e";
+    }
+  };
+
+  if (!db) return pc;
+  const sessionRef = db.collection("rtc_sessions").doc(sessionId);
+  const myUid = getEffectiveUid();
+
+  pc.onicecandidate = (event) => {
+    if (event.candidate) {
+      sessionRef.collection("candidates").add({
+        fromUid: myUid,
+        candidate: event.candidate.toJSON(),
+        timestamp: firebase.firestore.FieldValue.serverTimestamp()
+      }).catch(() => {});
+    }
+  };
+
+  callSignalUnsubscribe = sessionRef.onSnapshot(async (snap) => {
+    if (!snap.exists || !peerConnection) return;
+    const data = snap.data();
+    if (!isCaller && data.offer && !peerConnection.currentRemoteDescription) {
+      await peerConnection.setRemoteDescription(new RTCSessionDescription(data.offer));
+      flushPendingIceCandidates();
+      const answer = await peerConnection.createAnswer();
+      await peerConnection.setLocalDescription(answer);
+      await sessionRef.set({ answer: { type: answer.type, sdp: answer.sdp } }, { merge: true });
+    } else if (isCaller && data.answer && !peerConnection.currentRemoteDescription) {
+      await peerConnection.setRemoteDescription(new RTCSessionDescription(data.answer));
+      flushPendingIceCandidates();
+    }
+  }, () => {});
+
+  sessionRef.collection("candidates").onSnapshot((snap) => {
+    snap.docChanges().forEach(async (change) => {
+      if (change.type !== 'added') return;
+      const cData = change.doc.data();
+      if (!cData || cData.fromUid === myUid || !cData.candidate) return;
+      const ice = new RTCIceCandidate(cData.candidate);
+      if (peerConnection && peerConnection.remoteDescription) {
+        try { await peerConnection.addIceCandidate(ice); } catch (e) {}
+      } else {
+        pendingIceCandidates.push(ice);
+      }
+    });
+  }, () => {});
+
+  if (isCaller) {
+    const offer = await pc.createOffer();
+    await pc.setLocalDescription(offer);
+    await sessionRef.set({
+      sessionId,
+      callerUid: myUid,
+      calleeUid: targetUid || "",
+      offer: { type: offer.type, sdp: offer.sdp },
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    }, { merge: true });
+  }
+
+  return pc;
+}
+
+function flushPendingIceCandidates() {
+  if (!peerConnection || !peerConnection.remoteDescription) return;
+  while (pendingIceCandidates.length > 0) {
+    const ice = pendingIceCandidates.shift();
+    peerConnection.addIceCandidate(ice).catch(() => {});
+  }
+}
+
 function sendPkBattleInvite(targetUid, targetName) {
-  const myUid = currentUser ? currentUser.uid : myDevice.uid;
-  const myName = localStorage.getItem('vibepulse_name') || "Creator";
+  const myUid = getEffectiveUid();
+  const myName = getEffectiveName();
+  const sessionId = `pk_${myUid}_${targetUid}_${Date.now()}`;
+  activePkSessionId = sessionId;
+  activePkOpponentUid = targetUid;
+  activePkOpponentName = targetName;
+
+  if (!localMediaStream) {
+    navigator.mediaDevices.getUserMedia({ video: true, audio: true }).then(stream => {
+      localMediaStream = stream;
+      renderLiveCameraView(stream, false, `Inviting @${targetName}...`);
+    }).catch(() => {});
+  }
 
   if (db) {
     db.collection("pk_invites").add({
       fromUid: myUid,
       fromName: myName,
       toUid: targetUid,
+      toName: targetName,
+      sessionId,
       status: "pending",
       timestamp: firebase.firestore.FieldValue.serverTimestamp()
-    }).then(() => {
-      alert(`⚔️ PK Battle invitation sent to @${targetName}! Waiting for acceptance...`);
+    }).then((docRef) => {
       closeTikTokModal('pk-invite-modal');
+      showToast(`⚔️ PK invite sent to @${targetName}!`);
+
+      if (pkAcceptedUnsubscribe) pkAcceptedUnsubscribe();
+      pkAcceptedUnsubscribe = docRef.onSnapshot(async (snap) => {
+        if (!snap.exists) return;
+        const d = snap.data();
+        if (d.status === "accepted") {
+          if (pkAcceptedUnsubscribe) { pkAcceptedUnsubscribe(); pkAcceptedUnsubscribe = null; }
+          showToast(`⚔️ @${targetName} accepted! Connecting live PK stream...`);
+          renderLiveCameraView(localMediaStream, true, targetName);
+          await createWebRtcPeer(sessionId, true, targetUid);
+        } else if (d.status === "declined") {
+          if (pkAcceptedUnsubscribe) { pkAcceptedUnsubscribe(); pkAcceptedUnsubscribe = null; }
+          showToast(`@${targetName} declined the PK invite.`);
+        }
+      }, () => {});
     }).catch(err => {
-      alert("Error sending invite: " + err.message);
+      showToast("Error sending invite: " + err.message);
     });
   } else {
-    alert(`⚔️ Simulated invitation sent to @${targetName}!`);
     closeTikTokModal('pk-invite-modal');
+    showToast("Offline/no database: use Self Test Mirror to preview layout.");
   }
 }
 
 function startPkInviteListener() {
   if (!db) return;
-  const myUid = currentUser ? currentUser.uid : myDevice.uid;
-
-  if (pkInviteUnsubscribe) pkInviteUnsubscribe();
+  const myUid = getEffectiveUid();
+  if (pkInviteUnsubscribe) {
+    pkInviteUnsubscribe();
+    pkInviteUnsubscribe = null;
+  }
 
   pkInviteUnsubscribe = db.collection("pk_invites")
     .where("toUid", "==", myUid)
     .where("status", "==", "pending")
     .onSnapshot(snapshot => {
-      snapshot.forEach(docSnap => {
-        const invite = docSnap.data();
-        activeIncomingPkInviteId = docSnap.id;
-        document.getElementById('incoming-challenger-name').innerText = `@${invite.fromName || 'Creator'}`;
-        openTikTokModal('pk-incoming-modal');
+      snapshot.docChanges().forEach(change => {
+        if (change.type === 'added') {
+          const invite = change.doc.data();
+          activeIncomingPkInviteId = change.doc.id;
+          activePkSessionId = invite.sessionId || change.doc.id;
+          activePkOpponentUid = invite.fromUid;
+          activePkOpponentName = invite.fromName || 'Creator';
+          const nameEl = document.getElementById('incoming-challenger-name');
+          if (nameEl) nameEl.innerText = `@${activePkOpponentName}`;
+          openTikTokModal('pk-incoming-modal');
+        }
       });
     }, () => {});
 }
 
-function acceptPkBattleInvitation() {
+async function acceptPkBattleInvitation() {
   closeTikTokModal('pk-incoming-modal');
+  activeStreamMode = 'pk';
   if (db && activeIncomingPkInviteId) {
-    db.collection("pk_invites").doc(activeIncomingPkInviteId).update({ status: "accepted" }).catch(()=>{});
+    db.collection("pk_invites").doc(activeIncomingPkInviteId).update({ status: "accepted" }).catch(() => {});
   }
 
-  navigator.mediaDevices.getUserMedia({ video: true, audio: true }).then(stream => {
-    renderLiveCameraView(stream, true, "Challenger PK");
-    alert("⚔️ PK Battle connected! Both creators are now live.");
-  }).catch(() => {
-    alert("Camera error connecting PK battle.");
-  });
+  try {
+    localMediaStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+    renderLiveCameraView(localMediaStream, true, activePkOpponentName);
+    await createWebRtcPeer(activePkSessionId, false, activePkOpponentUid);
+    showToast(`⚔️ Connected to PK Battle with @${activePkOpponentName}!`);
+  } catch (e) {
+    showToast("Could not access camera/mic for PK Battle.");
+  }
 }
 
 function declinePkBattleInvitation() {
   closeTikTokModal('pk-incoming-modal');
   if (db && activeIncomingPkInviteId) {
-    db.collection("pk_invites").doc(activeIncomingPkInviteId).update({ status: "declined" }).catch(()=>{});
+    db.collection("pk_invites").doc(activeIncomingPkInviteId).update({ status: "declined" }).catch(() => {});
   }
+  activeIncomingPkInviteId = null;
 }
 
-let isPkActive = false;
-function toggleLivePKBattleSim() {
+function toggleLocalSelfPreviewMirror() {
   isPkActive = !isPkActive;
   const opponentPane = document.getElementById('opponent-pane');
+  const oppLabel = document.getElementById('opponent-tag-label');
+  const oppVid = document.getElementById('opponent-live-video');
   if (opponentPane) opponentPane.style.display = isPkActive ? 'flex' : 'none';
-  if (isPkActive) {
-    const localVideo = document.getElementById('local-live-video');
-    if (localVideo && localVideo.srcObject) document.getElementById('opponent-live-video').srcObject = localVideo.srcObject;
-    alert("⚔️ Simulated opponent joined the PK Battle!");
+  if (oppLabel) oppLabel.innerText = "🪞 Local Camera Test Mirror";
+  if (isPkActive && oppVid && localMediaStream) {
+    oppVid.srcObject = localMediaStream;
   }
 }
 
 function openVideoCallModal() {
+  populateCallPeerSelect();
   openTikTokModal('video-call-modal');
   navigator.mediaDevices.getUserMedia({ video: true, audio: true }).then(stream => {
+    localMediaStream = stream;
+    isCallMuted = false;
+    isCallVideoOff = false;
     const vid = document.getElementById('p2p-call-video-preview');
     if (vid) vid.srcObject = stream;
-  }).catch(() => {});
+  }).catch(() => showToast("Camera/mic access unavailable."));
 }
 
-let isCallMuted = false;
+function callVisitedUser() {
+  closeTikTokModal('visited-user-profile-modal');
+  if (!currentVisitedUser || !currentVisitedUser.uid) {
+    openVideoCallModal();
+    return;
+  }
+  startCallWithPeer(currentVisitedUser.uid, currentVisitedUser.name);
+}
+
+async function startOutgoingPeerCall() {
+  const sel = document.getElementById('call-target-select');
+  const peerUid = sel ? sel.value : '';
+  const peerName = sel && sel.selectedIndex >= 0 ? sel.options[sel.selectedIndex].text.replace(/\s*\(.*\)$/, '').replace(/^@/, '') : 'Friend';
+  if (!peerUid) {
+    showToast("Please select an online user to call.");
+    return;
+  }
+  await startCallWithPeer(peerUid, peerName);
+}
+
+async function startCallWithPeer(peerUid, peerName) {
+  openVideoCallModal();
+  activeStreamMode = 'call';
+  activeCallPeerUid = peerUid;
+  activeCallPeerName = peerName;
+  const sessionId = `call_${getEffectiveUid()}_${peerUid}_${Date.now()}`;
+  activeCallDocId = sessionId;
+
+  const badge = document.getElementById('p2p-call-status-badge');
+  if (badge) {
+    badge.innerText = `🟡 Calling @${peerName}...`;
+    badge.style.color = "#f59e0b";
+  }
+
+  if (db) {
+    await db.collection("call_invites").doc(sessionId).set({
+      sessionId,
+      fromUid: getEffectiveUid(),
+      fromName: getEffectiveName(),
+      toUid: peerUid,
+      toName: peerName,
+      status: "ringing",
+      timestamp: firebase.firestore.FieldValue.serverTimestamp()
+    }).catch(() => {});
+
+    await createWebRtcPeer(sessionId, true, peerUid);
+  }
+}
+
+function startCallSignalingListener() {
+  if (!db) return;
+  const myUid = getEffectiveUid();
+  if (callIncomingUnsubscribe) {
+    callIncomingUnsubscribe();
+    callIncomingUnsubscribe = null;
+  }
+
+  callIncomingUnsubscribe = db.collection("call_invites")
+    .where("toUid", "==", myUid)
+    .where("status", "==", "ringing")
+    .onSnapshot(snap => {
+      snap.docChanges().forEach(change => {
+        if (change.type === 'added') {
+          const inv = change.doc.data();
+          activeIncomingCallId = change.doc.id;
+          activeCallDocId = inv.sessionId || change.doc.id;
+          activeCallPeerUid = inv.fromUid;
+          activeCallPeerName = inv.fromName || 'Caller';
+          const el = document.getElementById('incoming-caller-name');
+          if (el) el.innerText = `@${activeCallPeerName}`;
+          openTikTokModal('incoming-call-modal');
+        }
+      });
+    }, () => {});
+}
+
+async function acceptIncomingCall() {
+  closeTikTokModal('incoming-call-modal');
+  activeStreamMode = 'call';
+  if (db && activeIncomingCallId) {
+    await db.collection("call_invites").doc(activeIncomingCallId).update({ status: "accepted" }).catch(() => {});
+  }
+  openVideoCallModal();
+  const badge = document.getElementById('p2p-call-status-badge');
+  if (badge) {
+    badge.innerText = `🟢 Connected to @${activeCallPeerName}`;
+    badge.style.color = "#22c55e";
+  }
+  await createWebRtcPeer(activeCallDocId, false, activeCallPeerUid);
+}
+
+function declineIncomingCall() {
+  closeTikTokModal('incoming-call-modal');
+  if (db && activeIncomingCallId) {
+    db.collection("call_invites").doc(activeIncomingCallId).update({ status: "declined" }).catch(() => {});
+  }
+  activeIncomingCallId = null;
+}
+
+function endActiveCallAndClose() {
+  if (db && activeCallDocId) {
+    db.collection("call_invites").doc(activeCallDocId).update({ status: "ended" }).catch(() => {});
+  }
+  closePeerConnection();
+  stopAllMediaStreams();
+  closeTikTokModal('video-call-modal');
+  const badge = document.getElementById('p2p-call-status-badge');
+  if (badge) {
+    badge.innerText = "🟡 Ready to Call";
+    badge.style.color = "#25f4ee";
+  }
+}
+
 function toggleCallMute() {
   isCallMuted = !isCallMuted;
-  alert(isCallMuted ? "Microphone Muted" : "Microphone Active");
+  if (localMediaStream) {
+    localMediaStream.getAudioTracks().forEach(track => {
+      track.enabled = !isCallMuted;
+    });
+  }
+  const modalBtn = document.getElementById('call-mute-btn');
+  const pkBtn = document.getElementById('pk-mute-btn');
+  const label = isCallMuted ? "🔇 Unmute" : "🎤 Mute";
+  if (modalBtn) modalBtn.innerText = label;
+  if (pkBtn) pkBtn.innerText = label;
+  showToast(isCallMuted ? "Microphone muted" : "Microphone unmuted");
 }
 
-let isCallVideoOff = false;
 function toggleCallVideo() {
   isCallVideoOff = !isCallVideoOff;
-  alert(isCallVideoOff ? "Video Disabled" : "Video Active");
+  if (localMediaStream) {
+    localMediaStream.getVideoTracks().forEach(track => {
+      track.enabled = !isCallVideoOff;
+    });
+  }
+  const modalBtn = document.getElementById('call-video-btn');
+  const pkBtn = document.getElementById('pk-cam-btn');
+  const label = isCallVideoOff ? "📷 Cam Off" : "📷 Video";
+  if (modalBtn) modalBtn.innerText = label;
+  if (pkBtn) pkBtn.innerText = label;
+  showToast(isCallVideoOff ? "Camera off" : "Camera on");
 }
 
 function toggleFeatureMenu() { document.getElementById('feature-dropdown-menu').classList.toggle('active'); }
@@ -2250,18 +2995,44 @@ function openTikTokModal(id) { document.getElementById(id).classList.add('active
 function closeTikTokModal(id) { document.getElementById(id).classList.remove('active'); }
 function switchTab(tab) { if (tab === 'feed') loadUgcVideoFeed(); }
 function toggleEmojiDrawer() { document.getElementById('emoji-popup-drawer').classList.toggle('active'); }
-function insertEmoji(emoji) { document.getElementById('chat-box').value += emoji; document.getElementById('emoji-popup-drawer').classList.remove('active'); }
+function insertEmoji(emoji) {
+  const box = document.getElementById('chat-box');
+  if (box) box.value += emoji;
+  const drawer = document.getElementById('emoji-popup-drawer');
+  if (drawer) drawer.classList.remove('active');
+}
 
 function openGlobalChatTab() {
   openTikTokModal('global-chat-modal');
   loadModalChatMessages();
 }
 
+function renderChatBubbleElement(msg) {
+  const bubble = document.createElement('div');
+  bubble.className = 'chat-bubble';
+  const sender = msg.sender || 'User';
+  const senderUid = msg.senderUid || '';
+  const avatar = msg.avatar || '';
+  const initial = sender.charAt(0).toUpperCase() || 'U';
+  bubble.innerHTML = `
+    <div class="avatar-ring-container" style="width:26px; height:26px; flex-shrink:0;" onclick="openVisitedUserProfile('${escapeAttr(sender)}', '${escapeAttr(avatar)}', '${escapeAttr(senderUid)}')">
+      <div class="avatar-ring-img">
+        ${avatar ? `<img src="${escapeAttr(avatar)}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">` : escapeHtml(initial)}
+      </div>
+    </div>
+    <div><b style="cursor:pointer;" onclick="openVisitedUserProfile('${escapeAttr(sender)}', '${escapeAttr(avatar)}', '${escapeAttr(senderUid)}')">@${escapeHtml(sender)}:</b> ${escapeHtml(filterOffensiveWords(msg.text || ''))}</div>
+  `;
+  return bubble;
+}
+
 function startGlobalChatListener() {
   const container = document.getElementById('chat-messages-container');
   if (!container || !db) return;
 
-  if (chatMessagesUnsubscribe) chatMessagesUnsubscribe();
+  if (chatMessagesUnsubscribe) {
+    chatMessagesUnsubscribe();
+    chatMessagesUnsubscribe = null;
+  }
 
   chatMessagesUnsubscribe = db.collection("global_lounge_messages").orderBy("timestamp", "asc").limit(50).onSnapshot((snapshot) => {
     container.innerHTML = '';
@@ -2270,21 +3041,50 @@ function startGlobalChatListener() {
       return;
     }
     snapshot.forEach(doc => {
-      const msg = doc.data();
-      const bubble = document.createElement('div');
-      bubble.className = 'chat-bubble';
-      const initial = msg.sender ? msg.sender.charAt(0).toUpperCase() : 'U';
-      bubble.innerHTML = `
-        <div class="avatar-ring-container" style="width:26px; height:26px; flex-shrink:0;" onclick="openVisitedUserProfile('${msg.sender}', '${msg.avatar || ''}', '${msg.senderUid || ''}')">
-          <div class="avatar-ring-img">
-            ${msg.avatar ? `<img src="${msg.avatar}" style="width:100%;height:100%;object-fit:cover;">` : initial}
-          </div>
-        </div>
-        <div><b style="cursor:pointer;" onclick="openVisitedUserProfile('${msg.sender}', '${msg.avatar || ''}', '${msg.senderUid || ''}')">@${msg.sender}:</b> ${filterOffensiveWords(msg.text)}</div>
-      `;
-      container.appendChild(bubble);
+      container.appendChild(renderChatBubbleElement(doc.data()));
     });
     container.scrollTop = container.scrollHeight;
+  }, () => {});
+}
+
+function startLiveEventsListener() {
+  if (!db) return;
+  if (liveEventsUnsubscribe) {
+    liveEventsUnsubscribe();
+    liveEventsUnsubscribe = null;
+  }
+  isInitialEventLoad = true;
+  const myUid = getEffectiveUid();
+
+  liveEventsUnsubscribe = db.collection("live_events").orderBy("timestamp", "desc").limit(20).onSnapshot((snapshot) => {
+    if (isInitialEventLoad) {
+      snapshot.forEach(doc => seenLiveEventIds.add(doc.id));
+      isInitialEventLoad = false;
+      return;
+    }
+    snapshot.docChanges().forEach(change => {
+      if (change.type !== 'added') return;
+      const docId = change.doc.id;
+      if (seenLiveEventIds.has(docId)) return;
+      seenLiveEventIds.add(docId);
+
+      const ev = change.doc.data();
+      if (!ev || ev.fromUid === myUid) return;
+
+      if (ev.type === "gift") {
+        triggerScreenEffect(ev.emoji || "🌹");
+        showToast(`${ev.emoji || "🌹"} @${ev.fromName} sent ${ev.label || "a gift"} to @${ev.toName || "the room"}!`);
+      } else if (ev.type === "reaction") {
+        triggerScreenEffect(ev.emoji || "❤️");
+        showToast(`${ev.emoji || "❤️"} @${ev.fromName} ${ev.label || "reacted"}!`);
+      } else if (ev.type === "follow" && ev.toUid === myUid) {
+        showToast(`➕ @${ev.fromName} followed your channel!`);
+      } else if (ev.type === "visit" && ev.toUid === myUid) {
+        myVisitorsCount++;
+        renderRoseCounters();
+        showToast(`👁️ @${ev.fromName} visited your channel!`);
+      }
+    });
   }, () => {});
 }
 
@@ -2300,17 +3100,20 @@ function loadModalChatMessages() {
     }
     snapshot.forEach(doc => {
       const msg = doc.data();
+      const sender = msg.sender || 'User';
+      const senderUid = msg.senderUid || '';
+      const avatar = msg.avatar || '';
       const div = document.createElement('div');
       div.style.cssText = "background:rgba(255,255,255,0.06); padding:8px; border-radius:6px; font-size:0.75rem; color:#fff; display:flex; align-items:center; gap:8px;";
-      const initial = msg.sender ? msg.sender.charAt(0).toUpperCase() : 'U';
+      const initial = sender.charAt(0).toUpperCase() || 'U';
       div.innerHTML = `
-        <div class="avatar-ring-container" style="width:30px; height:30px; flex-shrink:0;" onclick="openVisitedUserProfile('${msg.sender}', '${msg.avatar || ''}', '${msg.senderUid || ''}')">
+        <div class="avatar-ring-container" style="width:30px; height:30px; flex-shrink:0;" onclick="openVisitedUserProfile('${escapeAttr(sender)}', '${escapeAttr(avatar)}', '${escapeAttr(senderUid)}')">
           <div class="avatar-ring-img">
-            ${msg.avatar ? `<img src="${msg.avatar}" style="width:100%;height:100%;object-fit:cover;">` : initial}
+            ${avatar ? `<img src="${escapeAttr(avatar)}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">` : escapeHtml(initial)}
           </div>
         </div>
-        <div style="flex:1;"><b style="cursor:pointer;" onclick="openVisitedUserProfile('${msg.sender}', '${msg.avatar || ''}', '${msg.senderUid || ''}')">@${msg.sender}:</b> ${filterOffensiveWords(msg.text)}</div>
-        <button class="btn btn-primary" style="padding:2px 6px; font-size:0.6rem;" onclick="openVideoCallModal()">📞 Call</button>
+        <div style="flex:1;"><b style="cursor:pointer;" onclick="openVisitedUserProfile('${escapeAttr(sender)}', '${escapeAttr(avatar)}', '${escapeAttr(senderUid)}')">@${escapeHtml(sender)}:</b> ${escapeHtml(filterOffensiveWords(msg.text || ''))}</div>
+        <button class="btn btn-primary" style="padding:2px 6px; font-size:0.6rem;" onclick="closeTikTokModal('global-chat-modal'); startCallWithPeer('${escapeAttr(senderUid)}', '${escapeAttr(sender)}')">📞 Call</button>
       `;
       listContainer.appendChild(div);
     });
@@ -2324,8 +3127,8 @@ function sendModalChatMessage() {
   const text = filterOffensiveWords(input.value.trim());
   input.value = '';
 
-  const myName = localStorage.getItem('vibepulse_name') || "Guest";
-  const myUid = currentUser ? currentUser.uid : myDevice.uid;
+  const myName = getEffectiveName();
+  const myUid = getEffectiveUid();
   if (db) {
     db.collection("global_lounge_messages").add({
       sender: myName,
@@ -2345,8 +3148,8 @@ function sendChatMessage() {
   const msg = filterOffensiveWords(box.value.trim());
   box.value = '';
 
-  const myName = localStorage.getItem('vibepulse_name') || "Guest";
-  const myUid = currentUser ? currentUser.uid : myDevice.uid;
+  const myName = getEffectiveName();
+  const myUid = getEffectiveUid();
   if (db) {
     db.collection("global_lounge_messages").add({
       sender: myName,
@@ -2358,18 +3161,12 @@ function sendChatMessage() {
   } else {
     const container = document.getElementById('chat-messages-container');
     if (container) {
-      const bubble = document.createElement('div');
-      bubble.className = 'chat-bubble';
-      const initial = myName.charAt(0).toUpperCase();
-      bubble.innerHTML = `
-        <div class="avatar-ring-container" style="width:26px; height:26px; flex-shrink:0;">
-          <div class="avatar-ring-img">
-            ${myAvatarPhotoUrl ? `<img src="${myAvatarPhotoUrl}" style="width:100%;height:100%;object-fit:cover;">` : initial}
-          </div>
-        </div>
-        <div><b>@You:</b> ${msg}</div>
-      `;
-      container.appendChild(bubble);
+      container.appendChild(renderChatBubbleElement({
+        sender: myName,
+        senderUid: myUid,
+        avatar: myAvatarPhotoUrl || "",
+        text: msg
+      }));
       container.scrollTop = container.scrollHeight;
     }
   }
@@ -2479,9 +3276,28 @@ function stopRadio() {
 
 function startGlobalHudSync() {
   if (!db) return;
-  db.collection("users").limit(100).onSnapshot((snapshot) => {
-    document.getElementById('top-hud-count').innerText = Math.max(snapshot.size, 30);
-  });
+  if (presenceUnsubscribe) {
+    presenceUnsubscribe();
+    presenceUnsubscribe = null;
+  }
+  presenceUnsubscribe = db.collection("users").limit(100).onSnapshot((snapshot) => {
+    const docs = [];
+    snapshot.forEach(docSnap => {
+      docs.push(docSnap.data());
+    });
+    latestUsersList = docs;
+
+    const activeCount = docs.filter(u => isUserRecentlyActive(u)).length;
+    const displayCount = Math.max(activeCount, 1);
+
+    const hudEl = document.getElementById('top-hud-count');
+    const menuEl = document.getElementById('menu-online-count');
+    if (hudEl) hudEl.innerText = String(displayCount);
+    if (menuEl) menuEl.innerText = String(displayCount);
+
+    renderOnlineUsersModalList();
+    populateCallPeerSelect();
+  }, () => {});
 }
 
 function triggerAction(action) {
@@ -2495,7 +3311,9 @@ function playYouTubeTrack() {
   const rawUrl = document.getElementById('song-link-input').value.trim();
   const match = rawUrl.match(/(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?/\s]{11})/);
   if (match && match[1]) {
-    document.getElementById('youtube-player-frame').innerHTML = `<iframe width="100%" height="100%" src="https://www.youtube.com/embed/${match[1]}?autoplay=1" frameborder="0" allow="autoplay"></iframe>`;
+    document.getElementById('youtube-player-frame').innerHTML = `<iframe width="100%" height="100%" src="https://www.youtube.com/embed/${escapeAttr(match[1])}?autoplay=1" frameborder="0" allow="autoplay"></iframe>`;
+  } else {
+    showToast("Please paste a valid YouTube URL.");
   }
 }
 
@@ -2511,54 +3329,121 @@ function saveProfileDetails() {
   localStorage.setItem('vibepulse_age', age);
 
   renderAllAvatars();
-  syncUserProfileToDb();
+  syncUserProfileToDb(false);
   closeTikTokModal('profile-modal');
-  alert("Profile dashboard updated successfully!");
+  showToast("✅ Profile dashboard updated!");
 }
 
-function openVoiceTranslatorModal() { openTikTokModal('voice-translator-modal'); }
+function openVoiceTranslatorModal() {
+  openTikTokModal('voice-translator-modal');
+  updateLiveTranslationPreview();
+}
 
-function updateLiveTranslationPreview() {
+function scheduleTranslationPreview() {
+  clearTimeout(translationDebounceTimer);
+  translationDebounceTimer = setTimeout(updateLiveTranslationPreview, 250);
+}
+
+function getFallbackTranslation(text, lang) {
+  const clean = (text || '').trim();
+  if (!clean) return "";
+  const map = {
+    vi: `Xin chào: ${clean}`,
+    es: `Hola: ${clean}`,
+    fr: `Bonjour: ${clean}`,
+    zh: `你好: ${clean}`,
+    ja: `こんにちは: ${clean}`,
+    ko: `안녕하세요: ${clean}`,
+    en: `Hello: ${clean}`
+  };
+  return map[lang] || clean;
+}
+
+async function updateLiveTranslationPreview() {
   const input = document.getElementById('translator-input-text');
   const preview = document.getElementById('translator-output-preview');
   const langSelect = document.getElementById('target-lang-select');
   const lang = langSelect ? langSelect.value : 'vi';
   if (!input || !preview) return;
-  const text = input.value.trim().toLowerCase();
+  const text = input.value.trim();
+  if (!text) {
+    preview.innerText = "";
+    return;
+  }
 
-  const sampleTranslations = {
-    vi: text ? `Xin Chào (${text})` : "Xin Chào",
-    es: text ? `Hola (${text})` : "Hola",
-    fr: text ? `Bonjour (${text})` : "Bonjour",
-    zh: text ? `你好 (${text})` : "你好",
-    ja: text ? `こんにちは (${text})` : "こんにちは",
-    ko: text ? `안녕하세요 (${text})` : "안녕하세요",
-    en: text ? `Hello (${text})` : "Hello"
-  };
-  preview.innerText = sampleTranslations[lang] || sampleTranslations['vi'];
+  preview.innerText = "Translating...";
+  try {
+    const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=autodetect|${encodeURIComponent(lang)}`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error("Translation request failed");
+    const data = await res.json();
+    const translated = data && data.responseData && data.responseData.translatedText;
+    preview.innerText = translated || getFallbackTranslation(text, lang);
+  } catch (e) {
+    preview.innerText = getFallbackTranslation(text, lang);
+  }
 }
 
 function toggleInteractiveMicRecording() {
   const btn = document.getElementById('mic-record-action-btn');
   const input = document.getElementById('translator-input-text');
-  btn.innerText = "⏹️ Listening...";
-  setTimeout(() => {
-    input.value = "Hello";
-    updateLiveTranslationPreview();
-    btn.innerText = "🎙️ Record Speech";
-  }, 1600);
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    showToast("Speech recognition is not supported in this browser. Type your message instead.");
+    return;
+  }
+
+  try {
+    const recognition = new SpeechRecognition();
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+    if (btn) btn.innerText = "⏹️ Listening...";
+
+    recognition.onresult = (event) => {
+      const transcript = event.results[0] && event.results[0][0] ? event.results[0][0].transcript : '';
+      if (transcript && input) {
+        input.value = transcript;
+        updateLiveTranslationPreview();
+      }
+    };
+
+    recognition.onerror = () => {
+      showToast("Could not capture speech. Please check mic permission.");
+    };
+
+    recognition.onend = () => {
+      if (btn) btn.innerText = "🎙️ Record Speech";
+    };
+
+    recognition.start();
+  } catch (e) {
+    if (btn) btn.innerText = "🎙️ Record Speech";
+    showToast("Speech recognition unavailable.");
+  }
 }
 
 function submitVoiceTranslation() {
   const preview = document.getElementById('translator-output-preview');
-  if (!preview) return;
-  document.getElementById('chat-box').value = preview.innerText;
+  const box = document.getElementById('chat-box');
+  if (!preview || !box) return;
+  const val = preview.innerText.trim();
+  if (val && val !== "Translating...") {
+    box.value = val;
+  }
   closeTikTokModal('voice-translator-modal');
 }
 
 function handleBackNavigation() {
   document.querySelectorAll('.tiktok-modal.active').forEach(m => m.classList.remove('active'));
-  document.getElementById('feature-dropdown-menu').classList.remove('active');
+  const menu = document.getElementById('feature-dropdown-menu');
+  if (menu) menu.classList.remove('active');
+  const drawer = document.getElementById('emoji-popup-drawer');
+  if (drawer) drawer.classList.remove('active');
+
+  closePeerConnection();
+  stopAllMediaStreams();
+
   const preview = document.getElementById('preview-area');
   if (preview) {
     preview.innerHTML = '<div class="video-feed-container" id="ugc-video-feed"></div>';
@@ -2568,3 +3453,4 @@ function handleBackNavigation() {
 </script>
 </body>
 </html>
+```
