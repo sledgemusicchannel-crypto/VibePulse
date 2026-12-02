@@ -1184,6 +1184,7 @@ let selectedCoinSku = null, selectedVideoIdToPromote = null, digitalGoodsService
 let currentVisitedUser = { name: "Creator", avatar: "", uid: "" };
 let activeIncomingPkInviteId = null;
 let isPurchasingCoins = false;
+let pendingNativePurchase = null;
 const offensiveWordsList = ["badword", "spam", "abuse", "scam", "hate", "toxic"];
 
 window.addEventListener('offline', () => showOfflineFallbackScreen());
@@ -1247,6 +1248,28 @@ async function ensureDigitalGoodsReady() {
   }
   return null;
 }
+
+// Optional callback hooks for native @JavascriptInterface code
+window.onAndroidBillingSuccess = async function(coinsAmount, purchaseToken) {
+  const pkgCoins = coinsAmount || (pendingNativePurchase && pendingNativePurchase.coins) || 0;
+  const token = purchaseToken || ('android_billing_' + Date.now());
+  try {
+    await creditUserCoins(pkgCoins, token);
+    alert(`🎉 Successfully purchased ${pkgCoins} Coins via Google Play Billing!`);
+    closeTikTokModal('shop-modal');
+  } catch (e) {
+    alert("Purchase completed on Google Play, but crediting coins failed: " + e.message);
+  } finally {
+    pendingNativePurchase = null;
+    isPurchasingCoins = false;
+  }
+};
+
+window.onAndroidBillingError = function(errorMessage) {
+  pendingNativePurchase = null;
+  isPurchasingCoins = false;
+  alert(errorMessage || "Google Play purchase was cancelled or could not be completed.");
+};
 
 try {
   if (typeof firebase !== 'undefined') {
@@ -2222,7 +2245,7 @@ function renderCoinStoreGrid() {
   });
 }
 
-// --- GOOGLE PLAY BILLING FLOW ---
+// --- GOOGLE PLAY BILLING FLOW (NATIVE @JavascriptInterface BRIDGE -> DIGITAL GOODS / PAYMENT REQUEST -> SANDBOX) ---
 async function executeGooglePlayRecharge() {
   if (isPurchasingCoins) return;
   const pkg = coinPackages.find(p => p.sku === selectedCoinSku);
@@ -2230,8 +2253,28 @@ async function executeGooglePlayRecharge() {
 
   isPurchasingCoins = true;
   try {
-    const service = await ensureDigitalGoodsReady();
+    // 1. Check native @JavascriptInterface bridge first
+    if (window.AndroidBilling) {
+      pendingNativePurchase = { sku: pkg.sku, coins: pkg.coins };
+      if (typeof window.AndroidBilling.purchaseSku === 'function') {
+        const res = await window.AndroidBilling.purchaseSku(pkg.sku, pkg.coins);
+        if (res && typeof res === 'object' && res.purchaseToken) {
+          await creditUserCoins(pkg.coins, res.purchaseToken);
+          alert(`🎉 Successfully purchased ${pkg.coins} Coins via Google Play Billing!`);
+          closeTikTokModal('shop-modal');
+          pendingNativePurchase = null;
+          return;
+        }
+        return; // Async callback via window.onAndroidBillingSuccess / window.onAndroidBillingError
+      }
+      if (typeof window.AndroidBilling.buyCoins === 'function') {
+        window.AndroidBilling.buyCoins(pkg.sku, pkg.coins);
+        return;
+      }
+    }
 
+    // 2. Check Digital Goods Service + PaymentRequest second
+    const service = await ensureDigitalGoodsReady();
     if (service && window.PaymentRequest) {
       let detailsList = [];
       try {
@@ -2284,7 +2327,7 @@ async function executeGooglePlayRecharge() {
       return;
     }
 
-    // Sandbox / Test Simulator Fallback when Digital Goods / PaymentRequest is not exposed by wrapper
+    // 3. Sandbox / Test Simulator Fallback when neither native bridge nor Digital Goods is available
     const testRecharge = confirm(
       `[Google Play Billing Sandbox Mode]\n\n` +
       `• Package: ${pkg.coins} Coins (${pkg.priceVnd})\n` +
@@ -2301,10 +2344,12 @@ async function executeGooglePlayRecharge() {
       alert("Purchase cancelled.");
     } else {
       console.warn("Google Play Billing flow error:", err);
-      alert("Google Play Billing is not available in this wrapper yet. Using sandbox test or update your Android billing bridge.");
+      alert("Google Play Billing is not available in this build yet.");
     }
   } finally {
-    isPurchasingCoins = false;
+    if (!pendingNativePurchase) {
+      isPurchasingCoins = false;
+    }
   }
 }
 
