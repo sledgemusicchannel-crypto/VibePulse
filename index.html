@@ -325,7 +325,7 @@ body {
 
 .video-overlay-info {
   position: absolute;
-  bottom: 110px;
+  bottom: 148px;
   left: 14px;
   right: 80px;
   z-index: 20;
@@ -370,7 +370,7 @@ body {
 
 .video-side-actions {
   position: absolute;
-  bottom: 115px;
+  bottom: 154px;
   right: 12px;
   z-index: 400 !important;
   display: flex;
@@ -491,7 +491,7 @@ body {
 
 .live-pk-controls-row {
   position: absolute;
-  bottom: 210px;
+  bottom: 240px;
   right: 14px;
   display: flex;
   flex-direction: column;
@@ -544,29 +544,41 @@ body {
 }
 
 .chat-feed {
-  max-height: 52px;
+  max-height: 96px;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding-right: 8px;
-  scrollbar-width: none;
+  padding-right: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,255,255,0.25) transparent;
 }
-.chat-feed::-webkit-scrollbar { display: none; }
+.chat-feed::-webkit-scrollbar {
+  width: 3px;
+}
+.chat-feed::-webkit-scrollbar-thumb {
+  background: rgba(255,255,255,0.25);
+  border-radius: 3px;
+}
 
 .chat-bubble {
-  background: rgba(0, 0, 0, 0.8);
+  background: rgba(0, 0, 0, 0.82);
   backdrop-filter: blur(6px);
   border: 1px solid rgba(255, 255, 255, 0.15);
-  padding: 4px 8px;
+  padding: 5px 8px;
   border-radius: 8px;
   font-size: 0.7rem;
   color: #fff;
   width: fit-content;
+  max-width: 92%;
   word-break: break-word;
   display: flex;
   align-items: center;
   gap: 6px;
+  flex-shrink: 0;
 }
 
 .active-room-tag {
@@ -1313,6 +1325,16 @@ function isUserRecentlyActive(userData) {
   return ms > 0 && (Date.now() - ms) <= ONLINE_WINDOW_MS;
 }
 
+window.addEventListener('error', (event) => {
+  if (event && event.message && /Script error/i.test(event.message)) return;
+});
+
+window.addEventListener('unhandledrejection', (event) => {
+  if (event && typeof event.preventDefault === 'function') {
+    event.preventDefault();
+  }
+});
+
 window.addEventListener('offline', () => showOfflineFallbackScreen());
 window.addEventListener('online', () => {
   syncUserProfileToDb();
@@ -1781,50 +1803,54 @@ function loadUgcVideoFeed() {
   const myUid = getActiveUid();
 
   if (db) {
-    feedUnsubscribe = db.collection("ugc_videos").orderBy("timestamp", "desc").limit(100).onSnapshot((snapshot) => {
-      feedContainer.innerHTML = '';
-      if (snapshot.empty) { renderSampleFeed(feedContainer); return; }
-      snapshot.forEach((docSnap) => {
-        const post = docSnap.data();
-        const postId = docSnap.id;
-        const item = document.createElement('div');
-        item.className = 'video-feed-item';
-        item.dataset.postId = postId;
-        let deleteBtnHtml = (post.authorUid === myUid) ? `<button class="video-delete-badge" onclick="deleteUgcPost('${postId}')">🗑️ Delete</button>` : '';
-        const safeTitle = filterOffensiveWords(post.title || '');
-        const safeCaption = filterOffensiveWords(post.caption || '#VibePulse');
-        const safeVideoUrl = post.videoUrl ? post.videoUrl.replace(/'/g, "\\'") : '';
-        const authorName = post.authorName || 'Creator';
-        const authorAvatar = post.authorAvatar || '';
-        const authorUid = post.authorUid || '';
+    try {
+      feedUnsubscribe = db.collection("ugc_videos").orderBy("timestamp", "desc").limit(100).onSnapshot((snapshot) => {
+        feedContainer.innerHTML = '';
+        if (snapshot.empty) { renderSampleFeed(feedContainer); return; }
+        snapshot.forEach((docSnap) => {
+          const post = docSnap.data();
+          const postId = docSnap.id;
+          const item = document.createElement('div');
+          item.className = 'video-feed-item';
+          item.dataset.postId = postId;
+          let deleteBtnHtml = (post.authorUid === myUid) ? `<button class="video-delete-badge" onclick="deleteUgcPost('${postId}')">🗑️ Delete</button>` : '';
+          const safeTitle = filterOffensiveWords(post.title || '');
+          const safeCaption = filterOffensiveWords(post.caption || '#VibePulse');
+          const safeVideoUrl = post.videoUrl ? post.videoUrl.replace(/'/g, "\\'") : '';
+          const authorName = post.authorName || 'Creator';
+          const authorAvatar = post.authorAvatar || '';
+          const authorUid = post.authorUid || '';
 
-        item.innerHTML = `
-          ${deleteBtnHtml}
-          <video src="${post.videoUrl}" autoplay loop playsinline preload="auto"></video>
-          <div class="video-overlay-info">
-            <div class="video-author-row">
-              <div class="avatar-ring-container" style="width:34px; height:34px;" onclick="openVisitedUserProfile('${authorName}', '${authorAvatar}', '${authorUid}')">
-                <div class="avatar-ring-img">
-                  ${authorAvatar ? `<img src="${authorAvatar}" style="width:100%;height:100%;object-fit:cover;">` : authorName.charAt(0).toUpperCase()}
+          item.innerHTML = `
+            ${deleteBtnHtml}
+            <video src="${post.videoUrl}" autoplay loop playsinline preload="auto"></video>
+            <div class="video-overlay-info">
+              <div class="video-author-row">
+                <div class="avatar-ring-container" style="width:34px; height:34px;" onclick="openVisitedUserProfile('${authorName}', '${authorAvatar}', '${authorUid}')">
+                  <div class="avatar-ring-img">
+                    ${authorAvatar ? `<img src="${authorAvatar}" style="width:100%;height:100%;object-fit:cover;">` : authorName.charAt(0).toUpperCase()}
+                  </div>
                 </div>
+                <div class="video-author-name" onclick="openVisitedUserProfile('${authorName}', '${authorAvatar}', '${authorUid}')">@${authorName} ${safeTitle ? '• ' + safeTitle : ''}</div>
+                <button class="follow-action-btn" onclick="toggleFollowUser('${authorName}', this)">Follow</button>
               </div>
-              <div class="video-author-name" onclick="openVisitedUserProfile('${authorName}', '${authorAvatar}', '${authorUid}')">@${authorName} ${safeTitle ? '• ' + safeTitle : ''}</div>
-              <button class="follow-action-btn" onclick="toggleFollowUser('${authorName}', this)">Follow</button>
+              <div class="video-caption">${safeCaption}</div>
             </div>
-            <div class="video-caption">${safeCaption}</div>
-          </div>
-          <div class="video-side-actions">
-            <button class="video-action-btn" onclick="openCommentsModal('${postId}')">💬<span>Comments</span></button>
-            <button class="video-action-btn" onclick="openFreeGiftsModal()">🎁<span>Free Gifts</span></button>
-            <button class="video-action-btn" onclick="openShareModal('${safeVideoUrl}')">🔗<span>Share</span></button>
-            <button class="video-action-btn" onclick="repostCurrentVideo('${safeVideoUrl}', '${safeTitle}')">🔄<span>Repost</span></button>
-            <button class="video-action-btn" onclick="openDuetModal('${safeVideoUrl}')">👥<span>Duet</span></button>
-          </div>
-        `;
-        feedContainer.appendChild(item);
-      });
-      setupFeedScrollObserver();
-    }, () => renderSampleFeed(feedContainer));
+            <div class="video-side-actions">
+              <button class="video-action-btn" onclick="openCommentsModal('${postId}')">💬<span>Comments</span></button>
+              <button class="video-action-btn" onclick="openFreeGiftsModal()">🎁<span>Free Gifts</span></button>
+              <button class="video-action-btn" onclick="openShareModal('${safeVideoUrl}')">🔗<span>Share</span></button>
+              <button class="video-action-btn" onclick="repostCurrentVideo('${safeVideoUrl}', '${safeTitle}')">🔄<span>Repost</span></button>
+              <button class="video-action-btn" onclick="openDuetModal('${safeVideoUrl}')">👥<span>Duet</span></button>
+            </div>
+          `;
+          feedContainer.appendChild(item);
+        });
+        setupFeedScrollObserver();
+      }, () => renderSampleFeed(feedContainer));
+    } catch (e) {
+      renderSampleFeed(feedContainer);
+    }
   } else {
     renderSampleFeed(feedContainer);
   }
@@ -1837,26 +1863,30 @@ function loadMyChannelVideos() {
   const myUid = getActiveUid();
 
   if (db) {
-    channelVideosUnsubscribe = db.collection("ugc_videos").where("authorUid", "==", myUid).limit(100).onSnapshot((snapshot) => {
-      grid.innerHTML = '';
-      if (snapshot.empty) {
-        grid.innerHTML = `<div style="grid-column: span 3; font-size: 0.7rem; color: #a1a1aa; text-align: center; padding: 12px;">No videos uploaded yet.</div>`;
-        return;
-      }
-      snapshot.forEach(docSnap => {
-        const post = docSnap.data();
-        const card = document.createElement('div');
-        card.style.cssText = "width: 100%; height: 95px; background: #000; border-radius: 6px; overflow: hidden; position: relative; cursor: pointer;";
-        card.innerHTML = `
-          <video src="${post.videoUrl}" style="width: 100%; height: 100%; object-fit: cover;" preload="metadata" muted></video>
-          <div style="position: absolute; bottom: 4px; right: 4px; background: rgba(0,0,0,0.75); color: #fff; font-size: 0.58rem; padding: 2px 5px; border-radius: 4px;">▶ Play</div>
-        `;
-        card.onclick = () => playChannelVideo(post.videoUrl, post.title);
-        grid.appendChild(card);
+    try {
+      channelVideosUnsubscribe = db.collection("ugc_videos").where("authorUid", "==", myUid).limit(100).onSnapshot((snapshot) => {
+        grid.innerHTML = '';
+        if (snapshot.empty) {
+          grid.innerHTML = `<div style="grid-column: span 3; font-size: 0.7rem; color: #a1a1aa; text-align: center; padding: 12px;">No videos uploaded yet.</div>`;
+          return;
+        }
+        snapshot.forEach(docSnap => {
+          const post = docSnap.data();
+          const card = document.createElement('div');
+          card.style.cssText = "width: 100%; height: 95px; background: #000; border-radius: 6px; overflow: hidden; position: relative; cursor: pointer;";
+          card.innerHTML = `
+            <video src="${post.videoUrl}" style="width: 100%; height: 100%; object-fit: cover;" preload="metadata" muted></video>
+            <div style="position: absolute; bottom: 4px; right: 4px; background: rgba(0,0,0,0.75); color: #fff; font-size: 0.58rem; padding: 2px 5px; border-radius: 4px;">▶ Play</div>
+          `;
+          card.onclick = () => playChannelVideo(post.videoUrl, post.title);
+          grid.appendChild(card);
+        });
+      }, () => {
+        grid.innerHTML = `<div style="grid-column: span 3; font-size: 0.7rem; color: #a1a1aa; text-align: center; padding: 12px;">Channel feed unavailable.</div>`;
       });
-    }, () => {
+    } catch (e) {
       grid.innerHTML = `<div style="grid-column: span 3; font-size: 0.7rem; color: #a1a1aa; text-align: center; padding: 12px;">Channel feed unavailable.</div>`;
-    });
+    }
   }
 }
 
@@ -1948,7 +1978,7 @@ function openCommentsModal(postId) {
       div.innerHTML = `<b>@${com.sender}:</b> ${filterOffensiveWords(com.text)}`;
       container.appendChild(div);
     });
-  });
+  }, () => {});
 }
 
 function submitVideoComment() {
@@ -1958,7 +1988,7 @@ function submitVideoComment() {
     sender: getActiveName(),
     text: filterOffensiveWords(input.value.trim()),
     timestamp: firebase.firestore.FieldValue.serverTimestamp()
-  }).then(() => { input.value = ''; });
+  }).then(() => { input.value = ''; }).catch(() => {});
 }
 
 function deleteUgcPost(postId) {
@@ -1966,7 +1996,7 @@ function deleteUgcPost(postId) {
   if (db) db.collection("ugc_videos").doc(postId).delete().then(() => {
     loadUgcVideoFeed();
     loadMyChannelVideos();
-  });
+  }).catch(() => {});
 }
 
 function openShareModal(url) {
@@ -1991,7 +2021,7 @@ function repostCurrentVideo(videoUrl, title) {
       closeTikTokModal('share-modal');
       loadUgcVideoFeed();
       loadMyChannelVideos();
-    });
+    }).catch(() => {});
   }
 }
 
@@ -2204,7 +2234,7 @@ function createPeerConnectionForDoc(docRef, isCaller, remoteVideoEl, statusEl) {
     if (isCaller && data.answer && !peerConnection.currentRemoteDescription) {
       await peerConnection.setRemoteDescription(new RTCSessionDescription(data.answer));
     }
-  });
+  }, () => {});
 
   docRef.collection("candidates").onSnapshot(snap => {
     snap.docChanges().forEach(change => {
@@ -2215,7 +2245,7 @@ function createPeerConnectionForDoc(docRef, isCaller, remoteVideoEl, statusEl) {
         }
       }
     });
-  });
+  }, () => {});
 
   if (isCaller) {
     pc.createOffer().then(offer => {
@@ -2329,19 +2359,21 @@ function startPkInviteListener() {
   const myUid = getActiveUid();
   if (pkInviteUnsubscribe) { pkInviteUnsubscribe(); pkInviteUnsubscribe = null; }
 
-  pkInviteUnsubscribe = db.collection("pk_invites")
-    .where("toUid", "==", myUid)
-    .where("status", "==", "pending")
-    .onSnapshot(snapshot => {
-      snapshot.docChanges().forEach(change => {
-        if (change.type === "added") {
-          const invite = change.doc.data();
-          activeIncomingPkInviteId = change.doc.id;
-          document.getElementById('incoming-challenger-name').innerText = `@${invite.fromName || 'Creator'}`;
-          openTikTokModal('pk-incoming-modal');
-        }
-      });
-    }, () => {});
+  try {
+    pkInviteUnsubscribe = db.collection("pk_invites")
+      .where("toUid", "==", myUid)
+      .where("status", "==", "pending")
+      .onSnapshot(snapshot => {
+        snapshot.docChanges().forEach(change => {
+          if (change.type === "added") {
+            const invite = change.doc.data();
+            activeIncomingPkInviteId = change.doc.id;
+            document.getElementById('incoming-challenger-name').innerText = `@${invite.fromName || 'Creator'}`;
+            openTikTokModal('pk-incoming-modal');
+          }
+        });
+      }, () => {});
+  } catch (e) {}
 }
 
 function acceptPkBattleInvitation() {
@@ -2418,31 +2450,33 @@ function startP2pCallWithUser(targetUid, targetName) {
 function startCallInviteListener() {
   if (!db) return;
   const myUid = getActiveUid();
-  db.collection("call_invites")
-    .where("toUid", "==", myUid)
-    .where("status", "==", "calling")
-    .onSnapshot(snap => {
-      snap.docChanges().forEach(change => {
-        if (change.type === "added") {
-          const callData = change.doc.data();
-          const accept = confirm(`Incoming P2P call from @${callData.fromName || 'Creator'}. Accept?`);
-          const docRef = change.doc.ref;
-          if (accept) {
-            openTikTokModal('video-call-modal');
-            const badge = document.getElementById('call-status-badge');
-            ensureLocalMedia().then(stream => {
-              const localVid = document.getElementById('p2p-call-video-preview');
-              const remoteVid = document.getElementById('p2p-remote-video-preview');
-              if (localVid) localVid.srcObject = stream;
-              createPeerConnectionForDoc(docRef, false, remoteVid, badge);
-              docRef.update({ status: "accepted" }).catch(() => {});
-            }).catch(() => {});
-          } else {
-            docRef.update({ status: "declined" }).catch(() => {});
+  try {
+    db.collection("call_invites")
+      .where("toUid", "==", myUid)
+      .where("status", "==", "calling")
+      .onSnapshot(snap => {
+        snap.docChanges().forEach(change => {
+          if (change.type === "added") {
+            const callData = change.doc.data();
+            const accept = confirm(`Incoming P2P call from @${callData.fromName || 'Creator'}. Accept?`);
+            const docRef = change.doc.ref;
+            if (accept) {
+              openTikTokModal('video-call-modal');
+              const badge = document.getElementById('call-status-badge');
+              ensureLocalMedia().then(stream => {
+                const localVid = document.getElementById('p2p-call-video-preview');
+                const remoteVid = document.getElementById('p2p-remote-video-preview');
+                if (localVid) localVid.srcObject = stream;
+                createPeerConnectionForDoc(docRef, false, remoteVid, badge);
+                docRef.update({ status: "accepted" }).catch(() => {});
+              }).catch(() => {});
+            } else {
+              docRef.update({ status: "declined" }).catch(() => {});
+            }
           }
-        }
-      });
-    }, () => {});
+        });
+      }, () => {});
+  } catch (e) {}
 }
 
 function toggleCallMute() {
@@ -2489,29 +2523,31 @@ function startGlobalChatListener() {
 
   if (chatMessagesUnsubscribe) { chatMessagesUnsubscribe(); chatMessagesUnsubscribe = null; }
 
-  chatMessagesUnsubscribe = db.collection("global_lounge_messages").orderBy("timestamp", "asc").limit(50).onSnapshot((snapshot) => {
-    container.innerHTML = '';
-    if (snapshot.empty) {
-      container.innerHTML = `<div class="chat-bubble">🟢 <b>System:</b> Welcome to Global Lounge! Say hello below.</div>`;
-      return;
-    }
-    snapshot.forEach(doc => {
-      const msg = doc.data();
-      const bubble = document.createElement('div');
-      bubble.className = 'chat-bubble';
-      const initial = msg.sender ? msg.sender.charAt(0).toUpperCase() : 'U';
-      bubble.innerHTML = `
-        <div class="avatar-ring-container" style="width:26px; height:26px; flex-shrink:0;" onclick="openVisitedUserProfile('${msg.sender}', '${msg.avatar || ''}', '${msg.senderUid || ''}')">
-          <div class="avatar-ring-img">
-            ${msg.avatar ? `<img src="${msg.avatar}" style="width:100%;height:100%;object-fit:cover;">` : initial}
+  try {
+    chatMessagesUnsubscribe = db.collection("global_lounge_messages").orderBy("timestamp", "asc").limit(50).onSnapshot((snapshot) => {
+      container.innerHTML = '';
+      if (snapshot.empty) {
+        container.innerHTML = `<div class="chat-bubble">🟢 <b>System:</b> Welcome to Global Lounge! Say hello below.</div>`;
+        return;
+      }
+      snapshot.forEach(doc => {
+        const msg = doc.data();
+        const bubble = document.createElement('div');
+        bubble.className = 'chat-bubble';
+        const initial = msg.sender ? msg.sender.charAt(0).toUpperCase() : 'U';
+        bubble.innerHTML = `
+          <div class="avatar-ring-container" style="width:26px; height:26px; flex-shrink:0;" onclick="openVisitedUserProfile('${msg.sender}', '${msg.avatar || ''}', '${msg.senderUid || ''}')">
+            <div class="avatar-ring-img">
+              ${msg.avatar ? `<img src="${msg.avatar}" style="width:100%;height:100%;object-fit:cover;">` : initial}
+            </div>
           </div>
-        </div>
-        <div><b style="cursor:pointer;" onclick="openVisitedUserProfile('${msg.sender}', '${msg.avatar || ''}', '${msg.senderUid || ''}')">@${msg.sender}:</b> ${filterOffensiveWords(msg.text)}</div>
-      `;
-      container.appendChild(bubble);
-    });
-    container.scrollTop = container.scrollHeight;
-  }, () => {});
+          <div><b style="cursor:pointer;" onclick="openVisitedUserProfile('${msg.sender}', '${msg.avatar || ''}', '${msg.senderUid || ''}')">@${msg.sender}:</b> ${filterOffensiveWords(msg.text)}</div>
+        `;
+        container.appendChild(bubble);
+      });
+      container.scrollTop = container.scrollHeight;
+    }, () => {});
+  } catch (e) {}
 }
 
 function loadModalChatMessages() {
@@ -2705,16 +2741,18 @@ function stopRadio() {
 
 function startGlobalHudSync() {
   if (!db) return;
-  db.collection("users").limit(100).onSnapshot((snapshot) => {
-    let activeCount = 0;
-    snapshot.forEach(docSnap => {
-      if (isUserRecentlyActive(docSnap.data())) {
-        activeCount++;
-      }
-    });
-    const hudEl = document.getElementById('top-hud-count');
-    if (hudEl) hudEl.innerText = String(Math.max(activeCount, 1));
-  }, () => {});
+  try {
+    db.collection("users").limit(100).onSnapshot((snapshot) => {
+      let activeCount = 0;
+      snapshot.forEach(docSnap => {
+        if (isUserRecentlyActive(docSnap.data())) {
+          activeCount++;
+        }
+      });
+      const hudEl = document.getElementById('top-hud-count');
+      if (hudEl) hudEl.innerText = String(Math.max(activeCount, 1));
+    }, () => {});
+  } catch (e) {}
 }
 
 function triggerAction(action) {
@@ -2766,7 +2804,7 @@ function updateLiveTranslationPreview() {
   preview.innerText = "Translating...";
   const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=en|${encodeURIComponent(lang)}`;
   fetch(url)
-    .then(res => res.json())
+    .then(res => res.ok ? res.json() : Promise.reject(new Error("Translation HTTP error")))
     .then(data => {
       if (data && data.responseData && data.responseData.translatedText) {
         preview.innerText = data.responseData.translatedText;
