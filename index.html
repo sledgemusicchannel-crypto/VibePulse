@@ -326,7 +326,7 @@ body {
 
 .video-overlay-info {
   position: absolute;
-  bottom: 156px;
+  bottom: 172px;
   left: 14px;
   right: 80px;
   z-index: 20;
@@ -371,7 +371,7 @@ body {
 
 .video-side-actions {
   position: absolute;
-  bottom: 162px;
+  bottom: 178px;
   right: 12px;
   z-index: 400 !important;
   display: flex;
@@ -492,7 +492,7 @@ body {
 
 .live-pk-controls-row {
   position: absolute;
-  bottom: 240px;
+  bottom: 256px;
   right: 14px;
   display: flex;
   flex-direction: column;
@@ -537,7 +537,7 @@ body {
   right: 0;
   padding: 8px 12px 6px 12px;
   z-index: 350;
-  background: linear-gradient(0deg, var(--bg-dark) 0%, rgba(5,5,5,0.88) 72%, rgba(5,5,5,0) 100%);
+  background: linear-gradient(0deg, var(--bg-dark) 0%, rgba(5,5,5,0.92) 76%, rgba(5,5,5,0) 100%);
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -556,17 +556,17 @@ body {
 .chat-scroll-controls {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
 }
 
 .chat-scroll-btn {
-  background: rgba(24, 24, 27, 0.92);
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(24, 24, 27, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.3);
   color: #fff;
-  width: 24px;
-  height: 22px;
-  border-radius: 6px;
-  font-size: 0.65rem;
+  width: 28px;
+  height: 24px;
+  border-radius: 7px;
+  font-size: 0.7rem;
   font-weight: bold;
   cursor: pointer;
   display: inline-flex;
@@ -584,8 +584,8 @@ body {
 .chat-feed {
   position: relative;
   z-index: 360;
-  height: 104px;
-  max-height: 104px;
+  height: 118px;
+  max-height: 118px;
   min-height: 0;
   overflow-y: auto !important;
   -webkit-overflow-scrolling: touch;
@@ -593,34 +593,34 @@ body {
   touch-action: pan-y;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 5px;
   padding-right: 6px;
   pointer-events: auto !important;
   scrollbar-width: thin;
-  scrollbar-color: rgba(255,255,255,0.4) rgba(255,255,255,0.06);
+  scrollbar-color: rgba(255,255,255,0.45) rgba(255,255,255,0.08);
 }
 .chat-feed::-webkit-scrollbar {
-  width: 4px;
+  width: 5px;
 }
 .chat-feed::-webkit-scrollbar-track {
-  background: rgba(255,255,255,0.05);
+  background: rgba(255,255,255,0.06);
   border-radius: 4px;
 }
 .chat-feed::-webkit-scrollbar-thumb {
-  background: rgba(255,255,255,0.4);
+  background: rgba(255,255,255,0.45);
   border-radius: 4px;
 }
 
 .chat-bubble {
-  background: rgba(0, 0, 0, 0.85);
+  background: rgba(0, 0, 0, 0.88);
   backdrop-filter: blur(6px);
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   padding: 5px 8px;
   border-radius: 8px;
   font-size: 0.7rem;
   color: #fff;
   width: fit-content;
-  max-width: 92%;
+  max-width: 94%;
   word-break: break-word;
   display: flex;
   align-items: center;
@@ -630,10 +630,10 @@ body {
 
 .active-room-tag {
   align-self: flex-start;
-  background: rgba(0, 0, 0, 0.75);
-  padding: 2px 7px;
+  background: rgba(0, 0, 0, 0.78);
+  padding: 2px 8px;
   border-radius: 8px;
-  font-size: 0.6rem;
+  font-size: 0.62rem;
   font-weight: bold;
   color: var(--accent-cyan);
   pointer-events: auto !important;
@@ -852,7 +852,8 @@ body {
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
   touch-action: pan-y;
-  min-height: 0;
+  min-height: 120px;
+  max-height: 45vh;
   pointer-events: auto !important;
 }
 
@@ -1194,8 +1195,8 @@ body {
       <span>💬 Global Lounge Live Chat Tab</span>
       <span class="modal-close" onclick="closeTikTokModal('global-chat-modal')">✕</span>
     </div>
-    <p style="font-size:0.75rem; color:#a1a1aa;">Tap any creator avatar to open their channel, follow, or call:</p>
-    <div id="global-modal-messages-list" style="display:flex; flex-direction:column; gap:6px; max-height:240px; overflow-y:auto; background:#09090b; padding:8px; border-radius:8px;"></div>
+    <p style="font-size:0.75rem; color:#a1a1aa;">Swipe up/down or use ▲/▼ to scroll messages. Tap any avatar to open their channel, follow, or call:</p>
+    <div id="global-modal-messages-list" style="display:flex; flex-direction:column; gap:6px; background:#09090b; padding:8px; border-radius:8px;"></div>
     <div style="display:flex; gap:6px;">
       <input type="text" id="global-modal-chat-input" class="input-field" placeholder="Say hello to everyone..." onkeydown="if(event.key==='Enter') sendModalChatMessage()">
       <button class="btn btn-primary" onclick="sendModalChatMessage()">Send</button>
@@ -1471,7 +1472,7 @@ function escapeHtml(str) {
   }[m]));
 }
 
-function isChatNearBottom(container, threshold = 42) {
+function isChatNearBottom(container, threshold = 48) {
   if (!container) return true;
   return (container.scrollHeight - container.clientHeight - container.scrollTop) <= threshold;
 }
@@ -1483,7 +1484,7 @@ function scrollLoungeChat(direction) {
   const target = (isModalOpen && modalList) ? modalList : container;
   if (!target) return;
 
-  const step = Math.max(56, Math.round(target.clientHeight * 0.75));
+  const step = Math.max(68, Math.round(target.clientHeight * 0.8));
   if (direction === 'up') {
     target.scrollTo({ top: Math.max(0, target.scrollTop - step), behavior: 'smooth' });
   } else if (direction === 'down') {
