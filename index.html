@@ -873,7 +873,7 @@ body {
 
 <!-- Left-Side Floating Controls -->
 <div class="left-side-floating-controls">
-  <button class="floating-side-icon-btn" onclick="triggerLoveReaction()" title="Love ❤️">❤️<span class="count-badge" id="left-love-counter-display">21</span></button>
+  <button class="floating-side-icon-btn" onclick="triggerLoveReaction()" title="Love ❤️">❤️<span class="count-badge" id="left-love-counter-display">0</span></button>
   <button class="floating-side-icon-btn" onclick="openFreeGiftsModal()" title="Free Friendly Roses & Gifts 🎁">🎁<span class="count-badge" id="left-rose-counter-display">0</span></button>
   <button class="floating-side-icon-btn" onclick="triggerLaughEffect()" title="Laugh 😂">😂</button>
   <button class="floating-side-icon-btn" onclick="openDuetModal()" title="Duet 👥">👥</button>
@@ -1245,14 +1245,15 @@ const rtcConfig = {
   ]
 };
 
-const ONLINE_WINDOW_MS = 2 * 60 * 1000; // Active within last 2 minutes
+const ONLINE_WINDOW_MS = 2 * 60 * 1000;
 
 let auth = null, db = null, storage = null, currentUser = null;
 let chatMessagesUnsubscribe = null, pkInviteUnsubscribe = null, feedUnsubscribe = null, channelVideosUnsubscribe = null;
 let activeCommentVideoId = null, currentActivePostId = null, currentShareUrl = "";
-let currentLoveCount = 21, currentRoseCount = parseInt(localStorage.getItem('vibepulse_roses') || '0', 10) || 0;
-let myVisitorsCount = parseInt(localStorage.getItem('vibepulse_visitors') || '1', 10) || 1;
-let myAvatarPhotoUrl = localStorage.getItem('vibepulse_avatar') || "";
+let currentLoveCount = 0;
+let currentRoseCount = 0;
+let myVisitorsCount = 1;
+let myAvatarPhotoUrl = "";
 let currentVisitedUser = { name: "Creator", avatar: "", uid: "", visitors: 1 };
 let activeIncomingPkInviteId = null;
 let selectedGiftCategory = 'all';
@@ -1265,6 +1266,7 @@ let activeSignalUnsubscribe = null;
 let isCallMuted = false;
 let isCallVideoOff = false;
 let isPkActive = false;
+const renderedChatKeys = new Set();
 
 const offensiveWordsList = ["badword", "spam", "abuse", "scam", "hate", "toxic"];
 
@@ -1325,6 +1327,33 @@ function isUserRecentlyActive(userData) {
   return ms > 0 && (Date.now() - ms) <= ONLINE_WINDOW_MS;
 }
 
+function loadPersistedCounters() {
+  const uid = getActiveUid();
+  currentLoveCount = parseInt(safeStorageGet('vibepulse_loves_' + uid) || '0', 10) || 0;
+  currentRoseCount = parseInt(safeStorageGet('vibepulse_roses_' + uid) || '0', 10) || 0;
+  myVisitorsCount = parseInt(safeStorageGet('vibepulse_visitors_' + uid) || '1', 10) || 1;
+  myAvatarPhotoUrl = safeStorageGet('vibepulse_avatar') || "";
+}
+
+function renderCounters() {
+  const uid = getActiveUid();
+  safeStorageSet('vibepulse_loves_' + uid, String(currentLoveCount));
+  safeStorageSet('vibepulse_roses_' + uid, String(currentRoseCount));
+  safeStorageSet('vibepulse_visitors_' + uid, String(myVisitorsCount));
+
+  const leftLove = document.getElementById('left-love-counter-display');
+  const leftRose = document.getElementById('left-rose-counter-display');
+  const menuRose = document.getElementById('menu-rose-count');
+  const profRose = document.getElementById('stat-roses');
+  const profVisitors = document.getElementById('stat-visitors');
+
+  if (leftLove) leftLove.innerText = String(currentLoveCount);
+  if (leftRose) leftRose.innerText = String(currentRoseCount);
+  if (menuRose) menuRose.innerText = String(currentRoseCount);
+  if (profRose) profRose.innerText = String(currentRoseCount);
+  if (profVisitors) profVisitors.innerText = String(myVisitorsCount);
+}
+
 window.addEventListener('error', (event) => {
   if (event && event.message && /Script error/i.test(event.message)) return;
 });
@@ -1369,18 +1398,35 @@ function getDeviceUser() {
   return { uid: localId, name: localName };
 }
 const myDevice = getDeviceUser();
+loadPersistedCounters();
 
-function renderRoseCounters() {
-  safeStorageSet('vibepulse_roses', String(currentRoseCount));
-  safeStorageSet('vibepulse_visitors', String(myVisitorsCount));
-  const leftRose = document.getElementById('left-rose-counter-display');
-  const menuRose = document.getElementById('menu-rose-count');
-  const profRose = document.getElementById('stat-roses');
-  const profVisitors = document.getElementById('stat-visitors');
-  if (leftRose) leftRose.innerText = currentRoseCount;
-  if (menuRose) menuRose.innerText = currentRoseCount;
-  if (profRose) profRose.innerText = currentRoseCount;
-  if (profVisitors) profVisitors.innerText = myVisitorsCount;
+function escapeHtml(str) {
+  return String(str || '').replace(/[&<>"']/g, (m) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[m]));
+}
+
+function appendChatBubble(sender, text, avatarUrl = "", senderUid = "", key = "") {
+  const container = document.getElementById('chat-messages-container');
+  if (!container) return;
+  if (key && renderedChatKeys.has(key)) return;
+  if (key) renderedChatKeys.add(key);
+
+  const safeSender = filterOffensiveWords(sender || 'User');
+  const safeText = filterOffensiveWords(text || '');
+  const initial = safeSender.charAt(0).toUpperCase() || 'U';
+  const bubble = document.createElement('div');
+  bubble.className = 'chat-bubble';
+  bubble.innerHTML = `
+    <div class="avatar-ring-container" style="width:26px; height:26px; flex-shrink:0;" onclick="openVisitedUserProfile('${escapeHtml(safeSender)}', '${escapeHtml(avatarUrl)}', '${escapeHtml(senderUid)}')">
+      <div class="avatar-ring-img">
+        ${avatarUrl ? `<img src="${escapeHtml(avatarUrl)}" style="width:100%;height:100%;object-fit:cover;">` : escapeHtml(initial)}
+      </div>
+    </div>
+    <div><b style="cursor:pointer;" onclick="openVisitedUserProfile('${escapeHtml(safeSender)}', '${escapeHtml(avatarUrl)}', '${escapeHtml(senderUid)}')">@${escapeHtml(safeSender)}:</b> ${escapeHtml(safeText)}</div>
+  `;
+  container.appendChild(bubble);
+  container.scrollTop = container.scrollHeight;
 }
 
 function filterGiftCategory(category, btnEl) {
@@ -1421,11 +1467,14 @@ function openFreeGiftsModal() {
 
 function sendFreeRose(giftName = "Friendly Rose", giftIcon = "🌹") {
   currentRoseCount++;
-  renderRoseCounters();
+  renderCounters();
   triggerScreenEffect(giftIcon);
   const targetName = (currentVisitedUser && currentVisitedUser.name) ? currentVisitedUser.name : "everyone";
   const myUid = getActiveUid();
   const myName = getActiveName();
+  const msgText = `${giftIcon} sent a free ${giftName} to @${targetName}!`;
+
+  appendChatBubble(myName, msgText, myAvatarPhotoUrl, myUid);
 
   if (db) {
     db.collection("users").doc(myUid).set({
@@ -1437,18 +1486,10 @@ function sendFreeRose(giftName = "Friendly Rose", giftIcon = "🌹") {
       sender: myName,
       senderUid: myUid,
       avatar: myAvatarPhotoUrl || "",
-      text: `${giftIcon} sent a free ${giftName} to @${targetName}!`,
+      text: msgText,
+      createdAtMs: Date.now(),
       timestamp: firebase.firestore.FieldValue.serverTimestamp()
     }).catch(() => {});
-  } else {
-    const chatFeed = document.getElementById('chat-messages-container');
-    if (chatFeed) {
-      const bubble = document.createElement('div');
-      bubble.className = 'chat-bubble';
-      bubble.innerHTML = `${giftIcon} <b>@${myName}</b> sent a free <b>${giftName}</b> to <b>@${targetName}</b>!`;
-      chatFeed.appendChild(bubble);
-      chatFeed.scrollTop = chatFeed.scrollHeight;
-    }
   }
 }
 
@@ -1470,8 +1511,9 @@ function initFirebaseSafe() {
       } else {
         currentUser = null;
       }
+      loadPersistedCounters();
       renderAllAvatars();
-      renderRoseCounters();
+      renderCounters();
       renderFreeGiftsPicker();
       loadUgcVideoFeed();
       loadMyChannelVideos();
@@ -1488,7 +1530,7 @@ function initFirebaseSafe() {
 window.addEventListener('DOMContentLoaded', () => {
   initFirebaseSafe();
   renderAllAvatars();
-  renderRoseCounters();
+  renderCounters();
   renderFreeGiftsPicker();
   loadUgcVideoFeed();
   loadMyChannelVideos();
@@ -1537,10 +1579,16 @@ function syncUserProfileToDb() {
   db.collection("users").doc(myUid).get().then((docSnap) => {
     if (docSnap.exists) {
       const data = docSnap.data();
+      if (typeof data.lovesCount === "number") {
+        currentLoveCount = Math.max(currentLoveCount, data.lovesCount);
+      }
+      if (typeof data.rosesSent === "number") {
+        currentRoseCount = Math.max(currentRoseCount, data.rosesSent);
+      }
       if (typeof data.visitorsCount === "number") {
         myVisitorsCount = Math.max(myVisitorsCount, data.visitorsCount);
-        renderRoseCounters();
       }
+      renderCounters();
       if (typeof data.followingCount === "number") {
         const followingEl = document.getElementById('stat-following');
         if (followingEl) followingEl.innerText = data.followingCount;
@@ -1553,6 +1601,7 @@ function syncUserProfileToDb() {
       region: region,
       age: age,
       avatar: myAvatarPhotoUrl || "",
+      lovesCount: currentLoveCount,
       visitorsCount: myVisitorsCount,
       lastActive: firebase.firestore.FieldValue.serverTimestamp()
     }, { merge: true });
@@ -1611,7 +1660,9 @@ function submitCreateAccount() {
         cred.user.updateProfile({ displayName }).catch(() => {});
       }
       safeStorageSet('vibepulse_name', displayName);
+      loadPersistedCounters();
       renderAllAvatars();
+      renderCounters();
       syncUserProfileToDb();
       closeTikTokModal('auth-account-modal');
       alert(`Account created! Welcome, @${displayName}.`);
@@ -1641,7 +1692,9 @@ function submitEmailSignIn() {
     auth.signInWithEmailAndPassword(email, password).then((cred) => {
       const name = handle || (cred.user && cred.user.displayName) || email.split('@')[0];
       safeStorageSet('vibepulse_name', name);
+      loadPersistedCounters();
       renderAllAvatars();
+      renderCounters();
       syncUserProfileToDb();
       closeTikTokModal('auth-account-modal');
       alert(`Signed in as @${name}!`);
@@ -1659,7 +1712,9 @@ function submitQuickCreatorLogin(customName) {
     auth.signInAnonymously().catch(() => {});
   }
   safeStorageSet('vibepulse_name', chosenName);
+  loadPersistedCounters();
   renderAllAvatars();
+  renderCounters();
   syncUserProfileToDb();
   closeTikTokModal('auth-account-modal');
   alert(`Signed in as @${chosenName}!`);
@@ -1673,7 +1728,11 @@ function handleUserSignOut() {
   safeStorageRemove('vibepulse_avatar');
   currentUser = null;
   myAvatarPhotoUrl = "";
+  currentLoveCount = 0;
+  currentRoseCount = 0;
+  myVisitorsCount = 1;
   renderAllAvatars();
+  renderCounters();
   loadMyChannelVideos();
   alert("Signed out successfully!");
   closeTikTokModal('profile-modal');
@@ -1826,21 +1885,21 @@ function loadUgcVideoFeed() {
             <video src="${post.videoUrl}" autoplay loop playsinline preload="auto"></video>
             <div class="video-overlay-info">
               <div class="video-author-row">
-                <div class="avatar-ring-container" style="width:34px; height:34px;" onclick="openVisitedUserProfile('${authorName}', '${authorAvatar}', '${authorUid}')">
+                <div class="avatar-ring-container" style="width:34px; height:34px;" onclick="openVisitedUserProfile('${escapeHtml(authorName)}', '${escapeHtml(authorAvatar)}', '${escapeHtml(authorUid)}')">
                   <div class="avatar-ring-img">
-                    ${authorAvatar ? `<img src="${authorAvatar}" style="width:100%;height:100%;object-fit:cover;">` : authorName.charAt(0).toUpperCase()}
+                    ${authorAvatar ? `<img src="${escapeHtml(authorAvatar)}" style="width:100%;height:100%;object-fit:cover;">` : escapeHtml(authorName.charAt(0).toUpperCase())}
                   </div>
                 </div>
-                <div class="video-author-name" onclick="openVisitedUserProfile('${authorName}', '${authorAvatar}', '${authorUid}')">@${authorName} ${safeTitle ? '• ' + safeTitle : ''}</div>
-                <button class="follow-action-btn" onclick="toggleFollowUser('${authorName}', this)">Follow</button>
+                <div class="video-author-name" onclick="openVisitedUserProfile('${escapeHtml(authorName)}', '${escapeHtml(authorAvatar)}', '${escapeHtml(authorUid)}')">@${escapeHtml(authorName)} ${safeTitle ? '• ' + escapeHtml(safeTitle) : ''}</div>
+                <button class="follow-action-btn" onclick="toggleFollowUser('${escapeHtml(authorName)}', this)">Follow</button>
               </div>
-              <div class="video-caption">${safeCaption}</div>
+              <div class="video-caption">${escapeHtml(safeCaption)}</div>
             </div>
             <div class="video-side-actions">
               <button class="video-action-btn" onclick="openCommentsModal('${postId}')">💬<span>Comments</span></button>
               <button class="video-action-btn" onclick="openFreeGiftsModal()">🎁<span>Free Gifts</span></button>
               <button class="video-action-btn" onclick="openShareModal('${safeVideoUrl}')">🔗<span>Share</span></button>
-              <button class="video-action-btn" onclick="repostCurrentVideo('${safeVideoUrl}', '${safeTitle}')">🔄<span>Repost</span></button>
+              <button class="video-action-btn" onclick="repostCurrentVideo('${safeVideoUrl}', '${escapeHtml(safeTitle)}')">🔄<span>Repost</span></button>
               <button class="video-action-btn" onclick="openDuetModal('${safeVideoUrl}')">👥<span>Duet</span></button>
             </div>
           `;
@@ -1900,7 +1959,7 @@ function playChannelVideo(videoUrl, title) {
     <div style="width:100%; height:100%; position:relative; background:#000; display:flex; justify-content:center; align-items:center;">
       <video id="active-channel-player" src="${videoUrl}" autoplay controls playsinline style="width:100%; height:100%; object-fit:cover;"></video>
       <div style="position:absolute; top:70px; left:14px; color:#fff; font-weight:bold; font-size:0.85rem; text-shadow:0 2px 4px rgba(0,0,0,0.9); z-index:100; pointer-events:none;">
-        📺 ${title || 'Channel Video'}
+        📺 ${escapeHtml(title || 'Channel Video')}
       </div>
     </div>
   `;
@@ -1975,7 +2034,7 @@ function openCommentsModal(postId) {
       const com = doc.data();
       const div = document.createElement('div');
       div.style.cssText = "background:rgba(255,255,255,0.06); padding:8px; border-radius:6px; font-size:0.75rem; color:#fff;";
-      div.innerHTML = `<b>@${com.sender}:</b> ${filterOffensiveWords(com.text)}`;
+      div.innerHTML = `<b>@${escapeHtml(com.sender)}:</b> ${escapeHtml(filterOffensiveWords(com.text))}`;
       container.appendChild(div);
     });
   }, () => {});
@@ -2134,8 +2193,14 @@ function resetUploadBtn(btn) {
 
 function likeUgcPost() {
   currentLoveCount++;
-  document.getElementById('left-love-counter-display').innerText = currentLoveCount;
+  renderCounters();
   triggerScreenEffect("❤️");
+  if (db) {
+    db.collection("users").doc(getActiveUid()).set({
+      lovesCount: currentLoveCount,
+      lastActive: firebase.firestore.FieldValue.serverTimestamp()
+    }, { merge: true }).catch(() => {});
+  }
 }
 
 function triggerLoveReaction() { likeUgcPost(); }
@@ -2274,7 +2339,7 @@ function renderLiveCameraView(stream, isPkConnected, opponentName = "Opponent") 
         <video id="local-live-video" autoplay playsinline muted style="width:100%;height:100%;object-fit:cover;"></video>
       </div>
       <div class="pk-pane" id="opponent-pane" style="display:${isPkConnected ? 'flex' : 'none'}; background:#1e1e24;">
-        <div class="pk-label-tag" id="opponent-tag-label">⚔️ ${opponentName} (PK)</div>
+        <div class="pk-label-tag" id="opponent-tag-label">⚔️ ${escapeHtml(opponentName)} (PK)</div>
         <video id="opponent-live-video" autoplay playsinline style="width:100%;height:100%;object-fit:cover;"></video>
       </div>
     </div>
@@ -2314,11 +2379,11 @@ function openPkInviteModal() {
       row.innerHTML = `
         <div style="display:flex; align-items:center; gap:8px;">
           <div class="avatar-ring-container" style="width:30px; height:30px;">
-            <div class="avatar-ring-img">${user.avatar ? `<img src="${user.avatar}" style="width:100%;height:100%;object-fit:cover;">` : (user.name ? user.name.charAt(0) : 'U')}</div>
+            <div class="avatar-ring-img">${user.avatar ? `<img src="${escapeHtml(user.avatar)}" style="width:100%;height:100%;object-fit:cover;">` : escapeHtml((user.name || 'U').charAt(0))}</div>
           </div>
-          <div><strong style="font-size:0.75rem; color:#fff;">@${user.name || 'Creator'}</strong><div style="font-size:0.6rem; color:#22c55e;">🟢 Online</div></div>
+          <div><strong style="font-size:0.75rem; color:#fff;">@${escapeHtml(user.name || 'Creator')}</strong><div style="font-size:0.6rem; color:#22c55e;">🟢 Online</div></div>
         </div>
-        <button class="btn btn-primary" style="padding:4px 10px; font-size:0.68rem;" onclick="sendPkBattleInvite('${user.uid}', '${user.name || 'Creator'}')">⚔️ Invite PK</button>
+        <button class="btn btn-primary" style="padding:4px 10px; font-size:0.68rem;" onclick="sendPkBattleInvite('${escapeHtml(user.uid)}', '${escapeHtml(user.name || 'Creator')}')">⚔️ Invite PK</button>
       `;
       list.appendChild(row);
     });
@@ -2524,28 +2589,20 @@ function startGlobalChatListener() {
   if (chatMessagesUnsubscribe) { chatMessagesUnsubscribe(); chatMessagesUnsubscribe = null; }
 
   try {
-    chatMessagesUnsubscribe = db.collection("global_lounge_messages").orderBy("timestamp", "asc").limit(50).onSnapshot((snapshot) => {
-      container.innerHTML = '';
-      if (snapshot.empty) {
-        container.innerHTML = `<div class="chat-bubble">🟢 <b>System:</b> Welcome to Global Lounge! Say hello below.</div>`;
-        return;
-      }
+    chatMessagesUnsubscribe = db.collection("global_lounge_messages").limit(50).onSnapshot((snapshot) => {
+      const docs = [];
       snapshot.forEach(doc => {
-        const msg = doc.data();
-        const bubble = document.createElement('div');
-        bubble.className = 'chat-bubble';
-        const initial = msg.sender ? msg.sender.charAt(0).toUpperCase() : 'U';
-        bubble.innerHTML = `
-          <div class="avatar-ring-container" style="width:26px; height:26px; flex-shrink:0;" onclick="openVisitedUserProfile('${msg.sender}', '${msg.avatar || ''}', '${msg.senderUid || ''}')">
-            <div class="avatar-ring-img">
-              ${msg.avatar ? `<img src="${msg.avatar}" style="width:100%;height:100%;object-fit:cover;">` : initial}
-            </div>
-          </div>
-          <div><b style="cursor:pointer;" onclick="openVisitedUserProfile('${msg.sender}', '${msg.avatar || ''}', '${msg.senderUid || ''}')">@${msg.sender}:</b> ${filterOffensiveWords(msg.text)}</div>
-        `;
-        container.appendChild(bubble);
+        const d = doc.data() || {};
+        const sortTime = d.createdAtMs || getDocMillis(d.timestamp) || 0;
+        docs.push({ id: doc.id, data: d, sortTime });
       });
-      container.scrollTop = container.scrollHeight;
+      docs.sort((a, b) => a.sortTime - b.sortTime);
+
+      docs.forEach(entry => {
+        const msg = entry.data;
+        const key = `${msg.senderUid || ''}_${msg.sender || ''}_${msg.text || ''}_${msg.createdAtMs || entry.id}`;
+        appendChatBubble(msg.sender || 'User', msg.text || '', msg.avatar || '', msg.senderUid || '', key);
+      });
     }, () => {});
   } catch (e) {}
 }
@@ -2554,25 +2611,33 @@ function loadModalChatMessages() {
   const listContainer = document.getElementById('global-modal-messages-list');
   if (!listContainer || !db) return;
 
-  db.collection("global_lounge_messages").orderBy("timestamp", "asc").limit(50).get().then((snapshot) => {
+  db.collection("global_lounge_messages").limit(50).get().then((snapshot) => {
     listContainer.innerHTML = '';
     if (snapshot.empty) {
       listContainer.innerHTML = `<div style="font-size:0.75rem; color:#a1a1aa; text-align:center;">No messages yet. Start chatting!</div>`;
       return;
     }
+    const docs = [];
     snapshot.forEach(doc => {
-      const msg = doc.data();
+      const d = doc.data() || {};
+      const sortTime = d.createdAtMs || getDocMillis(d.timestamp) || 0;
+      docs.push({ data: d, sortTime });
+    });
+    docs.sort((a, b) => a.sortTime - b.sortTime);
+
+    docs.forEach(entry => {
+      const msg = entry.data;
       const div = document.createElement('div');
       div.style.cssText = "background:rgba(255,255,255,0.06); padding:8px; border-radius:6px; font-size:0.75rem; color:#fff; display:flex; align-items:center; gap:8px;";
       const initial = msg.sender ? msg.sender.charAt(0).toUpperCase() : 'U';
       div.innerHTML = `
-        <div class="avatar-ring-container" style="width:30px; height:30px; flex-shrink:0;" onclick="openVisitedUserProfile('${msg.sender}', '${msg.avatar || ''}', '${msg.senderUid || ''}')">
+        <div class="avatar-ring-container" style="width:30px; height:30px; flex-shrink:0;" onclick="openVisitedUserProfile('${escapeHtml(msg.sender)}', '${escapeHtml(msg.avatar || '')}', '${escapeHtml(msg.senderUid || '')}')">
           <div class="avatar-ring-img">
-            ${msg.avatar ? `<img src="${msg.avatar}" style="width:100%;height:100%;object-fit:cover;">` : initial}
+            ${msg.avatar ? `<img src="${escapeHtml(msg.avatar)}" style="width:100%;height:100%;object-fit:cover;">` : escapeHtml(initial)}
           </div>
         </div>
-        <div style="flex:1;"><b style="cursor:pointer;" onclick="openVisitedUserProfile('${msg.sender}', '${msg.avatar || ''}', '${msg.senderUid || ''}')">@${msg.sender}:</b> ${filterOffensiveWords(msg.text)}</div>
-        <button class="btn btn-primary" style="padding:2px 6px; font-size:0.6rem;" onclick="startP2pCallWithUser('${msg.senderUid || ''}', '${msg.sender || 'Creator'}')">📞 Call</button>
+        <div style="flex:1;"><b style="cursor:pointer;" onclick="openVisitedUserProfile('${escapeHtml(msg.sender)}', '${escapeHtml(msg.avatar || '')}', '${escapeHtml(msg.senderUid || '')}')">@${escapeHtml(msg.sender)}:</b> ${escapeHtml(filterOffensiveWords(msg.text))}</div>
+        <button class="btn btn-primary" style="padding:2px 6px; font-size:0.6rem;" onclick="startP2pCallWithUser('${escapeHtml(msg.senderUid || '')}', '${escapeHtml(msg.sender || 'Creator')}')">📞 Call</button>
       `;
       listContainer.appendChild(div);
     });
@@ -2588,12 +2653,16 @@ function sendModalChatMessage() {
 
   const myName = getActiveName();
   const myUid = getActiveUid();
+  const nowMs = Date.now();
+  appendChatBubble(myName, text, myAvatarPhotoUrl, myUid, `${myUid}_${myName}_${text}_${nowMs}`);
+
   if (db) {
     db.collection("global_lounge_messages").add({
       sender: myName,
       senderUid: myUid,
       avatar: myAvatarPhotoUrl || "",
       text: text,
+      createdAtMs: nowMs,
       timestamp: firebase.firestore.FieldValue.serverTimestamp()
     }).then(() => {
       loadModalChatMessages();
@@ -2609,31 +2678,19 @@ function sendChatMessage() {
 
   const myName = getActiveName();
   const myUid = getActiveUid();
+  const nowMs = Date.now();
+
+  appendChatBubble(myName, msg, myAvatarPhotoUrl, myUid, `${myUid}_${myName}_${msg}_${nowMs}`);
+
   if (db) {
     db.collection("global_lounge_messages").add({
       sender: myName,
       senderUid: myUid,
       avatar: myAvatarPhotoUrl || "",
       text: msg,
+      createdAtMs: nowMs,
       timestamp: firebase.firestore.FieldValue.serverTimestamp()
     }).catch(() => {});
-  } else {
-    const container = document.getElementById('chat-messages-container');
-    if (container) {
-      const bubble = document.createElement('div');
-      bubble.className = 'chat-bubble';
-      const initial = myName.charAt(0).toUpperCase();
-      bubble.innerHTML = `
-        <div class="avatar-ring-container" style="width:26px; height:26px; flex-shrink:0;">
-          <div class="avatar-ring-img">
-            ${myAvatarPhotoUrl ? `<img src="${myAvatarPhotoUrl}" style="width:100%;height:100%;object-fit:cover;">` : initial}
-          </div>
-        </div>
-        <div><b>@You:</b> ${msg}</div>
-      `;
-      container.appendChild(bubble);
-      container.scrollTop = container.scrollHeight;
-    }
   }
 }
 
