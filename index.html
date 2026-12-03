@@ -146,6 +146,7 @@ body {
   font-size: 0.75rem;
   font-weight: bold;
   color: #fff;
+  overflow: hidden;
 }
 
 .online-dot-badge {
@@ -325,7 +326,7 @@ body {
 
 .video-overlay-info {
   position: absolute;
-  bottom: 148px;
+  bottom: 156px;
   left: 14px;
   right: 80px;
   z-index: 20;
@@ -370,7 +371,7 @@ body {
 
 .video-side-actions {
   position: absolute;
-  bottom: 154px;
+  bottom: 162px;
   right: 12px;
   z-index: 400 !important;
   display: flex;
@@ -535,17 +536,58 @@ body {
   left: 0;
   right: 0;
   padding: 8px 12px 6px 12px;
-  z-index: 300;
-  background: linear-gradient(0deg, var(--bg-dark) 0%, rgba(5,5,5,0.85) 70%, rgba(5,5,5,0) 100%);
+  z-index: 350;
+  background: linear-gradient(0deg, var(--bg-dark) 0%, rgba(5,5,5,0.88) 72%, rgba(5,5,5,0) 100%);
   display: flex;
   flex-direction: column;
   gap: 6px;
+  min-height: 0;
   pointer-events: auto;
 }
 
+.chat-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.chat-scroll-controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.chat-scroll-btn {
+  background: rgba(24, 24, 27, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #fff;
+  width: 24px;
+  height: 22px;
+  border-radius: 6px;
+  font-size: 0.65rem;
+  font-weight: bold;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto !important;
+  touch-action: manipulation;
+}
+
+.chat-scroll-btn:active {
+  background: var(--accent-pink);
+  border-color: var(--accent-pink);
+}
+
 .chat-feed {
-  max-height: 96px;
-  overflow-y: auto;
+  position: relative;
+  z-index: 360;
+  height: 104px;
+  max-height: 104px;
+  min-height: 0;
+  overflow-y: auto !important;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
   touch-action: pan-y;
@@ -553,19 +595,24 @@ body {
   flex-direction: column;
   gap: 4px;
   padding-right: 6px;
+  pointer-events: auto !important;
   scrollbar-width: thin;
-  scrollbar-color: rgba(255,255,255,0.25) transparent;
+  scrollbar-color: rgba(255,255,255,0.4) rgba(255,255,255,0.06);
 }
 .chat-feed::-webkit-scrollbar {
-  width: 3px;
+  width: 4px;
+}
+.chat-feed::-webkit-scrollbar-track {
+  background: rgba(255,255,255,0.05);
+  border-radius: 4px;
 }
 .chat-feed::-webkit-scrollbar-thumb {
-  background: rgba(255,255,255,0.25);
-  border-radius: 3px;
+  background: rgba(255,255,255,0.4);
+  border-radius: 4px;
 }
 
 .chat-bubble {
-  background: rgba(0, 0, 0, 0.82);
+  background: rgba(0, 0, 0, 0.85);
   backdrop-filter: blur(6px);
   border: 1px solid rgba(255, 255, 255, 0.15);
   padding: 5px 8px;
@@ -583,12 +630,13 @@ body {
 
 .active-room-tag {
   align-self: flex-start;
-  background: rgba(0, 0, 0, 0.7);
-  padding: 2px 6px;
+  background: rgba(0, 0, 0, 0.75);
+  padding: 2px 7px;
   border-radius: 8px;
-  font-size: 0.58rem;
+  font-size: 0.6rem;
   font-weight: bold;
   color: var(--accent-cyan);
+  pointer-events: auto !important;
 }
 
 .chat-input-row {
@@ -597,7 +645,8 @@ body {
   gap: 6px;
   width: 100%;
   position: relative;
-  z-index: 310;
+  z-index: 370;
+  flex-shrink: 0;
 }
 
 .chat-translate-btn {
@@ -643,7 +692,7 @@ body {
   border: none;
   font-size: 0.95rem;
   cursor: pointer;
-  z-index: 320;
+  z-index: 380;
   pointer-events: auto !important;
 }
 
@@ -660,7 +709,7 @@ body {
   width: 260px;
   grid-template-columns: repeat(7, 1fr);
   gap: 6px;
-  z-index: 330;
+  z-index: 390;
   box-shadow: 0 10px 25px rgba(0,0,0,0.9);
   pointer-events: auto !important;
 }
@@ -789,10 +838,22 @@ body {
   gap: 12px;
   max-height: 85vh;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
   pointer-events: auto !important;
   position: relative;
   z-index: 100000 !important;
   box-shadow: 0 -10px 40px rgba(0,0,0,0.8);
+}
+
+#global-modal-messages-list {
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  min-height: 0;
+  pointer-events: auto !important;
 }
 
 .modal-header {
@@ -934,8 +995,12 @@ body {
   </div>
 
   <div class="bottom-overlay">
-    <div style="display: flex; justify-content: space-between; align-items: center;">
+    <div class="chat-header-row">
       <div class="active-room-tag" id="current-room-label" onclick="openGlobalChatTab()" style="cursor:pointer;">Chat Tab: Global Lounge Live 🟢</div>
+      <div class="chat-scroll-controls" aria-label="Scroll Global Lounge Chat">
+        <button type="button" class="chat-scroll-btn" id="chat-scroll-up-btn" onclick="scrollLoungeChat('up')" title="Scroll Chat Up">▲</button>
+        <button type="button" class="chat-scroll-btn" id="chat-scroll-down-btn" onclick="scrollLoungeChat('down')" title="Scroll Chat Down">▼</button>
+      </div>
     </div>
 
     <div class="chat-feed" id="chat-messages-container">
@@ -1406,11 +1471,74 @@ function escapeHtml(str) {
   }[m]));
 }
 
-function appendChatBubble(sender, text, avatarUrl = "", senderUid = "", key = "") {
+function isChatNearBottom(container, threshold = 42) {
+  if (!container) return true;
+  return (container.scrollHeight - container.clientHeight - container.scrollTop) <= threshold;
+}
+
+function scrollLoungeChat(direction) {
+  const container = document.getElementById('chat-messages-container');
+  const modalList = document.getElementById('global-modal-messages-list');
+  const isModalOpen = document.getElementById('global-chat-modal')?.classList.contains('active');
+  const target = (isModalOpen && modalList) ? modalList : container;
+  if (!target) return;
+
+  const step = Math.max(56, Math.round(target.clientHeight * 0.75));
+  if (direction === 'up') {
+    target.scrollTo({ top: Math.max(0, target.scrollTop - step), behavior: 'smooth' });
+  } else if (direction === 'down') {
+    target.scrollTo({ top: target.scrollTop + step, behavior: 'smooth' });
+  } else {
+    target.scrollTop = target.scrollHeight;
+  }
+}
+
+function attachChatScrollIsolation() {
+  const scrollTargets = [
+    document.getElementById('chat-messages-container'),
+    document.getElementById('global-modal-messages-list')
+  ].filter(Boolean);
+
+  scrollTargets.forEach((el) => {
+    if (el.dataset.scrollBound === '1') return;
+    el.dataset.scrollBound = '1';
+
+    el.addEventListener('wheel', (e) => {
+      const canScrollUp = el.scrollTop > 0;
+      const canScrollDown = (el.scrollTop + el.clientHeight) < (el.scrollHeight - 1);
+      if ((e.deltaY < 0 && canScrollUp) || (e.deltaY > 0 && canScrollDown)) {
+        e.stopPropagation();
+      }
+    }, { passive: true });
+
+    let startY = 0;
+    el.addEventListener('touchstart', (e) => {
+      if (e.touches && e.touches.length > 0) {
+        startY = e.touches[0].clientY;
+      }
+      e.stopPropagation();
+    }, { passive: true });
+
+    el.addEventListener('touchmove', (e) => {
+      if (!e.touches || e.touches.length === 0) return;
+      const currentY = e.touches[0].clientY;
+      const deltaY = startY - currentY;
+      const canScrollUp = el.scrollTop > 0;
+      const canScrollDown = (el.scrollTop + el.clientHeight) < (el.scrollHeight - 1);
+      if ((deltaY < 0 && canScrollUp) || (deltaY > 0 && canScrollDown)) {
+        e.stopPropagation();
+      }
+    }, { passive: true });
+  });
+}
+
+function appendChatBubble(sender, text, avatarUrl = "", senderUid = "", key = "", forceScrollBottom = false) {
   const container = document.getElementById('chat-messages-container');
   if (!container) return;
   if (key && renderedChatKeys.has(key)) return;
   if (key) renderedChatKeys.add(key);
+
+  const shouldStickBottom = forceScrollBottom || isChatNearBottom(container);
 
   const safeSender = filterOffensiveWords(sender || 'User');
   const safeText = filterOffensiveWords(text || '');
@@ -1426,7 +1554,9 @@ function appendChatBubble(sender, text, avatarUrl = "", senderUid = "", key = ""
     <div><b style="cursor:pointer;" onclick="openVisitedUserProfile('${escapeHtml(safeSender)}', '${escapeHtml(avatarUrl)}', '${escapeHtml(senderUid)}')">@${escapeHtml(safeSender)}:</b> ${escapeHtml(safeText)}</div>
   `;
   container.appendChild(bubble);
-  container.scrollTop = container.scrollHeight;
+  if (shouldStickBottom) {
+    container.scrollTop = container.scrollHeight;
+  }
 }
 
 function filterGiftCategory(category, btnEl) {
@@ -1474,7 +1604,7 @@ function sendFreeRose(giftName = "Friendly Rose", giftIcon = "🌹") {
   const myName = getActiveName();
   const msgText = `${giftIcon} sent a free ${giftName} to @${targetName}!`;
 
-  appendChatBubble(myName, msgText, myAvatarPhotoUrl, myUid);
+  appendChatBubble(myName, msgText, myAvatarPhotoUrl, myUid, "", true);
 
   if (db) {
     db.collection("users").doc(myUid).set({
@@ -1529,6 +1659,7 @@ function initFirebaseSafe() {
 
 window.addEventListener('DOMContentLoaded', () => {
   initFirebaseSafe();
+  attachChatScrollIsolation();
   renderAllAvatars();
   renderCounters();
   renderFreeGiftsPicker();
@@ -2571,7 +2702,7 @@ function endCallSession() {
 }
 
 function toggleFeatureMenu() { document.getElementById('feature-dropdown-menu').classList.toggle('active'); }
-function openTikTokModal(id) { document.getElementById(id).classList.add('active'); }
+function openTikTokModal(id) { document.getElementById(id).classList.add('active'); attachChatScrollIsolation(); }
 function closeTikTokModal(id) { document.getElementById(id).classList.remove('active'); }
 function switchTab(tab) { if (tab === 'feed') loadUgcVideoFeed(); }
 function toggleEmojiDrawer() { document.getElementById('emoji-popup-drawer').classList.toggle('active'); }
@@ -2610,6 +2741,7 @@ function startGlobalChatListener() {
 function loadModalChatMessages() {
   const listContainer = document.getElementById('global-modal-messages-list');
   if (!listContainer || !db) return;
+  attachChatScrollIsolation();
 
   db.collection("global_lounge_messages").limit(50).get().then((snapshot) => {
     listContainer.innerHTML = '';
@@ -2628,7 +2760,7 @@ function loadModalChatMessages() {
     docs.forEach(entry => {
       const msg = entry.data;
       const div = document.createElement('div');
-      div.style.cssText = "background:rgba(255,255,255,0.06); padding:8px; border-radius:6px; font-size:0.75rem; color:#fff; display:flex; align-items:center; gap:8px;";
+      div.style.cssText = "background:rgba(255,255,255,0.06); padding:8px; border-radius:6px; font-size:0.75rem; color:#fff; display:flex; align-items:center; gap:8px; flex-shrink:0;";
       const initial = msg.sender ? msg.sender.charAt(0).toUpperCase() : 'U';
       div.innerHTML = `
         <div class="avatar-ring-container" style="width:30px; height:30px; flex-shrink:0;" onclick="openVisitedUserProfile('${escapeHtml(msg.sender)}', '${escapeHtml(msg.avatar || '')}', '${escapeHtml(msg.senderUid || '')}')">
@@ -2654,7 +2786,7 @@ function sendModalChatMessage() {
   const myName = getActiveName();
   const myUid = getActiveUid();
   const nowMs = Date.now();
-  appendChatBubble(myName, text, myAvatarPhotoUrl, myUid, `${myUid}_${myName}_${text}_${nowMs}`);
+  appendChatBubble(myName, text, myAvatarPhotoUrl, myUid, `${myUid}_${myName}_${text}_${nowMs}`, true);
 
   if (db) {
     db.collection("global_lounge_messages").add({
@@ -2680,7 +2812,7 @@ function sendChatMessage() {
   const myUid = getActiveUid();
   const nowMs = Date.now();
 
-  appendChatBubble(myName, msg, myAvatarPhotoUrl, myUid, `${myUid}_${myName}_${msg}_${nowMs}`);
+  appendChatBubble(myName, msg, myAvatarPhotoUrl, myUid, `${myUid}_${myName}_${msg}_${nowMs}`, true);
 
   if (db) {
     db.collection("global_lounge_messages").add({
