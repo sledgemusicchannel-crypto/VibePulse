@@ -2672,41 +2672,83 @@ function publishUgcVideoPost() {
   const captionInput = document.getElementById('upload-caption-input');
   const postBtn = document.getElementById('publish-video-btn');
 
-  if (!fileInput.files || fileInput.files.length === 0) {
+  if (!fileInput || !fileInput.files || fileInput.files.length === 0) {
     alert("Please select a video file.");
     return;
   }
 
   const file = fileInput.files[0];
-  const safeTitle = filterOffensiveWords(titleInput.value || '');
-  const safeCaption = filterOffensiveWords(captionInput.value || '#VibePulse');
+  if (!file.type || !file.type.startsWith('video/')) {
+    alert("Please select a valid video file.");
+    return;
+  }
+  if (!storage || !db) {
+    resetUploadBtn(postBtn);
+    alert("Firebase Storage is not initialized. Check your Firebase Storage setup and try again.");
+    return;
+  }
+
+  const safeTitle = filterOffensiveWords(titleInput ? titleInput.value || '' : '');
+  const safeCaption = filterOffensiveWords(captionInput ? captionInput.value || '' : '#VibePulse');
+  const safeFileName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+  const filePath = `ugc_videos/${getActiveUid()}/${Date.now()}_${safeFileName}`;
+  const fileRef = storage.ref().child(filePath);
+  const metadata = {
+    contentType: file.type || 'video/mp4',
+    cacheControl: 'public,max-age=3600',
+    customMetadata: {
+      uploadedBy: getActiveUid(),
+      originalFileName: file.name
+    }
+  };
 
   if (postBtn) {
-    postBtn.innerText = "⏳ Uploading Video...";
+    postBtn.innerText = "⏳ Uploading Video... 0%";
     postBtn.disabled = true;
   }
 
-  if (storage && db) {
-    const filePath = `ugc_videos/${getActiveUid()}/${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
-    const ref = storage.ref().child(filePath);
-    ref.put(file).then(snap => snap.ref.getDownloadURL()).then(downloadUrl => {
-      return saveVideoRecordToFirestore(downloadUrl, safeTitle, safeCaption, fileInput, titleInput, captionInput, postBtn);
-    }).catch(() => {
-      if (file.size <= 700000) {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          saveVideoRecordToFirestore(e.target.result, safeTitle, safeCaption, fileInput, titleInput, captionInput, postBtn).catch(() => resetUploadBtn(postBtn));
-        };
-        reader.readAsDataURL(file);
-      } else {
-        resetUploadBtn(postBtn);
-        alert("Storage upload failed and file exceeds inline limit.");
-      }
-    });
-  } else {
+  // Upload the original File directly to Firebase Storage. Do not convert videos
+  // to Base64 or store them inline in Firestore (large videos exceed document limits).
+  const uploadTask = fileRef.put(file, metadata);
+  uploadTask.on('state_changed', (snapshot) => {
+    const percent = snapshot.totalBytes
+      ? Math.round((snapshot.bytesTransferred / snapshot.totalBytes) * 100)
+      : 0;
+    if (postBtn) postBtn.innerText = `⏳ Uploading Video... ${percent}%`;
+  }, (error) => {
     resetUploadBtn(postBtn);
-    alert("Cloud storage is not initialized.");
-  }
+    const code = error && error.code ? error.code : 'unknown';
+    let message = error && error.message ? error.message : 'Unknown Firebase Storage error.';
+    if (code === 'storage/unauthorized' || code === 'storage/unauthenticated') {
+      message = 'Firebase Storage denied this upload. Sign in and check your Firebase Storage Rules allow authenticated users to write to ugc_videos/{userId}/.';
+    } else if (code === 'storage/bucket-not-found') {
+      message = 'The Firebase Storage bucket was not found. Verify the storageBucket value in firebaseConfig and that Storage is enabled for this Firebase project.';
+    } else if (code === 'storage/quota-exceeded') {
+      message = 'The Firebase Storage quota has been exceeded. Check the project billing and Storage usage.';
+    } else if (code === 'storage/unauthorized') {
+      message = 'Firebase Storage Rules do not allow this upload.';
+    } else if (code === 'storage/retry-limit-exceeded' || code === 'storage/canceled') {
+      message = 'The upload was interrupted or the network connection was unstable. Please try again.';
+    }
+    console.error('VibePulse video upload failed:', code, error);
+    alert(`Video upload failed (${code}): ${message}`);
+  }, () => {
+    uploadTask.snapshot.ref.getDownloadURL().then((downloadUrl) => {
+      return saveVideoRecordToFirestore(
+        downloadUrl,
+        safeTitle,
+        safeCaption,
+        fileInput,
+        titleInput,
+        captionInput,
+        postBtn
+      );
+    }).catch((error) => {
+      resetUploadBtn(postBtn);
+      console.error('Video uploaded but Firestore post creation failed:', error);
+      alert('The video uploaded, but its feed record could not be saved. Check your Firestore Rules and try again.');
+    });
+  });
 }
 
 function resetUploadBtn(btn) {
