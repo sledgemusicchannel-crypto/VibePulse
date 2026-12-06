@@ -3,77 +3,66 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>VibePulse — Real-Time Social & Stream Network</title>
-
-<!-- Firebase Web SDK (v10 Compat Layer) -->
-<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-storage-compat.js"></script>
-
+<title>⚡ VibePulse LIVE</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
 <style>
 :root {
   --bg-dark: #050505;
-  --card-bg: rgba(24, 24, 27, 0.95);
-  --text-light: #ffffff;
-  --text-muted: #a1a1aa;
   --accent-pink: #fe2c55;
   --accent-cyan: #25f4ee;
   --accent-green: #22c55e;
+  --text-light: #ffffff;
+  --text-muted: #a1a1aa;
 }
 
 [data-theme="light"] {
   --bg-dark: #f4f4f5;
-  --card-bg: rgba(255, 255, 255, 0.98);
   --text-light: #09090b;
-  --text-muted: #71717a;
+  --text-muted: #52525b;
 }
 
 * {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   -webkit-tap-highlight-color: transparent;
 }
 
-body {
-  background-color: var(--bg-dark);
+html, body {
+  width: 100%;
+  height: 100%;
+  background: var(--bg-dark);
   color: var(--text-light);
-  display: flex;
-  flex-direction: column;
-  height: 100vh;
-  height: 100svh;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   overflow: hidden;
-  position: fixed;
-  width: 100vw;
-  transition: background 0.3s ease, color 0.3s ease;
+  user-select: none;
 }
 
 .app-viewport {
-  flex: 1;
   position: relative;
-  background: var(--bg-dark);
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
   width: 100%;
   height: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  background: var(--bg-dark);
+  overflow: hidden;
+  box-shadow: 0 0 40px rgba(0,0,0,0.85);
 }
 
-/* Top Bar Overlay */
 .top-overlay {
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
-  padding: max(8px, env(safe-area-inset-top)) 12px 8px 12px;
+  padding: max(10px, env(safe-area-inset-top)) 12px 10px 12px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  z-index: 500;
-  background: linear-gradient(180deg, var(--bg-dark) 0%, rgba(5,5,5,0.85) 70%, rgba(5,5,5,0) 100%);
-  gap: 8px;
+  z-index: 600;
+  background: linear-gradient(180deg, rgba(5,5,5,0.88) 0%, rgba(5,5,5,0) 100%);
   pointer-events: auto;
 }
 
@@ -81,26 +70,64 @@ body {
   display: flex;
   align-items: center;
   gap: 8px;
-  flex-shrink: 0;
+  pointer-events: auto;
 }
 
 .back-nav-btn {
-  background: rgba(255, 255, 255, 0.25);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.4);
-  color: white;
-  padding: 6px 10px;
-  border-radius: 10px;
+  background: rgba(24, 24, 27, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #fff;
+  padding: 5px 9px;
+  border-radius: 14px;
   font-size: 0.7rem;
-  font-weight: bold;
+  font-weight: 700;
   cursor: pointer;
   pointer-events: auto !important;
-  z-index: 2500 !important;
+}
+
+.avatar-ring-container {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: linear-gradient(45deg, var(--accent-pink), var(--accent-cyan));
+  padding: 2px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  pointer-events: auto !important;
+}
+
+.avatar-ring-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: #18181b;
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 800;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+
+.online-dot-badge {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent-green);
+  border: 2px solid #050505;
 }
 
 .brand-logo {
-  font-size: 0.8rem;
-  font-weight: 800;
+  font-size: 0.88rem;
+  font-weight: 900;
+  letter-spacing: 0.2px;
   display: flex;
   align-items: center;
   gap: 4px;
@@ -109,165 +136,117 @@ body {
 
 .brand-badge {
   background: var(--accent-pink);
-  font-size: 0.45rem;
-  padding: 2px 4px;
-  border-radius: 4px;
-  font-weight: bold;
-  color: white;
-}
-
-/* TikTok-Style Circular Profile Ring */
-.avatar-ring-container {
-  position: relative;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  padding: 2.5px;
-  background: linear-gradient(135deg, #fe2c55, #25f4ee, #22c55e);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  box-shadow: 0 0 10px rgba(254, 44, 85, 0.5);
-  cursor: pointer;
-  pointer-events: auto !important;
-  z-index: 600 !important;
-  flex-shrink: 0;
-}
-
-.avatar-ring-img {
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  object-fit: cover;
-  background: #18181b;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  font-size: 0.75rem;
-  font-weight: bold;
   color: #fff;
-  overflow: hidden;
-}
-
-.online-dot-badge {
-  position: absolute;
-  bottom: 0;
-  right: 0;
-  width: 8px;
-  height: 8px;
-  background: #22c55e;
-  border: 1.5px solid #000;
-  border-radius: 50%;
-  z-index: 610;
+  font-size: 0.56rem;
+  padding: 2px 5px;
+  border-radius: 5px;
+  font-weight: 900;
 }
 
 .center-header-group {
   display: flex;
   align-items: center;
   justify-content: center;
-  flex: 1;
 }
 
 .menu-dropdown-btn {
-  background: var(--accent-pink);
-  color: white;
-  border: none;
-  padding: 6px 18px;
+  background: rgba(24, 24, 27, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #fff;
+  padding: 6px 11px;
   border-radius: 16px;
-  font-size: 0.75rem;
-  font-weight: bold;
+  font-size: 0.72rem;
+  font-weight: 800;
   cursor: pointer;
-  box-shadow: 0 4px 14px rgba(254, 44, 85, 0.6);
-  white-space: nowrap;
   pointer-events: auto !important;
-  z-index: 1000 !important;
 }
 
 .right-header-group {
   display: flex;
   align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
+  gap: 6px;
 }
 
 .active-users-pill {
-  background: rgba(34, 197, 94, 0.2);
-  border: 1px solid rgba(34, 197, 94, 0.5);
-  color: #22c55e;
-  padding: 4px 10px;
-  border-radius: 12px;
-  font-size: 0.65rem;
-  font-weight: bold;
+  background: rgba(24, 24, 27, 0.9);
+  border: 1px solid rgba(34, 197, 94, 0.45);
+  color: #fff;
+  padding: 5px 9px;
+  border-radius: 14px;
+  font-size: 0.68rem;
+  font-weight: 700;
   cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 4px;
   white-space: nowrap;
   pointer-events: auto !important;
-  z-index: 600 !important;
 }
 
 .feature-menu-panel {
   display: none;
   position: absolute;
-  top: 54px;
+  top: calc(max(10px, env(safe-area-inset-top)) + 46px);
   left: 50%;
   transform: translateX(-50%);
-  background: var(--card-bg);
+  width: min(320px, calc(100vw - 24px));
+  max-height: 76vh;
+  overflow-y: auto;
+  background: rgba(15, 15, 20, 0.98);
   backdrop-filter: blur(16px);
   border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 14px;
-  padding: 12px;
-  width: 295px;
-  z-index: 4000;
-  box-shadow: 0 12px 36px rgba(0,0,0,0.9);
+  border-radius: 16px;
+  padding: 10px;
+  z-index: 2500;
   flex-direction: column;
-  gap: 8px;
-  max-height: 75vh;
-  overflow-y: auto;
+  gap: 6px;
+  box-shadow: 0 14px 36px rgba(0,0,0,0.9);
   pointer-events: auto !important;
 }
 
-.feature-menu-panel.active { display: flex !important; }
+.feature-menu-panel.active {
+  display: flex !important;
+}
 
 .menu-item-btn {
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: var(--text-light);
-  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #fff;
+  padding: 9px 11px;
   border-radius: 10px;
-  font-size: 0.75rem;
-  font-weight: 600;
+  font-size: 0.76rem;
+  font-weight: 700;
   text-align: left;
-  display: flex;
-  align-items: center;
-  gap: 10px;
   cursor: pointer;
   pointer-events: auto !important;
 }
 
+.menu-item-btn:hover {
+  background: rgba(254, 44, 85, 0.22);
+}
+
 .menu-radio-section {
-  background: rgba(0, 0, 0, 0.25);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  padding: 10px;
-  border-radius: 10px;
+  background: rgba(9, 9, 11, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  padding: 9px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 
 .radio-select-menu {
-  background: #18181b;
-  color: white;
-  border: 1px solid #3f3f46;
-  padding: 6px;
-  border-radius: 6px;
-  font-size: 0.7rem;
-  outline: none;
   width: 100%;
+  background: #18181b;
+  color: #fff;
+  border: 1px solid #3f3f46;
+  border-radius: 8px;
+  padding: 6px 8px;
+  font-size: 0.72rem;
+  outline: none;
 }
 
-.radio-controls-row { display: flex; gap: 6px; }
+.radio-controls-row {
+  display: flex;
+  gap: 6px;
+}
 
 .radio-control-btn {
   flex: 1;
@@ -460,7 +439,6 @@ body {
   text-shadow: 0 1px 4px rgba(0,0,0,0.9);
 }
 
-/* Compact Scary/Echo Laugh Emoji Popout beside the single 😂 button */
 .laugh-hub-wrapper {
   position: relative;
   display: flex;
@@ -533,7 +511,7 @@ body {
 
 .pk-label-tag {
   position: absolute;
-  top: 60px;
+  top: 96px;
   left: 12px;
   background: rgba(0,0,0,0.75);
   padding: 5px 10px;
@@ -546,45 +524,69 @@ body {
 
 .live-pk-controls-row {
   position: absolute;
-  top: 12px;
+  top: calc(max(8px, env(safe-area-inset-top)) + 48px);
   right: 12px;
   display: block;
-  z-index: 9999;
-  pointer-events: auto;
+  z-index: 2600 !important;
+  pointer-events: auto !important;
 }
+
 .pk-settings-trigger {
-  border: 1px solid rgba(255,255,255,.22);
-  border-radius: 24px;
-  padding: 10px 14px;
+  border: 1px solid rgba(255,255,255,0.28);
+  border-radius: 22px;
+  padding: 9px 14px;
   color: #fff;
-  background: rgba(15,15,20,.88);
+  background: linear-gradient(135deg, rgba(24,24,27,0.95), rgba(39,39,42,0.95));
+  font-size: 0.76rem;
   font-weight: 800;
   cursor: pointer;
-  backdrop-filter: blur(10px);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 6px 20px rgba(0,0,0,0.75);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: auto !important;
+  touch-action: manipulation;
 }
+
+.pk-settings-trigger:active {
+  transform: scale(0.96);
+}
+
 .pk-settings-menu {
   display: none;
   position: absolute;
-  top: 46px;
+  top: 44px;
   right: 0;
-  width: min(260px, calc(100vw - 32px));
-  max-height: min(65vh, 420px);
+  width: min(250px, calc(100vw - 28px));
+  max-height: min(62vh, 420px);
   overflow-y: auto;
   padding: 10px;
   gap: 8px;
   flex-direction: column;
-  border: 1px solid rgba(255,255,255,.16);
+  border: 1px solid rgba(255,255,255,0.2);
   border-radius: 14px;
-  background: rgba(12,12,17,.97);
-  box-shadow: 0 12px 35px rgba(0,0,0,.55);
+  background: rgba(14,14,19,0.98);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 14px 38px rgba(0,0,0,0.85);
+  z-index: 2700 !important;
+  pointer-events: auto !important;
 }
-.pk-settings-menu.open { display: flex; }
+
+.pk-settings-menu.open {
+  display: flex !important;
+}
+
 .pk-settings-menu .live-pk-toggle-btn {
   width: 100%;
   padding: 10px 12px;
-  font-size: .78rem;
+  border-radius: 10px;
+  font-size: 0.76rem;
   text-align: left;
   box-shadow: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .live-pk-toggle-btn {
@@ -1438,9 +1440,6 @@ const firebaseConfig = {
   appId: "1:845177411967:web:cc46d730fdd6b161a5224a"
 };
 
-// Video hosting fallback for Firebase Spark-plan projects.
-// Create a Cloudinary account + UNSIGNED upload preset, then fill these two values.
-// Never put a Cloudinary API secret in this client-side file.
 const CLOUDINARY_CONFIG = {
   cloudName: "jpoe3ivs",
   unsignedUploadPreset: "vibepulse_video_upload"
@@ -1500,7 +1499,6 @@ const freeFriendlyGifts = [
   { id: 'island_resort', name: 'Beach Villa', icon: '🏝️', cat: 'villas', vibe: 'Getaway', sound: 'island' }
 ];
 
-// Online LAUNCHcast-style radio stations with multi-CDN HTTPS streams
 const radioStationPresets = {
   lofi: {
     label: "Chill & Groove Salad",
@@ -1512,7 +1510,16 @@ const radioStationPresets = {
     ],
     notes: [220.00, 261.63, 329.63, 392.00],
     wave: "sine"
-  
+  },
+  retro90s: {
+    label: "80s & 90s Retro Hits",
+    urls: [
+      "https://ice2.somafm.com/u80s-128-mp3",
+      "https://ice4.somafm.com/u80s-128-mp3",
+      "https://stream.radioparadise.com/mp3-192"
+    ],
+    notes: [261.63, 329.63, 392.00, 523.25],
+    wave: "triangle"
   },
   hiphop: {
     label: "Beats & Urban Flow",
@@ -1524,6 +1531,26 @@ const radioStationPresets = {
     ],
     notes: [110.00, 146.83, 164.81, 220.00],
     wave: "triangle"
+  },
+  rnb: {
+    label: "Soul & Vocal Chill",
+    urls: [
+      "https://ice2.somafm.com/soul-128-mp3",
+      "https://ice2.somafm.com/groovesalad-128-mp3",
+      "https://stream.radioparadise.com/mellow-192"
+    ],
+    notes: [196.00, 246.94, 293.66, 369.99],
+    wave: "sine"
+  },
+  jazz: {
+    label: "Global & Jazz Mix",
+    urls: [
+      "https://ice2.somafm.com/sonicuniverse-128-mp3",
+      "https://ice4.somafm.com/sonicuniverse-128-mp3",
+      "https://stream.radioparadise.com/mp3-192"
+    ],
+    notes: [220.00, 277.18, 329.63, 415.30],
+    wave: "sine"
   },
   synthwave: {
     label: "Electronic & Space",
@@ -1656,7 +1683,6 @@ function playScaryEchoHumanSound(style = 'hahaaha') {
   const ctx = getAudioContext();
   if (!ctx) return;
 
-  // Create echo delay network for eerie room/hall reverb
   let delayNode = null;
   let feedbackGain = null;
   let wetGain = null;
@@ -1681,7 +1707,6 @@ function playScaryEchoHumanSound(style = 'hahaaha') {
         const decayFactor = Math.pow(meta.pitchDrop, i);
         const f0 = meta.baseFreq * decayFactor;
 
-        // Formant-like dual oscillator (vocal chest + breathy formant)
         const voiceOsc = ctx.createOscillator();
         const formantOsc = ctx.createOscillator();
         const filter = ctx.createBiquadFilter();
@@ -2064,6 +2089,14 @@ window.addEventListener('DOMContentLoaded', () => {
   startPkInviteListener();
   startCallInviteListener();
 
+  document.addEventListener('click', (e) => {
+    const wrapper = document.querySelector('.live-pk-controls-row');
+    const menu = document.getElementById('pk-settings-menu');
+    if (menu && menu.classList.contains('open') && wrapper && !wrapper.contains(e.target)) {
+      menu.classList.remove('open');
+    }
+  });
+
   const savedTheme = safeStorageGet('vibepulse_theme') || 'dark';
   if (savedTheme === 'light') document.documentElement.setAttribute('data-theme', 'light');
   if (!navigator.onLine) showOfflineFallbackScreen();
@@ -2398,7 +2431,7 @@ function loadUgcVideoFeed() {
           let deleteBtnHtml = (post.authorUid === myUid) ? `<button class="video-delete-badge" onclick="deleteUgcPost('${postId}')">🗑️ Delete</button>` : '';
           const safeTitle = filterOffensiveWords(post.title || '');
           const safeCaption = filterOffensiveWords(post.caption || '#VibePulse');
-          const safeVideoUrl = post.videoUrl ? post.videoUrl.replace(/'/g, "\\'") : '';
+          const safeVideoUrl = post.videoUrl ? post.videoUrl.replace(/'/g, "\'") : '';
           const authorName = post.authorName || 'Creator';
           const authorAvatar = post.authorAvatar || '';
           const authorUid = post.authorUid || '';
@@ -2651,29 +2684,6 @@ function publishHighlightStory() {
   fileInput.value = ''; titleInput.value = '';
 }
 
-function saveVideoRecordToFirestore(videoUrl, titleText, captionText, fileInput, titleInput, captionInput, postBtn) {
-  const myUid = getActiveUid();
-  const myName = getActiveName();
-  return db.collection("ugc_videos").add({
-    authorUid: myUid,
-    authorName: myName,
-    authorAvatar: myAvatarPhotoUrl || "",
-    videoUrl: videoUrl,
-    title: titleText,
-    caption: captionText,
-    timestamp: firebase.firestore.FieldValue.serverTimestamp()
-  }).then(() => {
-    if (postBtn) {
-      postBtn.innerText = "🚀 Post Video to Feed";
-      postBtn.disabled = false;
-    }
-    closeTikTokModal('upload-video-modal');
-    fileInput.value = ''; titleInput.value = ''; captionInput.value = '';
-    loadUgcVideoFeed();
-    loadMyChannelVideos();
-  });
-}
-
 function cloudinaryIsConfigured() {
   return CLOUDINARY_CONFIG.cloudName &&
     CLOUDINARY_CONFIG.unsignedUploadPreset &&
@@ -2687,8 +2697,6 @@ function uploadVideoToCloudinary(file, postBtn) {
       reject(new Error("Cloudinary is not configured. Add your Cloud Name and unsigned video upload preset in CLOUDINARY_CONFIG."));
       return;
     }
-    // Cloudinary's synchronous browser upload endpoint supports video assets.
-    // For files over 100 MB, configure a chunked/backend upload workflow instead.
     if (file.size > 100 * 1024 * 1024) {
       reject(new Error("This browser upload route supports videos up to 100 MB. Compress the video or use a chunked server-side uploader for larger files."));
       return;
@@ -2747,13 +2755,6 @@ function uploadVideoToFirebase(file, postBtn) {
       const pct = snapshot.totalBytes ? Math.round(snapshot.bytesTransferred / snapshot.totalBytes * 100) : 0;
       if (postBtn) postBtn.innerText = `⏳ Uploading ${pct}%...`;
     }, error => {
-      console.error("Firebase Storage upload details", {
-        code: error && error.code,
-        message: error && error.message,
-        serverResponse: error && error.serverResponse,
-        bucket: storage.app && storage.app.options && storage.app.options.storageBucket,
-        fileSize: file.size, path: filePath
-      });
       reject(error);
     }, async () => {
       try {
@@ -2787,8 +2788,6 @@ function publishUgcVideoPost() {
     if (postBtn) { postBtn.disabled = true; postBtn.innerText = "⏳ Preparing upload..."; }
     try {
       let uploaded;
-      // Cloudinary is the recommended route for this project while it remains on
-      // Firebase Spark. If not configured, Firebase is attempted for projects with Storage access.
       if (cloudinaryIsConfigured()) {
         uploaded = await uploadVideoToCloudinary(file, postBtn);
       } else {
@@ -2800,7 +2799,7 @@ function publishUgcVideoPost() {
             `${firebaseError && firebaseError.code || ""} ${firebaseError && firebaseError.message || ""} ${serverText}`
           );
           if (likelySparkBlock || (firebaseError && firebaseError.code === "storage/unknown")) {
-            throw new Error("Firebase Storage upload is blocked or unavailable. Firebase Cloud Storage now requires the Blaze billing plan; changing Storage Rules cannot bypass this. To keep using a free Firebase Spark project, configure the Cloudinary free-tier video upload below. " + (firebaseError && firebaseError.message || ""));
+            throw new Error("Firebase Storage upload is blocked or unavailable. Configure Cloudinary free-tier video upload in CLOUDINARY_CONFIG. " + (firebaseError && firebaseError.message || ""));
           }
           throw firebaseError;
         }
@@ -2824,18 +2823,10 @@ function publishUgcVideoPost() {
       fileInput.value = ""; titleInput.value = ""; captionInput.value = "";
       loadUgcVideoFeed();
       loadMyChannelVideos();
-      alert("Video uploaded and posted successfully. Friends can view it in the community feed and your channel.");
+      alert("Video uploaded and posted successfully!");
     } catch (error) {
       resetUploadBtn(postBtn);
-      console.error("VibePulse video publishing failed", {
-        code: error && error.code,
-        message: error && error.message,
-        serverResponse: error && error.serverResponse,
-        fileSize: file.size,
-        cloudinaryConfigured: cloudinaryIsConfigured()
-      });
-      alert("Video post failed: " + (error && error.message || error) +
-        (cloudinaryIsConfigured() ? "" : "\n\nTo enable uploads without Firebase Blaze, add Cloudinary Cloud Name and an UNSIGNED video upload preset in CLOUDINARY_CONFIG near the top of the script."));
+      alert("Video post failed: " + (error && error.message || error));
     }
   };
 
@@ -2847,7 +2838,6 @@ function publishUgcVideoPost() {
       beginUpload();
     }).catch(error => {
       resetUploadBtn(postBtn);
-      console.error("Anonymous sign-in failed", error);
       alert("Please sign in before uploading: " + (error.message || error));
     });
   } else {
@@ -2970,7 +2960,7 @@ function createPeerConnectionForDoc(docRef, isCaller, remoteVideoEl, statusEl) {
       const playPromise = remoteVideoEl.play();
       if (playPromise && playPromise.catch) {
         playPromise.catch(() => {
-          if (statusEl) statusEl.innerText = "Tap Enable Opponent Audio to hear opponent";
+          if (statusEl) statusEl.innerText = "Tap ⚙️ PK Settings → Enable Opponent Audio";
         });
       }
       if (statusEl) statusEl.innerText = "🟢 Connected — microphone audio included";
@@ -3050,7 +3040,6 @@ function createPeerConnectionForDoc(docRef, isCaller, remoteVideoEl, statusEl) {
     if (statusEl) statusEl.innerText = "⚠️ ICE permission/network error";
   });
 
-  // Store the second listener so it is also removed when the call ends.
   pc.__candidateUnsubscribe = candidateUnsubscribe;
 
   if (isCaller) {
@@ -3073,12 +3062,24 @@ function startLiveCamera() {
   });
 }
 
+function togglePkSettingsMenu(event) {
+  if (event) event.stopPropagation();
+  const menu = document.getElementById('pk-settings-menu');
+  if (menu) menu.classList.toggle('open');
+}
+
+function closePkSettingsMenu() {
+  const menu = document.getElementById('pk-settings-menu');
+  if (menu) menu.classList.remove('open');
+}
+
 function renderLiveCameraView(stream, isPkConnected, opponentName = "Opponent") {
   isCallMuted = false;
   isCallVideoOff = false;
+  isPkActive = !!isPkConnected;
   const preview = document.getElementById('preview-area');
   preview.innerHTML = `
-    <div id="pk-split-view" class="pk-split-container">
+    <div id="pk-split-view" class="pk-split-container" style="grid-template-columns: ${isPkConnected ? '1fr 1fr' : '1fr'};">
       <div class="pk-pane">
         <div class="pk-label-tag">🔴 You (Live)</div>
         <video id="local-live-video" autoplay playsinline muted style="width:100%;height:100%;object-fit:cover;"></video>
@@ -3088,13 +3089,17 @@ function renderLiveCameraView(stream, isPkConnected, opponentName = "Opponent") 
         <video id="opponent-live-video" autoplay playsinline style="width:100%;height:100%;object-fit:cover;"></video>
       </div>
     </div>
-    <div id="pk-connection-status" style="position:absolute;top:58px;left:50%;transform:translateX(-50%);z-index:20;background:rgba(0,0,0,.72);color:#fff;padding:5px 9px;border-radius:8px;font-size:.65rem;max-width:90%;text-align:center;">🎤 Your microphone is on. Waiting for opponent...</div>
+    <div id="pk-connection-status" style="position:absolute;top:104px;left:50%;transform:translateX(-50%);z-index:20;background:rgba(0,0,0,.74);color:#fff;padding:5px 10px;border-radius:8px;font-size:.65rem;max-width:90%;text-align:center;pointer-events:none;">🎤 Your microphone is on. Open PK Settings to invite or manage PK.</div>
     <div class="live-pk-controls-row">
-      <button id="pk-invite-btn" class="live-pk-toggle-btn" onclick="openPkInviteModal()">⚔️ Invite Creator to PK</button>
-      <button id="pk-mic-btn" class="live-pk-toggle-btn" style="background:#166534;" onclick="togglePkMic()">🎤 Mute Mic</button>
-      <button id="pk-camera-btn" class="live-pk-toggle-btn" style="background:#27272a;" onclick="togglePkCamera()">📷 Camera On</button>
-      <button id="pk-audio-btn" class="live-pk-toggle-btn" style="background:#075985;" onclick="enableOpponentAudio()">🔊 Enable Opponent Audio</button>
-      <button id="pk-end-btn" class="live-pk-toggle-btn" style="background:#991b1b;" onclick="endPkBattle()">⏹ End Live / PK</button>
+      <button type="button" id="pk-settings-btn" class="pk-settings-trigger" onclick="togglePkSettingsMenu(event)">⚙️ PK Settings ▾</button>
+      <div id="pk-settings-menu" class="pk-settings-menu" onclick="event.stopPropagation()">
+        <button type="button" id="pk-invite-btn" class="live-pk-toggle-btn" onclick="closePkSettingsMenu(); openPkInviteModal();">⚔️ PK Invite</button>
+        <button type="button" id="pk-sim-btn" class="live-pk-toggle-btn" style="background:#4f46e5;" onclick="toggleLivePKBattleSim(); closePkSettingsMenu();">${isPkConnected ? '🎭 Stop Opponent Sim' : '🎭 Simulate Opponent'}</button>
+        <button type="button" id="pk-mic-btn" class="live-pk-toggle-btn" style="background:#166534;" onclick="togglePkMic()">🎤 Mute PK Mic</button>
+        <button type="button" id="pk-camera-btn" class="live-pk-toggle-btn" style="background:#27272a;" onclick="togglePkCamera()">📷 Camera On</button>
+        <button type="button" id="pk-audio-btn" class="live-pk-toggle-btn" style="background:#075985;" onclick="enableOpponentAudio()">🔊 Enable Opponent Audio</button>
+        <button type="button" id="pk-end-btn" class="live-pk-toggle-btn" style="background:#991b1b;" onclick="closePkSettingsMenu(); endPkBattle();">⏹ End Live / PK</button>
+      </div>
     </div>
   `;
   const localVid = document.getElementById('local-live-video');
@@ -3118,7 +3123,7 @@ function openPkInviteModal() {
     });
 
     if (onlineUsers.length === 0) {
-      list.innerHTML = `<div style="font-size:0.7rem; color:#a1a1aa; text-align:center; padding:12px;">No other creators active right now.</div>`;
+      list.innerHTML = `<div style="font-size:0.7rem; color:#a1a1aa; text-align:center; padding:12px;">No other creators active right now. Use "Simulate Opponent" in PK Settings to test!</div>`;
       return;
     }
 
@@ -3147,7 +3152,7 @@ function sendPkBattleInvite(targetUid, targetName) {
 
   if (db) {
     ensureLocalMedia().then(stream => {
-      renderLiveCameraView(stream, false, targetName);
+      renderLiveCameraView(stream, true, targetName);
       return db.collection("pk_invites").add({
         fromUid: myUid,
         fromName: myName,
@@ -3158,6 +3163,8 @@ function sendPkBattleInvite(targetUid, targetName) {
     }).then((docRef) => {
       const oppPane = document.getElementById('opponent-pane');
       const oppVid = document.getElementById('opponent-live-video');
+      const splitView = document.getElementById('pk-split-view');
+      if (splitView) splitView.style.gridTemplateColumns = '1fr 1fr';
       if (oppPane) oppPane.style.display = 'flex';
       createPeerConnectionForDoc(docRef, true, oppVid, document.getElementById('pk-connection-status'));
       closeTikTokModal('pk-invite-modal');
@@ -3213,13 +3220,33 @@ function declinePkBattleInvitation() {
 
 function toggleLivePKBattleSim() {
   isPkActive = !isPkActive;
+  const splitView = document.getElementById('pk-split-view');
   const opponentPane = document.getElementById('opponent-pane');
+  const opponentVid = document.getElementById('opponent-live-video');
+  const simBtn = document.getElementById('pk-sim-btn');
+  const statusEl = document.getElementById('pk-connection-status');
+
+  if (splitView) splitView.style.gridTemplateColumns = isPkActive ? '1fr 1fr' : '1fr';
   if (opponentPane) opponentPane.style.display = isPkActive ? 'flex' : 'none';
+  if (simBtn) simBtn.innerText = isPkActive ? "🎭 Stop Opponent Sim" : "🎭 Simulate Opponent";
+
   if (isPkActive) {
     const localVideo = document.getElementById('local-live-video');
-    if (localVideo && localVideo.srcObject) {
-      document.getElementById('opponent-live-video').srcObject = localVideo.srcObject;
+    const tagLabel = document.getElementById('opponent-tag-label');
+    if (tagLabel) tagLabel.innerText = "⚔️ Simulated Opponent (PK)";
+    if (localVideo && localVideo.srcObject && opponentVid) {
+      opponentVid.srcObject = localVideo.srcObject;
+      opponentVid.muted = false;
+      opponentVid.volume = 1;
+      opponentVid.play().catch(() => {});
     }
+    if (statusEl) statusEl.innerText = "⚔️ Simulated PK Battle Active";
+  } else {
+    if (opponentVid) {
+      opponentVid.pause();
+      opponentVid.srcObject = null;
+    }
+    if (statusEl) statusEl.innerText = "🎤 Your microphone is on. Waiting for opponent...";
   }
 }
 
@@ -3232,7 +3259,7 @@ function togglePkMic() {
   localMediaStream.getAudioTracks().forEach(track => { track.enabled = !isCallMuted; });
   const btn = document.getElementById('pk-mic-btn');
   if (btn) {
-    btn.innerText = isCallMuted ? "🔇 Unmute Mic" : "🎤 Mute Mic";
+    btn.innerText = isCallMuted ? "🔇 Unmute PK Mic" : "🎤 Mute PK Mic";
     btn.style.background = isCallMuted ? "#991b1b" : "#166534";
   }
 }
@@ -3245,22 +3272,49 @@ function togglePkCamera() {
   isCallVideoOff = !isCallVideoOff;
   localMediaStream.getVideoTracks().forEach(track => { track.enabled = !isCallVideoOff; });
   const btn = document.getElementById('pk-camera-btn');
-  if (btn) btn.innerText = isCallVideoOff ? "🚫 Camera Off" : "📷 Camera On";
+  if (btn) {
+    btn.innerText = isCallVideoOff ? "🚫 Camera Off" : "📷 Camera On";
+    btn.style.background = isCallVideoOff ? "#991b1b" : "#27272a";
+  }
 }
 
 function enableOpponentAudio() {
+  getAudioContext();
   const remote = document.getElementById('opponent-live-video');
+  const btn = document.getElementById('pk-audio-btn');
+  const statusEl = document.getElementById('pk-connection-status');
+
   if (!remote) return;
   remote.muted = false;
-  remote.volume = 1;
+  remote.volume = 1.0;
+
+  if (!remote.srcObject) {
+    if (btn) {
+      btn.innerText = "🔊 Opponent Audio Armed";
+      btn.style.background = "#166534";
+    }
+    if (statusEl) statusEl.innerText = "🔊 Opponent audio ready — will play when opponent joins";
+    return;
+  }
+
   const result = remote.play();
-  if (result && result.then) result.then(() => {
-    const btn = document.getElementById('pk-audio-btn');
-    if (btn) btn.innerText = "🔊 Opponent Audio On";
-  }).catch(err => {
-    console.warn("Opponent audio playback was blocked:", err);
-    alert("Tap the video once or check your device media volume to enable opponent audio.");
-  });
+  if (result && typeof result.then === 'function') {
+    result.then(() => {
+      if (btn) {
+        btn.innerText = "🔊 Opponent Audio On";
+        btn.style.background = "#166534";
+      }
+      if (statusEl) statusEl.innerText = "🟢 Opponent audio enabled & live";
+    }).catch(err => {
+      console.warn("Opponent audio playback was blocked:", err);
+      alert("Tap the video screen once or check your device media volume to enable opponent audio.");
+    });
+  } else {
+    if (btn) {
+      btn.innerText = "🔊 Opponent Audio On";
+      btn.style.background = "#166534";
+    }
+  }
 }
 
 function endPkBattle() {
@@ -3275,7 +3329,6 @@ function endPkBattle() {
   }
   loadUgcVideoFeed();
 }
-
 
 function openVideoCallModal() {
   pauseAllFeedMedia();
@@ -3411,8 +3464,6 @@ function startGlobalChatListener() {
         snapshot.forEach(doc => docs.push({ id: doc.id, data: doc.data() || {} }));
         docs.reverse();
 
-        // Rebuild this bounded recent-message window so clients never keep stale,
-        // duplicated or out-of-order chat bubbles after reconnecting.
         container.innerHTML = "";
         renderedChatKeys.clear();
         if (!docs.length) {
