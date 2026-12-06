@@ -3090,14 +3090,11 @@ function renderLiveCameraView(stream, isPkConnected, opponentName = "Opponent") 
     </div>
     <div id="pk-connection-status" style="position:absolute;top:58px;left:50%;transform:translateX(-50%);z-index:20;background:rgba(0,0,0,.72);color:#fff;padding:5px 9px;border-radius:8px;font-size:.65rem;max-width:90%;text-align:center;">🎤 Your microphone is on. Waiting for opponent...</div>
     <div class="live-pk-controls-row">
-      <button type="button" class="pk-settings-trigger" aria-expanded="false" aria-controls="pk-settings-menu" onclick="togglePkSettings()">⚙️ PK Match Settings ▾</button>
-      <div class="pk-settings-menu" id="pk-settings-menu">
-        <button id="pk-invite-btn" class="live-pk-toggle-btn" onclick="openPkInviteModal();togglePkSettings(false)">⚔️ Invite Creator to PK</button>
-        <button id="pk-mic-btn" class="live-pk-toggle-btn" style="background:#166534;" onclick="togglePkMic()">🎤 Mute Mic</button>
-        <button id="pk-camera-btn" class="live-pk-toggle-btn" style="background:#27272a;" onclick="togglePkCamera()">📷 Camera On</button>
-        <button id="pk-audio-btn" class="live-pk-toggle-btn" style="background:#075985;" onclick="enableOpponentAudio()">🔊 Enable Opponent Audio</button>
-        <button id="pk-end-btn" class="live-pk-toggle-btn" style="background:#991b1b;" onclick="endPkBattle();togglePkSettings(false)">⏹ End Live / PK</button>
-      </div>
+      <button id="pk-invite-btn" class="live-pk-toggle-btn" onclick="openPkInviteModal()">⚔️ Invite Creator to PK</button>
+      <button id="pk-mic-btn" class="live-pk-toggle-btn" style="background:#166534;" onclick="togglePkMic()">🎤 Mute Mic</button>
+      <button id="pk-camera-btn" class="live-pk-toggle-btn" style="background:#27272a;" onclick="togglePkCamera()">📷 Camera On</button>
+      <button id="pk-audio-btn" class="live-pk-toggle-btn" style="background:#075985;" onclick="enableOpponentAudio()">🔊 Enable Opponent Audio</button>
+      <button id="pk-end-btn" class="live-pk-toggle-btn" style="background:#991b1b;" onclick="endPkBattle()">⏹ End Live / PK</button>
     </div>
   `;
   const localVid = document.getElementById('local-live-video');
@@ -3214,15 +3211,6 @@ function declinePkBattleInvitation() {
   }
 }
 
-function togglePkSettings(forceState) {
-  const menu = document.getElementById("pk-settings-menu");
-  const trigger = document.querySelector(".pk-settings-trigger");
-  if (!menu) return;
-  const open = typeof forceState === "boolean" ? forceState : !menu.classList.contains("open");
-  menu.classList.toggle("open", open);
-  if (trigger) trigger.setAttribute("aria-expanded", open ? "true" : "false");
-}
-
 function toggleLivePKBattleSim() {
   isPkActive = !isPkActive;
   const opponentPane = document.getElementById('opponent-pane');
@@ -3287,6 +3275,7 @@ function endPkBattle() {
   }
   loadUgcVideoFeed();
 }
+
 
 function openVideoCallModal() {
   pauseAllFeedMedia();
