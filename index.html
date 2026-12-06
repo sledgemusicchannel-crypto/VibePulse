@@ -1476,10 +1476,10 @@ const radioStationPresets = {
   retro90s: {
     label: "80s & 90s Retro Hits",
     urls: [
-      "https://ice1.somafm.com/u80s-128-mp3",
+      "https://ice6.somafm.com/u80s-256-mp3",
       "https://ice2.somafm.com/u80s-128-mp3",
-      "https://stream.radioparadise.com/mp3-192",
-      "https://ice1.somafm.com/groovesalad-128-mp3"
+      "https://stream.radioparadise.com/rock-192",
+      "https://ice4.somafm.com/seventies-320-mp3"
     ],
     notes: [329.63, 440.00, 523.25, 659.25],
     wave: "triangle"
@@ -1498,10 +1498,10 @@ const radioStationPresets = {
   rnb: {
     label: "Soul & Vocal Chill",
     urls: [
-      "https://ice1.somafm.com/lush-128-mp3",
+      "https://ice4.somafm.com/7soul-128-aac",
       "https://ice2.somafm.com/lush-128-mp3",
-      "https://stream.radioparadise.com/mp3-192",
-      "https://ice1.somafm.com/groovesalad-128-mp3"
+      "https://stream.radioparadise.com/mellow-192",
+      "https://ice2.somafm.com/bossa-256-mp3"
     ],
     notes: [293.66, 349.23, 440.00, 523.25],
     wave: "sine"
@@ -1509,10 +1509,10 @@ const radioStationPresets = {
   jazz: {
     label: "Global & Jazz Mix",
     urls: [
-      "https://ice1.somafm.com/sonicuniverse-128-mp3",
+      "https://ice6.somafm.com/sonicuniverse-256-mp3",
       "https://ice2.somafm.com/sonicuniverse-128-mp3",
-      "https://stream.radioparadise.com/mp3-192",
-      "https://ice2.somafm.com/groovesalad-128-mp3"
+      "https://stream.radioparadise.com/global-192",
+      "https://ice2.somafm.com/bossa-256-mp3"
     ],
     notes: [220.00, 277.18, 329.63, 415.30],
     wave: "sine"
@@ -1531,10 +1531,10 @@ const radioStationPresets = {
   lounge: {
     label: "Lounge & Downtempo",
     urls: [
-      "https://ice1.somafm.com/secretagent-128-mp3",
       "https://ice2.somafm.com/secretagent-128-mp3",
-      "https://ice1.somafm.com/groovesalad-128-mp3",
-      "https://stream.radioparadise.com/mp3-192"
+      "https://ice2.somafm.com/groovesalad-128-mp3",
+      "https://stream.radioparadise.com/mellow-192",
+      "https://ice2.somafm.com/lush-128-mp3"
     ],
     notes: [196.00, 246.94, 293.66, 392.00],
     wave: "triangle"
@@ -2672,102 +2672,41 @@ function publishUgcVideoPost() {
   const captionInput = document.getElementById('upload-caption-input');
   const postBtn = document.getElementById('publish-video-btn');
 
-  if (!fileInput || !fileInput.files || fileInput.files.length === 0) {
+  if (!fileInput.files || fileInput.files.length === 0) {
     alert("Please select a video file.");
     return;
   }
 
   const file = fileInput.files[0];
-  if (!file.type || !file.type.startsWith('video/')) {
-    alert("Please select a valid video file.");
-    return;
-  }
-  if (!storage || !db) {
-    resetUploadBtn(postBtn);
-    alert("Firebase Storage is not initialized. Check your Firebase Storage setup and try again.");
-    return;
-  }
-
-  const safeTitle = filterOffensiveWords(titleInput ? titleInput.value || '' : '');
-  const safeCaption = filterOffensiveWords(captionInput ? captionInput.value || '' : '#VibePulse');
-  const safeFileName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-  const filePath = `ugc_videos/${getActiveUid()}/${Date.now()}_${safeFileName}`;
-  const fileRef = storage.ref().child(filePath);
-  const metadata = {
-    contentType: file.type || 'video/mp4',
-    cacheControl: 'public,max-age=3600',
-    customMetadata: {
-      uploadedBy: getActiveUid(),
-      originalFileName: file.name
-    }
-  };
+  const safeTitle = filterOffensiveWords(titleInput.value || '');
+  const safeCaption = filterOffensiveWords(captionInput.value || '#VibePulse');
 
   if (postBtn) {
-    postBtn.innerText = "⏳ Uploading Video... 0%";
+    postBtn.innerText = "⏳ Uploading Video...";
     postBtn.disabled = true;
   }
 
-  // Upload the original File directly to Firebase Storage. Do not convert videos
-  // to Base64 or store them inline in Firestore (large videos exceed document limits).
-  const uploadTask = fileRef.put(file, metadata);
-  uploadTask.on('state_changed', (snapshot) => {
-    const percent = snapshot.totalBytes
-      ? Math.round((snapshot.bytesTransferred / snapshot.totalBytes) * 100)
-      : 0;
-    if (postBtn) postBtn.innerText = `⏳ Uploading Video... ${percent}%`;
-  }, (error) => {
-    resetUploadBtn(postBtn);
-    const code = error && error.code ? error.code : 'storage/unknown';
-    const serverResponse = (error && (error.serverResponse || (error.customData && error.customData.serverResponse))) || '';
-    const httpStatus = error && error.status ? error.status : (error && error.customData && error.customData.serverResponse ? 'See server response' : 'Not supplied');
-    let message = error && error.message ? error.message : 'Firebase returned an unknown upload error.';
-
-    if (code === 'storage/unauthorized' || code === 'storage/unauthenticated') {
-      message = 'Firebase Storage denied this upload. Sign in and check your Firebase Storage Rules allow this user to write to ugc_videos/{userId}/.';
-    } else if (code === 'storage/bucket-not-found') {
-      message = 'The configured Firebase Storage bucket does not exist. Check the exact bucket name in Firebase Console > Storage and match it in firebaseConfig.storageBucket.';
-    } else if (code === 'storage/quota-exceeded') {
-      message = 'The Firebase Storage quota or billing limit has been reached. Check Storage usage and the project billing status.';
-    } else if (code === 'storage/retry-limit-exceeded' || code === 'storage/canceled') {
-      message = 'The upload was interrupted. Check the connection and retry with a smaller video.';
-    } else if (code === 'storage/unknown') {
-      message = 'Firebase did not provide a specific error code. The server response below is needed to identify whether the bucket, billing, permissions, or network caused it.';
-    }
-
-    console.error('VibePulse video upload diagnostic:', {
-      code: code,
-      message: message,
-      httpStatus: httpStatus,
-      serverResponse: serverResponse,
-      bucket: firebaseConfig.storageBucket,
-      fileName: file.name,
-      fileSizeBytes: file.size,
-      fileType: file.type,
-      userUid: getActiveUid(),
-      isAuthenticated: !!(auth && auth.currentUser)
-    }, error);
-
-    const responseText = serverResponse
-      ? `\nServer response: ${String(serverResponse).slice(0, 900)}`
-      : '\nNo server response was included. Open the browser developer console (F12) and copy the “VibePulse video upload diagnostic” details.';
-    alert(`Video upload failed (${code}).\n${message}\nHTTP status: ${httpStatus}${responseText}`);
-  }, () => {
-    uploadTask.snapshot.ref.getDownloadURL().then((downloadUrl) => {
-      return saveVideoRecordToFirestore(
-        downloadUrl,
-        safeTitle,
-        safeCaption,
-        fileInput,
-        titleInput,
-        captionInput,
-        postBtn
-      );
-    }).catch((error) => {
-      resetUploadBtn(postBtn);
-      console.error('Video uploaded but Firestore post creation failed:', error);
-      alert('The video uploaded, but its feed record could not be saved. Check your Firestore Rules and try again.');
+  if (storage && db) {
+    const filePath = `ugc_videos/${getActiveUid()}/${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+    const ref = storage.ref().child(filePath);
+    ref.put(file).then(snap => snap.ref.getDownloadURL()).then(downloadUrl => {
+      return saveVideoRecordToFirestore(downloadUrl, safeTitle, safeCaption, fileInput, titleInput, captionInput, postBtn);
+    }).catch(() => {
+      if (file.size <= 700000) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          saveVideoRecordToFirestore(e.target.result, safeTitle, safeCaption, fileInput, titleInput, captionInput, postBtn).catch(() => resetUploadBtn(postBtn));
+        };
+        reader.readAsDataURL(file);
+      } else {
+        resetUploadBtn(postBtn);
+        alert("Storage upload failed and file exceeds inline limit.");
+      }
     });
-  });
+  } else {
+    resetUploadBtn(postBtn);
+    alert("Cloud storage is not initialized.");
+  }
 }
 
 function resetUploadBtn(btn) {
