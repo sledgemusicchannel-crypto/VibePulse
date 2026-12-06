@@ -218,7 +218,7 @@ body {
   border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 14px;
   padding: 12px;
-  width: 280px;
+  width: 290px;
   z-index: 4000;
   box-shadow: 0 12px 36px rgba(0,0,0,0.9);
   flex-direction: column;
@@ -423,17 +423,17 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
   pointer-events: auto;
 }
 
 .floating-side-icon-btn {
-  width: 40px;
-  height: 40px;
+  width: 38px;
+  height: 38px;
   background: rgba(24, 24, 27, 0.9);
   border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 50%;
-  font-size: 1.15rem;
+  font-size: 1.1rem;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -442,6 +442,11 @@ body {
   pointer-events: auto !important;
   color: white;
   position: relative;
+  transition: transform 0.14s ease;
+}
+
+.floating-side-icon-btn:active {
+  transform: scale(0.92);
 }
 
 .floating-side-icon-btn .count-badge {
@@ -520,14 +525,38 @@ body {
   text-align: center;
   color: var(--text-light);
   font-size: 0.85rem;
-  padding: 20px;
+  padding: 18px;
   width: 92%;
-  max-width: 420px;
-  background: rgba(15, 23, 42, 0.95);
+  max-width: 440px;
+  background: rgba(15, 23, 42, 0.96);
   backdrop-filter: blur(16px);
   border: 1px solid rgba(255, 255, 255, 0.15);
   border-radius: 16px;
   box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+}
+
+.jukebox-preset-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  margin-top: 8px;
+}
+
+.jukebox-chip-btn {
+  background: rgba(37, 244, 238, 0.14);
+  border: 1px solid rgba(37, 244, 238, 0.4);
+  color: #e4e4e7;
+  padding: 5px 9px;
+  border-radius: 12px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.jukebox-chip-btn:active {
+  background: var(--accent-cyan);
+  color: #050505;
 }
 
 .bottom-overlay {
@@ -925,7 +954,7 @@ body {
 .free-gift-tag { font-size: 0.62rem; color: var(--accent-green); font-weight: bold; }
 
 #effect-overlay {
-  position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 150; display: flex; justify-content: center; align-items: center; font-size: 4rem; transition: all 0.5s ease; opacity: 0;
+  position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 150; display: flex; justify-content: center; align-items: center; font-size: 4rem; transition: all 0.45s ease; opacity: 0;
 }
 </style>
 </head>
@@ -933,11 +962,13 @@ body {
 
 <div id="effect-overlay"></div>
 
-<!-- Left-Side Floating Controls -->
+<!-- Left-Side Floating Controls (Gift icon removed per request; multiple laugh emojis added) -->
 <div class="left-side-floating-controls">
   <button class="floating-side-icon-btn" onclick="triggerLoveReaction()" title="Love ❤️">❤️<span class="count-badge" id="left-love-counter-display">0</span></button>
-  <button class="floating-side-icon-btn" onclick="openFreeGiftsModal()" title="Free Friendly Roses & Gifts 🎁">🎁<span class="count-badge" id="left-rose-counter-display">0</span></button>
-  <button class="floating-side-icon-btn" onclick="triggerLaughEffect()" title="Laugh 😂">😂</button>
+  <button class="floating-side-icon-btn" onclick="triggerLaughEffect('😂', 'classic')" title="Laugh 😂">😂</button>
+  <button class="floating-side-icon-btn" onclick="triggerLaughEffect('🤣', 'rofl')" title="ROFL 🤣">🤣</button>
+  <button class="floating-side-icon-btn" onclick="triggerLaughEffect('😹', 'giggle')" title="Cat Giggle 😹">😹</button>
+  <button class="floating-side-icon-btn" onclick="triggerLaughEffect('😆', 'chuckle')" title="Big Laugh 😆">😆</button>
   <button class="floating-side-icon-btn" onclick="openDuetModal()" title="Duet 👥">👥</button>
 </div>
 
@@ -978,6 +1009,10 @@ body {
         <option value="retro90s">📻 90's Retro Hits</option>
         <option value="hiphop">🎤 Classic Hip-Hop</option>
         <option value="rnb">🎶 Smooth R&amp;B Soul</option>
+        <option value="jazz">🎷 Midnight Jazz &amp; Soul</option>
+        <option value="afrobeats">🌍 Afrobeats &amp; Reggae</option>
+        <option value="synthwave">⚡ Electronic &amp; Synthwave</option>
+        <option value="acoustic">🎸 Acoustic &amp; Chill</option>
       </select>
       <div id="radio-status-display" style="font-size:0.62rem; color:#a1a1aa;">Ready</div>
       <div class="radio-controls-row">
@@ -1023,6 +1058,13 @@ body {
           <button type="button" class="emoji-item" onclick="insertEmoji('🌹')">🌹</button>
           <button type="button" class="emoji-item" onclick="insertEmoji('🚀')">🚀</button>
           <button type="button" class="emoji-item" onclick="insertEmoji('🎉')">🎉</button>
+          <button type="button" class="emoji-item" onclick="playLaughAndInsert('😂', 'classic')">😂</button>
+          <button type="button" class="emoji-item" onclick="playLaughAndInsert('🤣', 'rofl')">🤣</button>
+          <button type="button" class="emoji-item" onclick="playLaughAndInsert('😹', 'giggle')">😹</button>
+          <button type="button" class="emoji-item" onclick="playLaughAndInsert('😆', 'chuckle')">😆</button>
+          <button type="button" class="emoji-item" onclick="playLaughAndInsert('🤭', 'snicker')">🤭</button>
+          <button type="button" class="emoji-item" onclick="insertEmoji('🎶')">🎶</button>
+          <button type="button" class="emoji-item" onclick="insertEmoji('✨')">✨</button>
         </div>
       </div>
       <button type="submit" class="chat-send-btn">Send</button>
@@ -1045,7 +1087,7 @@ body {
       <span>🎁 Free Friendly Roses, Coins &amp; Gifts</span>
       <span class="modal-close" onclick="closeTikTokModal('free-gifts-modal')">✕</span>
     </div>
-    <p style="font-size:0.72rem; color:#a1a1aa;">100% free fun chat &amp; stream gifts—no real money or cash-out.</p>
+    <p style="font-size:0.72rem; color:#a1a1aa;">100% free fun chat &amp; stream gifts with sound effects—no real money or cash-out.</p>
     <div class="gift-categories-bar">
       <button type="button" class="gift-cat-pill active" onclick="filterGiftCategory('all', this)">All</button>
       <button type="button" class="gift-cat-pill" onclick="filterGiftCategory('roses', this)">🌹 Roses</button>
@@ -1055,7 +1097,7 @@ body {
       <button type="button" class="gift-cat-pill" onclick="filterGiftCategory('villas', this)">🏡 Villas</button>
     </div>
     <div class="free-gifts-grid" id="free-gifts-picker-grid"></div>
-    <button class="btn btn-primary" onclick="sendFreeRose('Classic Rose', '🌹'); closeTikTokModal('free-gifts-modal');">🌹 Quick Send Free Rose</button>
+    <button class="btn btn-primary" onclick="sendFreeRose('Classic Rose', '🌹', 'rose'); closeTikTokModal('free-gifts-modal');">🌹 Quick Send Free Rose</button>
   </div>
 </div>
 
@@ -1332,33 +1374,137 @@ let activeSignalUnsubscribe = null;
 let isCallMuted = false;
 let isCallVideoOff = false;
 let isPkActive = false;
+let sharedAudioCtx = null;
+let jukeboxLoopEnabled = false;
+let jukeboxMuted = false;
+let jukeboxHistory = [];
 const renderedChatKeys = new Set();
 
 const offensiveWordsList = ["badword", "spam", "abuse", "scam", "hate", "toxic"];
 
 const freeFriendlyGifts = [
-  { id: 'classic_rose', name: 'Classic Rose', icon: '🌹', cat: 'roses', vibe: 'Friendly Rose' },
-  { id: 'pink_blossom', name: 'Pink Blossom', icon: '🌸', cat: 'roses', vibe: 'Sweet Vibe' },
-  { id: 'sunflower', name: 'Sunny Cheer', icon: '🌻', cat: 'roses', vibe: 'Good Energy' },
-  { id: 'tulip_hug', name: 'Spring Tulip', icon: '🌷', cat: 'roses', vibe: 'Warm Hug' },
-  { id: 'gold_coins', name: 'Fun Coin Pack', icon: '🪙', cat: 'coins', vibe: 'Free Coins' },
-  { id: 'money_bag', name: 'Joy Sack', icon: '💰', cat: 'coins', vibe: 'Play Money' },
-  { id: 'lucky_panda', name: 'Lucky Panda', icon: '🐼', cat: 'animals', vibe: 'Cute Animal' },
-  { id: 'golden_eagle', name: 'Sky Eagle', icon: '🦅', cat: 'animals', vibe: 'Cool Bird' },
-  { id: 'tropical_parrot', name: 'Tropical Bird', icon: '🦜', cat: 'animals', vibe: 'Island Bird' },
-  { id: 'fox_pal', name: 'Foxy Buddy', icon: '🦊', cat: 'animals', vibe: 'Fun Animal' },
-  { id: 'sports_car', name: 'Turbo Car', icon: '🏎️', cat: 'rides', vibe: 'Fast Ride' },
-  { id: 'private_jet', name: 'Sky Jet', icon: '✈️', cat: 'rides', vibe: 'First Class' },
-  { id: 'dream_villa', name: 'Sunset Villa', icon: '🏡', cat: 'villas', vibe: 'Dream Home' },
-  { id: 'island_resort', name: 'Beach Villa', icon: '🏝️', cat: 'villas', vibe: 'Getaway' }
+  { id: 'classic_rose', name: 'Classic Rose', icon: '🌹', cat: 'roses', vibe: 'Friendly Rose', sound: 'rose' },
+  { id: 'pink_blossom', name: 'Pink Blossom', icon: '🌸', cat: 'roses', vibe: 'Sweet Vibe', sound: 'blossom' },
+  { id: 'sunflower', name: 'Sunny Cheer', icon: '🌻', cat: 'roses', vibe: 'Good Energy', sound: 'cheer' },
+  { id: 'tulip_hug', name: 'Spring Tulip', icon: '🌷', cat: 'roses', vibe: 'Warm Hug', sound: 'hug' },
+  { id: 'gold_coins', name: 'Fun Coin Pack', icon: '🪙', cat: 'coins', vibe: 'Free Coins', sound: 'coin' },
+  { id: 'money_bag', name: 'Joy Sack', icon: '💰', cat: 'coins', vibe: 'Play Money', sound: 'jackpot' },
+  { id: 'lucky_panda', name: 'Lucky Panda', icon: '🐼', cat: 'animals', vibe: 'Cute Animal', sound: 'panda' },
+  { id: 'golden_eagle', name: 'Sky Eagle', icon: '🦅', cat: 'animals', vibe: 'Cool Bird', sound: 'eagle' },
+  { id: 'tropical_parrot', name: 'Tropical Bird', icon: '🦜', cat: 'animals', vibe: 'Island Bird', sound: 'parrot' },
+  { id: 'fox_pal', name: 'Foxy Buddy', icon: '🦊', cat: 'animals', vibe: 'Fun Animal', sound: 'fox' },
+  { id: 'sports_car', name: 'Turbo Car', icon: '🏎️', cat: 'rides', vibe: 'Fast Ride', sound: 'car' },
+  { id: 'private_jet', name: 'Sky Jet', icon: '✈️', cat: 'rides', vibe: 'First Class', sound: 'jet' },
+  { id: 'dream_villa', name: 'Sunset Villa', icon: '🏡', cat: 'villas', vibe: 'Dream Home', sound: 'villa' },
+  { id: 'island_resort', name: 'Beach Villa', icon: '🏝️', cat: 'villas', vibe: 'Getaway', sound: 'island' }
 ];
 
 const radioStationPresets = {
-  lofi: { label: "Lo-Fi Chill Hop", urls: ["https://stream.zeno.fm/f3wvbbqmdg8uv"], notes: [261.63, 329.63, 392.00, 493.88] },
-  retro90s: { label: "90's Retro Hits", urls: ["https://stream.zeno.fm/f95a5yt254zuv", "https://stream.zeno.fm/0t3z2h05k9duv"], notes: [329.63, 440.00, 523.25, 659.25] },
-  hiphop: { label: "Classic Hip-Hop", urls: ["https://stream.zeno.fm/0t3z2h05k9duv", "https://stream.zeno.fm/f3wvbbqmdg8uv"], notes: [110.00, 146.83, 164.81, 220.00] },
-  rnb: { label: "Smooth R&B Soul", urls: ["https://stream.zeno.fm/3z9h5k9duv0t3", "https://stream.zeno.fm/f95a5yt254zuv"], notes: [293.66, 349.23, 440.00, 523.25] }
+  lofi: { label: "Lo-Fi Chill Hop", urls: ["https://stream.zeno.fm/f3wvbbqmdg8uv"], notes: [261.63, 329.63, 392.00, 493.88], wave: "sine" },
+  retro90s: { label: "90's Retro Hits", urls: ["https://stream.zeno.fm/f95a5yt254zuv", "https://stream.zeno.fm/0t3z2h05k9duv"], notes: [329.63, 440.00, 523.25, 659.25], wave: "triangle" },
+  hiphop: { label: "Classic Hip-Hop", urls: ["https://stream.zeno.fm/0t3z2h05k9duv", "https://stream.zeno.fm/f3wvbbqmdg8uv"], notes: [110.00, 146.83, 164.81, 220.00], wave: "square" },
+  rnb: { label: "Smooth R&B Soul", urls: ["https://stream.zeno.fm/3z9h5k9duv0t3", "https://stream.zeno.fm/f95a5yt254zuv"], notes: [293.66, 349.23, 440.00, 523.25], wave: "sine" },
+  jazz: { label: "Midnight Jazz & Soul", urls: ["https://stream.zeno.fm/5v7z5y6x3k8uv", "https://stream.zeno.fm/3z9h5k9duv0t3"], notes: [220.00, 277.18, 329.63, 415.30], wave: "sine" },
+  afrobeats: { label: "Afrobeats & Reggae", urls: ["https://stream.zeno.fm/8m4p9k2q4zuv", "https://stream.zeno.fm/0t3z2h05k9duv"], notes: [196.00, 246.94, 293.66, 392.00], wave: "triangle" },
+  synthwave: { label: "Electronic & Synthwave", urls: ["https://stream.zeno.fm/9x2k7m5p4zuv", "https://stream.zeno.fm/f95a5yt254zuv"], notes: [146.83, 220.00, 293.66, 440.00], wave: "sawtooth" },
+  acoustic: { label: "Acoustic & Chill", urls: ["https://stream.zeno.fm/4c8n2v6b4zuv", "https://stream.zeno.fm/f3wvbbqmdg8uv"], notes: [349.23, 440.00, 523.25, 587.33], wave: "sine" }
 };
+
+const jukeboxQuickPicks = [
+  { label: "🎧 Lo-Fi Beats", url: "https://www.youtube.com/watch?v=jfKfPfyJRdk" },
+  { label: "🔥 Hip-Hop Instrumental", url: "https://www.youtube.com/watch?v=5qap5aO4i9A" },
+  { label: "🌊 Chill Synth", url: "https://www.youtube.com/watch?v=4xDzrJKXOOY" }
+];
+
+function getAudioContext() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return null;
+    if (!sharedAudioCtx) {
+      sharedAudioCtx = new AudioCtx();
+    }
+    if (sharedAudioCtx.state === 'suspended') {
+      sharedAudioCtx.resume().catch(() => {});
+    }
+    return sharedAudioCtx;
+  } catch (e) {
+    return null;
+  }
+}
+
+function playToneSequence(notes, options = {}) {
+  const ctx = getAudioContext();
+  if (!ctx) return;
+  const type = options.type || 'sine';
+  const duration = options.duration || 0.14;
+  const gap = options.gap || 0.11;
+  const volume = options.volume || 0.16;
+
+  notes.forEach((freq, idx) => {
+    setTimeout(() => {
+      try {
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (options.glideTo) {
+          osc.frequency.exponentialRampToValueAtTime(options.glideTo[idx] || freq, now + duration);
+        }
+        gain.gain.setValueAtTime(volume, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      } catch (e) {}
+    }, idx * gap * 1000);
+  });
+}
+
+function playLaughSound(style = 'classic') {
+  if (style === 'rofl') {
+    playToneSequence([420, 360, 480, 390, 520], { type: 'triangle', duration: 0.11, gap: 0.09, volume: 0.22 });
+  } else if (style === 'giggle') {
+    playToneSequence([660, 780, 720, 880], { type: 'sine', duration: 0.09, gap: 0.08, volume: 0.18 });
+  } else if (style === 'chuckle') {
+    playToneSequence([240, 210, 260, 220], { type: 'triangle', duration: 0.14, gap: 0.13, volume: 0.2 });
+  } else if (style === 'snicker') {
+    playToneSequence([520, 590, 550], { type: 'sine', duration: 0.1, gap: 0.09, volume: 0.16 });
+  } else {
+    playToneSequence([340, 295, 370, 310], { type: 'sine', duration: 0.13, gap: 0.12, volume: 0.2 });
+  }
+}
+
+function playGiftSound(soundKey = 'rose') {
+  const map = {
+    rose: { notes: [523.25, 659.25, 783.99], type: 'sine', duration: 0.18, gap: 0.11, volume: 0.18 },
+    blossom: { notes: [587.33, 740.00, 880.00], type: 'sine', duration: 0.16, gap: 0.1, volume: 0.17 },
+    cheer: { notes: [440.00, 554.37, 659.25, 880.00], type: 'triangle', duration: 0.15, gap: 0.09, volume: 0.18 },
+    hug: { notes: [392.00, 493.88, 587.33], type: 'sine', duration: 0.22, gap: 0.13, volume: 0.18 },
+    coin: { notes: [987.77, 1318.51], type: 'triangle', duration: 0.12, gap: 0.08, volume: 0.2 },
+    jackpot: { notes: [783.99, 987.77, 1174.66, 1567.98], type: 'triangle', duration: 0.14, gap: 0.08, volume: 0.22 },
+    panda: { notes: [293.66, 369.99, 440.00], type: 'triangle', duration: 0.16, gap: 0.12, volume: 0.18 },
+    eagle: { notes: [880.00, 1046.50, 783.99], type: 'sawtooth', duration: 0.16, gap: 0.1, volume: 0.12 },
+    parrot: { notes: [783.99, 987.77, 880.00, 1174.66], type: 'sine', duration: 0.1, gap: 0.08, volume: 0.18 },
+    fox: { notes: [493.88, 659.25, 587.33], type: 'triangle', duration: 0.12, gap: 0.09, volume: 0.18 },
+    car: { notes: [146.83, 196.00, 293.66, 392.00], type: 'sawtooth', duration: 0.15, gap: 0.08, volume: 0.13 },
+    jet: { notes: [220.00, 440.00, 880.00], type: 'sine', duration: 0.26, gap: 0.11, volume: 0.16 },
+    villa: { notes: [329.63, 493.88, 659.25, 824.07], type: 'sine', duration: 0.22, gap: 0.12, volume: 0.18 },
+    island: { notes: [440.00, 523.25, 659.25, 783.99], type: 'sine', duration: 0.2, gap: 0.12, volume: 0.18 }
+  };
+  const cfg = map[soundKey] || map.rose;
+  playToneSequence(cfg.notes, cfg);
+}
+
+function pauseAllFeedMedia() {
+  document.querySelectorAll('#ugc-video-feed video, #active-channel-player').forEach(vid => {
+    try {
+      vid.muted = true;
+      vid.pause();
+    } catch (e) {}
+  });
+}
 
 function safeStorageGet(key) {
   try { return localStorage.getItem(key); } catch (e) { return null; }
@@ -1408,13 +1554,11 @@ function renderCounters() {
   safeStorageSet('vibepulse_visitors_' + uid, String(myVisitorsCount));
 
   const leftLove = document.getElementById('left-love-counter-display');
-  const leftRose = document.getElementById('left-rose-counter-display');
   const menuRose = document.getElementById('menu-rose-count');
   const profRose = document.getElementById('stat-roses');
   const profVisitors = document.getElementById('stat-visitors');
 
   if (leftLove) leftLove.innerText = String(currentLoveCount);
-  if (leftRose) leftRose.innerText = String(currentRoseCount);
   if (menuRose) menuRose.innerText = String(currentRoseCount);
   if (profRose) profRose.innerText = String(currentRoseCount);
   if (profVisitors) profVisitors.innerText = String(myVisitorsCount);
@@ -1437,6 +1581,7 @@ window.addEventListener('online', () => {
 });
 
 function showOfflineFallbackScreen() {
+  pauseAllFeedMedia();
   const preview = document.getElementById('preview-area');
   if (preview) {
     preview.innerHTML = `
@@ -1579,13 +1724,13 @@ function renderFreeGiftsPicker() {
     const card = document.createElement('div');
     card.className = 'free-gift-card';
     card.onclick = () => {
-      sendFreeRose(gift.name, gift.icon);
+      sendFreeRose(gift.name, gift.icon, gift.sound);
       closeTikTokModal('free-gifts-modal');
     };
     card.innerHTML = `
       <div class="free-gift-icon">${gift.icon}</div>
       <div class="free-gift-name">${gift.name}</div>
-      <div class="free-gift-tag">FREE • ${gift.vibe}</div>
+      <div class="free-gift-tag">FREE 🔊 • ${gift.vibe}</div>
     `;
     grid.appendChild(card);
   });
@@ -1596,9 +1741,10 @@ function openFreeGiftsModal() {
   openTikTokModal('free-gifts-modal');
 }
 
-function sendFreeRose(giftName = "Friendly Rose", giftIcon = "🌹") {
+function sendFreeRose(giftName = "Friendly Rose", giftIcon = "🌹", soundKey = "rose") {
   currentRoseCount++;
   renderCounters();
+  playGiftSound(soundKey);
   triggerScreenEffect(giftIcon);
   const targetName = (currentVisitedUser && currentVisitedUser.name) ? currentVisitedUser.name : "everyone";
   const myUid = getActiveUid();
@@ -2084,6 +2230,7 @@ function loadMyChannelVideos() {
 function playChannelVideo(videoUrl, title) {
   closeTikTokModal('profile-modal');
   closeTikTokModal('visited-user-profile-modal');
+  pauseAllFeedMedia();
   const preview = document.getElementById('preview-area');
   if (!preview) return;
 
@@ -2138,7 +2285,7 @@ function setupFeedScrollObserver() {
       if (entry.isIntersecting) {
         currentActivePostId = entry.target.dataset.postId || null;
         if (vid) { vid.muted = true; vid.play().catch(()=>{}); }
-      } else { if (vid) vid.pause(); }
+      } else { if (vid) { vid.pause(); } }
     });
   }, { threshold: 0.5 });
   items.forEach(item => observer.observe(item));
@@ -2229,6 +2376,7 @@ function shareToPlatform(p) {
 }
 
 function openDuetModal() {
+  pauseAllFeedMedia();
   openTikTokModal('duet-modal');
   if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
     navigator.mediaDevices.getUserMedia({ video: true, audio: true }).then(stream => {
@@ -2237,7 +2385,15 @@ function openDuetModal() {
   }
 }
 
-function publishDuetPost() { closeTikTokModal('duet-modal'); }
+function publishDuetPost() {
+  const cam = document.getElementById('duet-preview-cam');
+  if (cam && cam.srcObject) {
+    cam.srcObject.getTracks().forEach(t => t.stop());
+    cam.srcObject = null;
+  }
+  closeTikTokModal('duet-modal');
+  loadUgcVideoFeed();
+}
 function openUploadVideoModal() { closeTikTokModal('plus-modal'); openTikTokModal('upload-video-modal'); }
 function openHighlightStoryModal() { closeTikTokModal('plus-modal'); openTikTokModal('highlight-story-modal'); }
 
@@ -2326,6 +2482,7 @@ function resetUploadBtn(btn) {
 function likeUgcPost() {
   currentLoveCount++;
   renderCounters();
+  playToneSequence([523.25, 659.25], { type: 'sine', duration: 0.14, gap: 0.08, volume: 0.16 });
   triggerScreenEffect("❤️");
   if (db) {
     db.collection("users").doc(getActiveUid()).set({
@@ -2337,23 +2494,15 @@ function likeUgcPost() {
 
 function triggerLoveReaction() { likeUgcPost(); }
 
-function triggerLaughEffect() {
-  triggerScreenEffect("😂");
-  try {
-    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    [320, 290, 340].forEach((freq, i) => {
-      setTimeout(() => {
-        const now = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.frequency.setValueAtTime(freq, now);
-        gain.gain.setValueAtTime(0.2, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
-        osc.connect(gain); gain.connect(audioCtx.destination);
-        osc.start(now); osc.stop(now + 0.15);
-      }, i * 140);
-    });
-  } catch(e) {}
+function triggerLaughEffect(emoji = "😂", style = "classic") {
+  triggerScreenEffect(emoji);
+  playLaughSound(style);
+}
+
+function playLaughAndInsert(emoji, style) {
+  playLaughSound(style);
+  triggerScreenEffect(emoji);
+  insertEmoji(emoji);
 }
 
 function triggerScreenEffect(emoji) {
@@ -2454,6 +2603,7 @@ function createPeerConnectionForDoc(docRef, isCaller, remoteVideoEl, statusEl) {
 }
 
 function startLiveCamera() {
+  pauseAllFeedMedia();
   closeTikTokModal('plus-modal');
   ensureLocalMedia().then(stream => {
     renderLiveCameraView(stream, false);
@@ -2607,6 +2757,7 @@ function toggleLivePKBattleSim() {
 }
 
 function openVideoCallModal() {
+  pauseAllFeedMedia();
   openTikTokModal('video-call-modal');
   const badge = document.getElementById('call-status-badge');
   ensureLocalMedia().then(stream => {
@@ -2619,6 +2770,7 @@ function openVideoCallModal() {
 }
 
 function startP2pCallWithUser(targetUid, targetName) {
+  pauseAllFeedMedia();
   closeTikTokModal('visited-user-profile-modal');
   openTikTokModal('video-call-modal');
   const badge = document.getElementById('call-status-badge');
@@ -2700,10 +2852,15 @@ function endCallSession() {
   isCallMuted = false;
   isCallVideoOff = false;
   closeTikTokModal('video-call-modal');
+  loadUgcVideoFeed();
 }
 
 function toggleFeatureMenu() { document.getElementById('feature-dropdown-menu').classList.toggle('active'); }
-function openTikTokModal(id) { document.getElementById(id).classList.add('active'); attachChatScrollIsolation(); }
+function openTikTokModal(id) {
+  pauseAllFeedMedia();
+  document.getElementById(id).classList.add('active');
+  attachChatScrollIsolation();
+}
 function closeTikTokModal(id) { document.getElementById(id).classList.remove('active'); }
 function switchTab(tab) { if (tab === 'feed') loadUgcVideoFeed(); }
 function toggleEmojiDrawer() { document.getElementById('emoji-popup-drawer').classList.toggle('active'); }
@@ -2843,28 +3000,28 @@ function startSynthRadio(presetKey) {
   stopSynthRadio();
   const preset = radioStationPresets[presetKey] || radioStationPresets.lofi;
   let step = 0;
-  try {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    const ctx = new AudioCtx();
-    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
-    const playStep = () => {
+  const ctx = getAudioContext();
+  if (!ctx) return;
+
+  const playStep = () => {
+    try {
       const freq = preset.notes[step % preset.notes.length];
       const now = ctx.currentTime;
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
-      osc.type = presetKey === 'retro90s' ? 'triangle' : 'sine';
+      osc.type = preset.wave || 'sine';
       osc.frequency.setValueAtTime(freq, now);
-      gain.gain.setValueAtTime(0.035, now);
+      gain.gain.setValueAtTime(0.032, now);
       gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.45);
       osc.connect(gain);
       gain.connect(ctx.destination);
       osc.start(now);
       osc.stop(now + 0.46);
       step++;
-    };
-    playStep();
-    radioSynthTimer = setInterval(playStep, 520);
-  } catch (e) {}
+    } catch (e) {}
+  };
+  playStep();
+  radioSynthTimer = setInterval(playStep, 520);
 }
 
 function playRadioPreset(presetKey, urlIndex = 0) {
@@ -2924,6 +3081,8 @@ function stopRadio() {
   if (audio) {
     audio.pause();
     audio.currentTime = 0;
+    audio.removeAttribute('src');
+    audio.load();
   }
   if (playBtn) playBtn.innerText = "▶ Play";
   setRadioStatus("Stopped");
@@ -2946,17 +3105,92 @@ function startGlobalHudSync() {
 }
 
 function triggerAction(action) {
+  pauseAllFeedMedia();
   const preview = document.getElementById('preview-area');
   if (action === 'jukebox') {
-    preview.innerHTML = `<div class="media-placeholder">🎵 <b>Live YouTube Jukebox</b><br><br><input type="text" id="song-link-input" class="input-field" placeholder="Paste YouTube link..."><button class="btn btn-primary" style="margin-top:10px;" onclick="playYouTubeTrack()">Play Track ▶</button><div id="youtube-player-frame" style="margin-top:10px; height:150px; background:#000;"></div></div>`;
+    const chipsHtml = jukeboxQuickPicks.map(p =>
+      `<button type="button" class="jukebox-chip-btn" onclick="loadQuickJukeboxTrack('${p.url}')">${escapeHtml(p.label)}</button>`
+    ).join('');
+    preview.innerHTML = `
+      <div class="media-placeholder">
+        🎵 <b>Enhanced YouTube Jukebox</b>
+        <div style="font-size:0.68rem; color:#a1a1aa; margin-top:2px;">Paste a YouTube link or tap a preset channel</div>
+        <div class="jukebox-preset-chips">${chipsHtml}</div>
+        <input type="text" id="song-link-input" class="input-field" style="margin-top:8px;" placeholder="Paste YouTube URL or 11-char video ID...">
+        <div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" style="flex:1;" onclick="playYouTubeTrack()">▶ Play</button>
+          <button type="button" class="btn btn-secondary" id="jukebox-loop-btn" onclick="toggleJukeboxLoop()">🔁 Loop: Off</button>
+          <button type="button" class="btn btn-secondary" onclick="clearJukeboxStage()">⏹ Clear</button>
+        </div>
+        <div id="youtube-player-frame" style="margin-top:10px; height:170px; background:#000; border-radius:10px; overflow:hidden; display:flex; align-items:center; justify-content:center; color:#71717a; font-size:0.75rem;">
+          No track loaded yet
+        </div>
+        <div id="jukebox-history-bar" style="margin-top:8px; display:flex; flex-direction:column; gap:4px; text-align:left;"></div>
+      </div>
+    `;
+    renderJukeboxHistory();
   }
 }
 
+function extractYouTubeId(rawUrl) {
+  if (!rawUrl) return null;
+  const trimmed = rawUrl.trim();
+  if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) return trimmed;
+  const match = trimmed.match(/(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts|live)\/|.*[?&]v=)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+  return match ? match[1] : null;
+}
+
+function loadQuickJukeboxTrack(url) {
+  const input = document.getElementById('song-link-input');
+  if (input) input.value = url;
+  playYouTubeTrack();
+}
+
+function toggleJukeboxLoop() {
+  jukeboxLoopEnabled = !jukeboxLoopEnabled;
+  const btn = document.getElementById('jukebox-loop-btn');
+  if (btn) btn.innerText = jukeboxLoopEnabled ? "🔁 Loop: On" : "🔁 Loop: Off";
+  const currentInput = document.getElementById('song-link-input');
+  if (currentInput && extractYouTubeId(currentInput.value)) {
+    playYouTubeTrack();
+  }
+}
+
+function clearJukeboxStage() {
+  const frame = document.getElementById('youtube-player-frame');
+  const input = document.getElementById('song-link-input');
+  if (frame) {
+    frame.innerHTML = "Track cleared";
+  }
+  if (input) input.value = "";
+}
+
+function renderJukeboxHistory() {
+  const histEl = document.getElementById('jukebox-history-bar');
+  if (!histEl || jukeboxHistory.length === 0) return;
+  histEl.innerHTML = `<div style="font-size:0.65rem; color:var(--accent-cyan); font-weight:bold;">Recent Tracks:</div>` +
+    jukeboxHistory.slice(0, 3).map(id =>
+      `<button type="button" style="background:rgba(255,255,255,0.06); border:1px solid #27272a; color:#e4e4e7; padding:4px 8px; border-radius:6px; font-size:0.66rem; text-align:left; cursor:pointer;" onclick="playYouTubeById('${id}')">▶ YouTube ID: ${id}</button>`
+    ).join('');
+}
+
+function playYouTubeById(videoId) {
+  const frame = document.getElementById('youtube-player-frame');
+  if (!frame || !videoId) return;
+  const loopParam = jukeboxLoopEnabled ? `&loop=1&playlist=${videoId}` : '';
+  frame.innerHTML = `<iframe width="100%" height="100%" src="https://www.youtube.com/embed/${videoId}?autoplay=1&playsinline=1${loopParam}" frameborder="0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+  jukeboxHistory = [videoId, ...jukeboxHistory.filter(x => x !== videoId)].slice(0, 6);
+  renderJukeboxHistory();
+}
+
 function playYouTubeTrack() {
-  const rawUrl = document.getElementById('song-link-input').value.trim();
-  const match = rawUrl.match(/(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?/\s]{11})/);
-  if (match && match[1]) {
-    document.getElementById('youtube-player-frame').innerHTML = `<iframe width="100%" height="100%" src="https://www.youtube.com/embed/${match[1]}?autoplay=1" frameborder="0" allow="autoplay"></iframe>`;
+  const input = document.getElementById('song-link-input');
+  const rawUrl = input ? input.value : '';
+  const videoId = extractYouTubeId(rawUrl);
+  if (videoId) {
+    playYouTubeById(videoId);
+  } else {
+    alert("Please enter a valid YouTube link or 11-character video ID.");
   }
 }
 
@@ -3049,6 +3283,7 @@ function submitVoiceTranslation() {
 }
 
 function handleBackNavigation() {
+  pauseAllFeedMedia();
   document.querySelectorAll('.tiktok-modal.active').forEach(m => m.classList.remove('active'));
   document.getElementById('feature-dropdown-menu').classList.remove('active');
   cleanupPeerConnection();
