@@ -2640,41 +2640,107 @@ function publishUgcVideoPost() {
   const captionInput = document.getElementById('upload-caption-input');
   const postBtn = document.getElementById('publish-video-btn');
 
-  if (!fileInput.files || fileInput.files.length === 0) {
+  if (!fileInput || !fileInput.files || !fileInput.files.length) {
     alert("Please select a video file.");
+    return;
+  }
+  if (!db || !storage) {
+    alert("Firebase Firestore or Storage is not initialized. Check Firebase configuration and Storage bucket.");
     return;
   }
 
   const file = fileInput.files[0];
+  const extension = (file.name.split(".").pop() || "").toLowerCase();
+  const knownVideoExtensions = ["mp4", "mov", "m4v", "webm", "mkv", "3gp", "avi", "mpeg", "mpg"];
+  if (file.type && !file.type.startsWith("video/")) {
+    alert("Please choose a valid video file.");
+    return;
+  }
+  if (!file.type && !knownVideoExtensions.includes(extension)) {
+    alert("The selected file is not recognized as a video. Please choose an MP4, MOV, WebM or other supported video.");
+    return;
+  }
+
   const safeTitle = filterOffensiveWords(titleInput.value || '');
   const safeCaption = filterOffensiveWords(captionInput.value || '#VibePulse');
 
-  if (postBtn) {
-    postBtn.innerText = "⏳ Uploading Video...";
-    postBtn.disabled = true;
+  // Storage Rules normally require Firebase Authentication. Sign in anonymously
+  // for guest creators before creating the user-scoped Storage path.
+  if (!auth) {
+    alert("Firebase Authentication is not initialized. Check your Firebase setup.");
+    return;
+  }
+  if (!auth.currentUser) {
+    if (postBtn) { postBtn.disabled = true; postBtn.innerText = "⏳ Connecting account..."; }
+    auth.signInAnonymously().then(credential => {
+      currentUser = credential.user;
+      safeStorageSet('vibepulse_uid', credential.user.uid);
+      publishUgcVideoPost();
+    }).catch(error => {
+      resetUploadBtn(postBtn);
+      console.error("Anonymous Firebase sign-in failed before upload:", error);
+      alert("Please sign in before uploading. Firebase anonymous sign-in failed: " + (error.message || error));
+    });
+    return;
   }
 
-  if (storage && db) {
-    const filePath = `ugc_videos/${getActiveUid()}/${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
-    const ref = storage.ref().child(filePath);
-    ref.put(file).then(snap => snap.ref.getDownloadURL()).then(downloadUrl => {
-      return saveVideoRecordToFirestore(downloadUrl, safeTitle, safeCaption, fileInput, titleInput, captionInput, postBtn);
-    }).catch(() => {
-      if (file.size <= 700000) {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          saveVideoRecordToFirestore(e.target.result, safeTitle, safeCaption, fileInput, titleInput, captionInput, postBtn).catch(() => resetUploadBtn(postBtn));
-        };
-        reader.readAsDataURL(file);
-      } else {
-        resetUploadBtn(postBtn);
-        alert("Storage upload failed and file exceeds inline limit.");
+  const cleanName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+  const filePath = `ugc_videos/${getActiveUid()}/${Date.now()}_${cleanName}`;
+  const fileRef = storage.ref().child(filePath);
+  const detectedContentType = file.type || ({
+    mp4: "video/mp4", mov: "video/quicktime", m4v: "video/x-m4v",
+    webm: "video/webm", mkv: "video/x-matroska", "3gp": "video/3gpp",
+    avi: "video/x-msvideo", mpeg: "video/mpeg", mpg: "video/mpeg"
+  }[extension] || "application/octet-stream");
+
+  if (postBtn) {
+    postBtn.disabled = true;
+    postBtn.innerText = "⏳ Uploading 0%...";
+  }
+
+  let uploadTask;
+  try {
+    uploadTask = fileRef.put(file, {
+      contentType: detectedContentType,
+      customMetadata: {
+        ownerUid: getActiveUid(),
+        originalFileName: file.name.slice(0, 200)
       }
     });
-  } else {
+  } catch (err) {
     resetUploadBtn(postBtn);
-    alert("Cloud storage is not initialized.");
+    alert("Could not start Firebase upload: " + (err.message || err));
+    return;
   }
+
+  uploadTask.on("state_changed", (snapshot) => {
+    const percent = snapshot.totalBytes
+      ? Math.round((snapshot.bytesTransferred / snapshot.totalBytes) * 100)
+      : 0;
+    if (postBtn) postBtn.innerText = `⏳ Uploading ${percent}%...`;
+  }, (error) => {
+    resetUploadBtn(postBtn);
+    const code = error && error.code ? error.code : "unknown";
+    const message = error && error.message ? error.message : String(error);
+    console.error("VibePulse Firebase Storage upload failed", {
+      code, message, serverResponse: error && error.serverResponse,
+      bucket: (storage.app && storage.app.options && storage.app.options.storageBucket) || firebaseConfig.storageBucket,
+      fileSize: file.size, contentType: detectedContentType, filePath
+    });
+    alert(`Video upload failed (${code}). ${message}\n\nCheck Firebase Storage Rules, billing/quota, the configured bucket, and network access. See browser Console for server response.`);
+  }, async () => {
+    try {
+      const downloadUrl = await uploadTask.snapshot.ref.getDownloadURL();
+      await saveVideoRecordToFirestore(downloadUrl, safeTitle, safeCaption, fileInput, titleInput, captionInput, postBtn);
+      alert("Video uploaded and posted successfully.");
+    } catch (error) {
+      resetUploadBtn(postBtn);
+      console.error("Video uploaded but Firestore post creation failed:", error);
+      alert("The video uploaded, but its feed record could not be saved (" +
+        (error.code || "firestore/error") + "): " + (error.message || error) +
+        ". Check Firestore Rules. Your video remains in Firebase Storage.");
+    }
+  });
 }
 
 function resetUploadBtn(btn) {
@@ -2738,7 +2804,10 @@ function cleanupPeerConnection() {
     activeSignalUnsubscribe = null;
   }
   if (peerConnection) {
-    try { peerConnection.close(); } catch (e) {}
+    try {
+      if (peerConnection.__candidateUnsubscribe) peerConnection.__candidateUnsubscribe();
+      peerConnection.close();
+    } catch (e) {}
     peerConnection = null;
   }
   activeSignalDocId = null;
@@ -2756,7 +2825,10 @@ function ensureLocalMedia() {
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
     return Promise.reject(new Error("Camera/microphone API unavailable"));
   }
-  return navigator.mediaDevices.getUserMedia({ video: true, audio: true }).then(stream => {
+  return navigator.mediaDevices.getUserMedia({
+    video: { facingMode: "user" },
+    audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+  }).then(stream => {
     localMediaStream = stream;
     return stream;
   });
@@ -2767,58 +2839,114 @@ function createPeerConnectionForDoc(docRef, isCaller, remoteVideoEl, statusEl) {
   activeSignalDocId = docRef.id;
   const pc = new RTCPeerConnection(rtcConfig);
   peerConnection = pc;
+  const pendingIceCandidates = [];
+  let remoteDescriptionReady = false;
 
   if (localMediaStream) {
     localMediaStream.getTracks().forEach(track => pc.addTrack(track, localMediaStream));
+  } else {
+    console.error("PK/WebRTC: local camera and microphone stream is missing.");
+    if (statusEl) statusEl.innerText = "Microphone/camera not available";
   }
 
   pc.ontrack = (event) => {
     if (remoteVideoEl && event.streams && event.streams[0]) {
       remoteVideoEl.srcObject = event.streams[0];
-      if (statusEl) statusEl.innerText = "🟢 Connected";
+      remoteVideoEl.muted = false;
+      remoteVideoEl.volume = 1;
+      const playPromise = remoteVideoEl.play();
+      if (playPromise && playPromise.catch) {
+        playPromise.catch(() => {
+          if (statusEl) statusEl.innerText = "Tap Enable Opponent Audio to hear opponent";
+        });
+      }
+      if (statusEl) statusEl.innerText = "🟢 Connected — microphone audio included";
     }
+  };
+
+  pc.onconnectionstatechange = () => {
+    const state = pc.connectionState;
+    if (statusEl && state) statusEl.innerText =
+      state === "connected" ? "🟢 Connected — audio/video live" :
+      state === "failed" ? "⚠️ Connection failed — network may require TURN relay" :
+      state === "disconnected" ? "⚠️ Reconnecting..." : `Connecting: ${state}`;
   };
 
   pc.onicecandidate = (event) => {
     if (event.candidate) {
       docRef.collection("candidates").add({
         senderUid: getActiveUid(),
-        candidate: event.candidate.toJSON()
-      }).catch(() => {});
+        candidate: event.candidate.toJSON(),
+        createdAtMs: Date.now()
+      }).catch(err => console.error("Unable to save WebRTC ICE candidate:", err));
     }
   };
 
-  activeSignalUnsubscribe = docRef.onSnapshot(async (snap) => {
-    if (!snap.exists || !peerConnection) return;
-    const data = snap.data();
-    if (!isCaller && data.offer && !peerConnection.currentRemoteDescription) {
-      await peerConnection.setRemoteDescription(new RTCSessionDescription(data.offer));
-      const answer = await peerConnection.createAnswer();
-      await peerConnection.setLocalDescription(answer);
-      await docRef.update({ answer: { type: answer.type, sdp: answer.sdp } });
+  async function flushPendingCandidates() {
+    if (!remoteDescriptionReady) return;
+    while (pendingIceCandidates.length) {
+      const candidate = pendingIceCandidates.shift();
+      try { await pc.addIceCandidate(new RTCIceCandidate(candidate)); }
+      catch (err) { console.warn("Could not add queued ICE candidate:", err); }
     }
-    if (isCaller && data.answer && !peerConnection.currentRemoteDescription) {
-      await peerConnection.setRemoteDescription(new RTCSessionDescription(data.answer));
-    }
-  }, () => {});
+  }
 
-  docRef.collection("candidates").onSnapshot(snap => {
+  activeSignalUnsubscribe = docRef.onSnapshot(async (snap) => {
+    if (!snap.exists || peerConnection !== pc) return;
+    const data = snap.data() || {};
+    try {
+      if (!isCaller && data.offer && !pc.currentRemoteDescription) {
+        await pc.setRemoteDescription(new RTCSessionDescription(data.offer));
+        remoteDescriptionReady = true;
+        await flushPendingCandidates();
+        const answer = await pc.createAnswer();
+        await pc.setLocalDescription(answer);
+        await docRef.update({
+          answer: { type: answer.type, sdp: answer.sdp },
+          status: "accepted",
+          acceptedAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+      } else if (isCaller && data.answer && !pc.currentRemoteDescription) {
+        await pc.setRemoteDescription(new RTCSessionDescription(data.answer));
+        remoteDescriptionReady = true;
+        await flushPendingCandidates();
+      }
+    } catch (err) {
+      console.error("WebRTC signaling negotiation failed:", err);
+      if (statusEl) statusEl.innerText = "⚠️ Call setup failed: " + (err.message || err);
+    }
+  }, err => {
+    console.error("WebRTC signaling listener failed:", err);
+    if (statusEl) statusEl.innerText = "⚠️ Signaling permission/network error";
+  });
+
+  const candidateUnsubscribe = docRef.collection("candidates").onSnapshot(snap => {
     snap.docChanges().forEach(change => {
-      if (change.type === "added" && peerConnection) {
-        const c = change.doc.data();
-        if (c.senderUid !== getActiveUid() && c.candidate && peerConnection.remoteDescription) {
-          peerConnection.addIceCandidate(new RTCIceCandidate(c.candidate)).catch(() => {});
-        }
+      if (change.type !== "added") return;
+      const candidateData = change.doc.data() || {};
+      if (candidateData.senderUid === getActiveUid() || !candidateData.candidate) return;
+      if (remoteDescriptionReady && pc.remoteDescription) {
+        pc.addIceCandidate(new RTCIceCandidate(candidateData.candidate))
+          .catch(err => console.warn("ICE candidate rejected:", err));
+      } else {
+        pendingIceCandidates.push(candidateData.candidate);
       }
     });
-  }, () => {});
+  }, err => {
+    console.error("WebRTC ICE listener failed:", err);
+    if (statusEl) statusEl.innerText = "⚠️ ICE permission/network error";
+  });
+
+  // Store the second listener so it is also removed when the call ends.
+  pc.__candidateUnsubscribe = candidateUnsubscribe;
 
   if (isCaller) {
-    pc.createOffer().then(offer => {
-      return pc.setLocalDescription(offer).then(() => {
-        return docRef.update({ offer: { type: offer.type, sdp: offer.sdp } });
-      });
-    }).catch(() => {});
+    pc.createOffer().then(offer => pc.setLocalDescription(offer).then(() =>
+      docRef.update({ offer: { type: offer.type, sdp: offer.sdp } })
+    )).catch(err => {
+      console.error("Could not create PK offer:", err);
+      if (statusEl) statusEl.innerText = "⚠️ Could not start call: " + (err.message || err);
+    });
   }
 }
 
@@ -2833,6 +2961,8 @@ function startLiveCamera() {
 }
 
 function renderLiveCameraView(stream, isPkConnected, opponentName = "Opponent") {
+  isCallMuted = false;
+  isCallVideoOff = false;
   const preview = document.getElementById('preview-area');
   preview.innerHTML = `
     <div id="pk-split-view" class="pk-split-container">
@@ -2845,9 +2975,13 @@ function renderLiveCameraView(stream, isPkConnected, opponentName = "Opponent") 
         <video id="opponent-live-video" autoplay playsinline style="width:100%;height:100%;object-fit:cover;"></video>
       </div>
     </div>
+    <div id="pk-connection-status" style="position:absolute;top:58px;left:50%;transform:translateX(-50%);z-index:20;background:rgba(0,0,0,.72);color:#fff;padding:5px 9px;border-radius:8px;font-size:.65rem;max-width:90%;text-align:center;">🎤 Your microphone is on. Waiting for opponent...</div>
     <div class="live-pk-controls-row">
       <button id="pk-invite-btn" class="live-pk-toggle-btn" onclick="openPkInviteModal()">⚔️ Invite Creator to PK</button>
-      <button id="pk-toggle-btn" class="live-pk-toggle-btn" style="background:#27272a;" onclick="toggleLivePKBattleSim()">🤖 Simulate Opponent</button>
+      <button id="pk-mic-btn" class="live-pk-toggle-btn" style="background:#166534;" onclick="togglePkMic()">🎤 Mute Mic</button>
+      <button id="pk-camera-btn" class="live-pk-toggle-btn" style="background:#27272a;" onclick="togglePkCamera()">📷 Camera On</button>
+      <button id="pk-audio-btn" class="live-pk-toggle-btn" style="background:#075985;" onclick="enableOpponentAudio()">🔊 Enable Opponent Audio</button>
+      <button id="pk-end-btn" class="live-pk-toggle-btn" style="background:#991b1b;" onclick="endPkBattle()">⏹ End Live / PK</button>
     </div>
   `;
   const localVid = document.getElementById('local-live-video');
@@ -2912,7 +3046,7 @@ function sendPkBattleInvite(targetUid, targetName) {
       const oppPane = document.getElementById('opponent-pane');
       const oppVid = document.getElementById('opponent-live-video');
       if (oppPane) oppPane.style.display = 'flex';
-      createPeerConnectionForDoc(docRef, true, oppVid, null);
+      createPeerConnectionForDoc(docRef, true, oppVid, document.getElementById('pk-connection-status'));
       closeTikTokModal('pk-invite-modal');
       alert(`⚔️ PK Battle invitation sent to @${targetName}!`);
     }).catch(err => {
@@ -2952,7 +3086,7 @@ function acceptPkBattleInvitation() {
   ensureLocalMedia().then(stream => {
     renderLiveCameraView(stream, true, "Challenger PK");
     const oppVid = document.getElementById('opponent-live-video');
-    createPeerConnectionForDoc(docRef, false, oppVid, null);
+    createPeerConnectionForDoc(docRef, false, oppVid, document.getElementById('pk-connection-status'));
     return docRef.update({ status: "accepted" });
   }).catch(() => {});
 }
@@ -2974,6 +3108,59 @@ function toggleLivePKBattleSim() {
       document.getElementById('opponent-live-video').srcObject = localVideo.srcObject;
     }
   }
+}
+
+function togglePkMic() {
+  if (!localMediaStream || !localMediaStream.getAudioTracks().length) {
+    alert("Microphone is not available. Check microphone permission and reopen Go Live.");
+    return;
+  }
+  isCallMuted = !isCallMuted;
+  localMediaStream.getAudioTracks().forEach(track => { track.enabled = !isCallMuted; });
+  const btn = document.getElementById('pk-mic-btn');
+  if (btn) {
+    btn.innerText = isCallMuted ? "🔇 Unmute Mic" : "🎤 Mute Mic";
+    btn.style.background = isCallMuted ? "#991b1b" : "#166534";
+  }
+}
+
+function togglePkCamera() {
+  if (!localMediaStream || !localMediaStream.getVideoTracks().length) {
+    alert("Camera is not available.");
+    return;
+  }
+  isCallVideoOff = !isCallVideoOff;
+  localMediaStream.getVideoTracks().forEach(track => { track.enabled = !isCallVideoOff; });
+  const btn = document.getElementById('pk-camera-btn');
+  if (btn) btn.innerText = isCallVideoOff ? "🚫 Camera Off" : "📷 Camera On";
+}
+
+function enableOpponentAudio() {
+  const remote = document.getElementById('opponent-live-video');
+  if (!remote) return;
+  remote.muted = false;
+  remote.volume = 1;
+  const result = remote.play();
+  if (result && result.then) result.then(() => {
+    const btn = document.getElementById('pk-audio-btn');
+    if (btn) btn.innerText = "🔊 Opponent Audio On";
+  }).catch(err => {
+    console.warn("Opponent audio playback was blocked:", err);
+    alert("Tap the video once or check your device media volume to enable opponent audio.");
+  });
+}
+
+function endPkBattle() {
+  cleanupPeerConnection();
+  cleanupLocalStream();
+  isCallMuted = false;
+  isCallVideoOff = false;
+  isPkActive = false;
+  const preview = document.getElementById('preview-area');
+  if (preview) {
+    preview.innerHTML = `<div class="video-feed-container" id="ugc-video-feed"><div style="display:flex;justify-content:center;align-items:center;height:100%;color:#a1a1aa;font-size:.85rem;">Loading Community Videos...</div></div>`;
+  }
+  loadUgcVideoFeed();
 }
 
 function openVideoCallModal() {
@@ -3095,25 +3282,47 @@ function startGlobalChatListener() {
   const container = document.getElementById('chat-messages-container');
   if (!container || !db) return;
 
-  if (chatMessagesUnsubscribe) { chatMessagesUnsubscribe(); chatMessagesUnsubscribe = null; }
+  if (chatMessagesUnsubscribe) {
+    chatMessagesUnsubscribe();
+    chatMessagesUnsubscribe = null;
+  }
 
   try {
-    chatMessagesUnsubscribe = db.collection("global_lounge_messages").limit(50).onSnapshot((snapshot) => {
-      const docs = [];
-      snapshot.forEach(doc => {
-        const d = doc.data() || {};
-        const sortTime = d.createdAtMs || getDocMillis(d.timestamp) || 0;
-        docs.push({ id: doc.id, data: d, sortTime });
-      });
-      docs.sort((a, b) => a.sortTime - b.sortTime);
+    chatMessagesUnsubscribe = db.collection("global_lounge_messages")
+      .orderBy("createdAtMs", "desc")
+      .limit(50)
+      .onSnapshot((snapshot) => {
+        const wasNearBottom = isChatNearBottom(container);
+        const docs = [];
+        snapshot.forEach(doc => docs.push({ id: doc.id, data: doc.data() || {} }));
+        docs.reverse();
 
-      docs.forEach(entry => {
-        const msg = entry.data;
-        const key = `${msg.senderUid || ''}_${msg.sender || ''}_${msg.text || ''}_${msg.createdAtMs || entry.id}`;
-        appendChatBubble(msg.sender || 'User', msg.text || '', msg.avatar || '', msg.senderUid || '', key);
+        // Rebuild this bounded recent-message window so clients never keep stale,
+        // duplicated or out-of-order chat bubbles after reconnecting.
+        container.innerHTML = "";
+        renderedChatKeys.clear();
+        if (!docs.length) {
+          container.innerHTML = `<div class="chat-bubble">🟢 <b>System:</b> No messages yet. Start the conversation!</div>`;
+          return;
+        }
+        docs.forEach(entry => {
+          const msg = entry.data;
+          appendChatBubble(
+            msg.sender || "User",
+            msg.text || "",
+            msg.avatar || "",
+            msg.senderUid || "",
+            entry.id
+          );
+        });
+        if (wasNearBottom) container.scrollTop = container.scrollHeight;
+      }, (error) => {
+        console.error("Global chat listener failed:", error);
+        container.innerHTML = `<div class="chat-bubble">⚠️ Chat could not load (${escapeHtml(error.code || "error")}). Check Firestore Rules and the browser Console.</div>`;
       });
-    }, () => {});
-  } catch (e) {}
+  } catch (error) {
+    console.error("Could not start global chat listener:", error);
+  }
 }
 
 function loadModalChatMessages() {
@@ -3121,7 +3330,7 @@ function loadModalChatMessages() {
   if (!listContainer || !db) return;
   attachChatScrollIsolation();
 
-  db.collection("global_lounge_messages").limit(50).get().then((snapshot) => {
+  db.collection("global_lounge_messages").orderBy("createdAtMs", "desc").limit(50).get().then((snapshot) => {
     listContainer.innerHTML = '';
     if (snapshot.empty) {
       listContainer.innerHTML = `<div style="font-size:0.75rem; color:#a1a1aa; text-align:center;">No messages yet. Start chatting!</div>`;
@@ -3152,56 +3361,61 @@ function loadModalChatMessages() {
       listContainer.appendChild(div);
     });
     listContainer.scrollTop = listContainer.scrollHeight;
-  }).catch(() => {});
+  }).catch((error) => {
+    console.error("Could not load Global Lounge messages:", error);
+    listContainer.innerHTML = `<div style="font-size:.75rem;color:#fca5a5;">Chat load failed (${escapeHtml(error.code || "error")}). Check Firestore Rules.</div>`;
+  });
 }
 
 function sendModalChatMessage() {
   const input = document.getElementById('global-modal-chat-input');
   if (!input || !input.value.trim()) return;
-  const text = filterOffensiveWords(input.value.trim());
-  input.value = '';
+  if (!db) { alert("Chat is unavailable because Firestore is not connected."); return; }
 
+  const text = filterOffensiveWords(input.value.trim());
   const myName = getActiveName();
   const myUid = getActiveUid();
   const nowMs = Date.now();
-  appendChatBubble(myName, text, myAvatarPhotoUrl, myUid, `${myUid}_${myName}_${text}_${nowMs}`, true);
 
-  if (db) {
-    db.collection("global_lounge_messages").add({
-      sender: myName,
-      senderUid: myUid,
-      avatar: myAvatarPhotoUrl || "",
-      text: text,
-      createdAtMs: nowMs,
-      timestamp: firebase.firestore.FieldValue.serverTimestamp()
-    }).then(() => {
-      loadModalChatMessages();
-    }).catch(() => {});
-  }
+  db.collection("global_lounge_messages").add({
+    sender: myName,
+    senderUid: myUid,
+    avatar: myAvatarPhotoUrl || "",
+    text,
+    createdAtMs: nowMs,
+    timestamp: firebase.firestore.FieldValue.serverTimestamp()
+  }).then(() => {
+    input.value = "";
+    loadModalChatMessages();
+  }).catch(error => {
+    console.error("Global Lounge send failed:", error);
+    alert("Message was not sent (" + (error.code || "error") + "): " + (error.message || error));
+  });
 }
 
 function sendChatMessage() {
   const box = document.getElementById('chat-box');
   if (!box || !box.value.trim()) return;
-  const msg = filterOffensiveWords(box.value.trim());
-  box.value = '';
+  if (!db) { alert("Chat is unavailable because Firestore is not connected."); return; }
 
+  const msg = filterOffensiveWords(box.value.trim());
   const myName = getActiveName();
   const myUid = getActiveUid();
   const nowMs = Date.now();
 
-  appendChatBubble(myName, msg, myAvatarPhotoUrl, myUid, `${myUid}_${myName}_${msg}_${nowMs}`, true);
-
-  if (db) {
-    db.collection("global_lounge_messages").add({
-      sender: myName,
-      senderUid: myUid,
-      avatar: myAvatarPhotoUrl || "",
-      text: msg,
-      createdAtMs: nowMs,
-      timestamp: firebase.firestore.FieldValue.serverTimestamp()
-    }).catch(() => {});
-  }
+  db.collection("global_lounge_messages").add({
+    sender: myName,
+    senderUid: myUid,
+    avatar: myAvatarPhotoUrl || "",
+    text: msg,
+    createdAtMs: nowMs,
+    timestamp: firebase.firestore.FieldValue.serverTimestamp()
+  }).then(() => {
+    box.value = "";
+  }).catch(error => {
+    console.error("Global Lounge send failed:", error);
+    alert("Message was not sent (" + (error.code || "error") + "): " + (error.message || error));
+  });
 }
 
 function setRadioStatus(text) {
