@@ -423,17 +423,17 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   pointer-events: auto;
 }
 
 .floating-side-icon-btn {
-  width: 38px;
-  height: 38px;
-  background: rgba(24, 24, 27, 0.9);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  width: 40px;
+  height: 40px;
+  background: rgba(24, 24, 27, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.22);
   border-radius: 50%;
-  font-size: 1.1rem;
+  font-size: 1.15rem;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -458,6 +458,55 @@ body {
   transform: translateX(-50%);
   color: #fff;
   text-shadow: 0 1px 4px rgba(0,0,0,0.9);
+}
+
+/* Compact Laugh Emoji Popout beside the single 😂 button */
+.laugh-hub-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.laugh-popout-panel {
+  display: none;
+  position: absolute;
+  left: 48px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(24, 24, 27, 0.98);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 22px;
+  padding: 6px 10px;
+  gap: 6px;
+  align-items: center;
+  box-shadow: 0 10px 26px rgba(0,0,0,0.85);
+  z-index: 700;
+  white-space: nowrap;
+}
+
+.laugh-popout-panel.active {
+  display: flex !important;
+}
+
+.laugh-option-btn {
+  background: rgba(255, 255, 255, 0.08);
+  border: none;
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  font-size: 1.1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.12s ease;
+}
+
+.laugh-option-btn:hover,
+.laugh-option-btn:active {
+  transform: scale(1.18);
+  background: rgba(254, 44, 85, 0.3);
 }
 
 .pk-split-container {
@@ -962,13 +1011,23 @@ body {
 
 <div id="effect-overlay"></div>
 
-<!-- Left-Side Floating Controls (Gift icon removed per request; multiple laugh emojis added) -->
+<!-- Left-Side Floating Controls (Gift icon removed; single 😂 button opens all laugh emojis) -->
 <div class="left-side-floating-controls">
   <button class="floating-side-icon-btn" onclick="triggerLoveReaction()" title="Love ❤️">❤️<span class="count-badge" id="left-love-counter-display">0</span></button>
-  <button class="floating-side-icon-btn" onclick="triggerLaughEffect('😂', 'classic')" title="Laugh 😂">😂</button>
-  <button class="floating-side-icon-btn" onclick="triggerLaughEffect('🤣', 'rofl')" title="ROFL 🤣">🤣</button>
-  <button class="floating-side-icon-btn" onclick="triggerLaughEffect('😹', 'giggle')" title="Cat Giggle 😹">😹</button>
-  <button class="floating-side-icon-btn" onclick="triggerLaughEffect('😆', 'chuckle')" title="Big Laugh 😆">😆</button>
+
+  <div class="laugh-hub-wrapper">
+    <button type="button" class="floating-side-icon-btn" onclick="toggleLaughPopout()" title="All Laughter Emojis 😂">😂</button>
+    <div class="laugh-popout-panel" id="laugh-popout-menu" aria-label="Laughter Emojis">
+      <button type="button" class="laugh-option-btn" onclick="selectLaughFromHub('😂', 'classic')" title="Laugh 😂">😂</button>
+      <button type="button" class="laugh-option-btn" onclick="selectLaughFromHub('🤣', 'rofl')" title="ROFL 🤣">🤣</button>
+      <button type="button" class="laugh-option-btn" onclick="selectLaughFromHub('😹', 'giggle')" title="Giggle 😹">😹</button>
+      <button type="button" class="laugh-option-btn" onclick="selectLaughFromHub('😆', 'chuckle')" title="Chuckle 😆">😆</button>
+      <button type="button" class="laugh-option-btn" onclick="selectLaughFromHub('🤭', 'snicker')" title="Snicker 🤭">🤭</button>
+      <button type="button" class="laugh-option-btn" onclick="selectLaughFromHub('😁', 'grin')" title="Grin 😁">😁</button>
+      <button type="button" class="laugh-option-btn" onclick="selectLaughFromHub('🤪', 'zany')" title="Zany 🤪">🤪</button>
+    </div>
+  </div>
+
   <button class="floating-side-icon-btn" onclick="openDuetModal()" title="Duet 👥">👥</button>
 </div>
 
@@ -1005,14 +1064,14 @@ body {
     <div class="menu-radio-section">
       <div style="font-size:0.7rem; font-weight:bold; color:var(--accent-cyan);">📻 Radio Station Controller</div>
       <select class="radio-select-menu" id="radio-station-select" onchange="changeRadioStation(this.value)">
-        <option value="lofi">🎧 Lo-Fi Chill Hop</option>
-        <option value="retro90s">📻 90's Retro Hits</option>
-        <option value="hiphop">🎤 Classic Hip-Hop</option>
-        <option value="rnb">🎶 Smooth R&amp;B Soul</option>
-        <option value="jazz">🎷 Midnight Jazz &amp; Soul</option>
-        <option value="afrobeats">🌍 Afrobeats &amp; Reggae</option>
-        <option value="synthwave">⚡ Electronic &amp; Synthwave</option>
-        <option value="acoustic">🎸 Acoustic &amp; Chill</option>
+        <option value="lofi">🎧 Lo-Fi &amp; Groove Salad</option>
+        <option value="retro90s">📻 80s &amp; 90s Retro Hits</option>
+        <option value="hiphop">🎤 Instrumental Hip-Hop &amp; Beats</option>
+        <option value="rnb">🎶 Lush Soul &amp; Vocal Chill</option>
+        <option value="jazz">🎷 Sonic Universe Jazz</option>
+        <option value="synthwave">⚡ Space &amp; Synth Electronic</option>
+        <option value="lounge">🍸 Secret Agent Lounge</option>
+        <option value="acoustic">🎸 Mellow &amp; Acoustic</option>
       </select>
       <div id="radio-status-display" style="font-size:0.62rem; color:#a1a1aa;">Ready</div>
       <div class="radio-controls-row">
@@ -1022,7 +1081,7 @@ body {
     </div>
   </div>
 
-  <audio id="radio-audio" crossorigin="anonymous" preload="none"></audio>
+  <audio id="radio-audio" preload="none"></audio>
 
   <div class="media-container" id="preview-area">
     <div class="video-feed-container" id="ugc-video-feed">
@@ -1058,7 +1117,7 @@ body {
           <button type="button" class="emoji-item" onclick="insertEmoji('🌹')">🌹</button>
           <button type="button" class="emoji-item" onclick="insertEmoji('🚀')">🚀</button>
           <button type="button" class="emoji-item" onclick="insertEmoji('🎉')">🎉</button>
-          <button type="button" class="emoji-item" onclick="playLaughAndInsert('😂', 'classic')">😂</button>
+          <button type="button" class="emoji-item" onclick="playLaughAndInsert('😂', 'classic')" title="All Laughs">😂</button>
           <button type="button" class="emoji-item" onclick="playLaughAndInsert('🤣', 'rofl')">🤣</button>
           <button type="button" class="emoji-item" onclick="playLaughAndInsert('😹', 'giggle')">😹</button>
           <button type="button" class="emoji-item" onclick="playLaughAndInsert('😆', 'chuckle')">😆</button>
@@ -1366,6 +1425,7 @@ let currentVisitedUser = { name: "Creator", avatar: "", uid: "", visitors: 1 };
 let activeIncomingPkInviteId = null;
 let selectedGiftCategory = 'all';
 let radioSynthTimer = null;
+let radioFailoverTimer = null;
 let presenceTimer = null;
 let localMediaStream = null;
 let peerConnection = null;
@@ -1376,7 +1436,6 @@ let isCallVideoOff = false;
 let isPkActive = false;
 let sharedAudioCtx = null;
 let jukeboxLoopEnabled = false;
-let jukeboxMuted = false;
 let jukeboxHistory = [];
 const renderedChatKeys = new Set();
 
@@ -1399,15 +1458,83 @@ const freeFriendlyGifts = [
   { id: 'island_resort', name: 'Beach Villa', icon: '🏝️', cat: 'villas', vibe: 'Getaway', sound: 'island' }
 ];
 
+// Direct HTTPS MP3 icecast streams with backup mirrors
 const radioStationPresets = {
-  lofi: { label: "Lo-Fi Chill Hop", urls: ["https://stream.zeno.fm/f3wvbbqmdg8uv"], notes: [261.63, 329.63, 392.00, 493.88], wave: "sine" },
-  retro90s: { label: "90's Retro Hits", urls: ["https://stream.zeno.fm/f95a5yt254zuv", "https://stream.zeno.fm/0t3z2h05k9duv"], notes: [329.63, 440.00, 523.25, 659.25], wave: "triangle" },
-  hiphop: { label: "Classic Hip-Hop", urls: ["https://stream.zeno.fm/0t3z2h05k9duv", "https://stream.zeno.fm/f3wvbbqmdg8uv"], notes: [110.00, 146.83, 164.81, 220.00], wave: "square" },
-  rnb: { label: "Smooth R&B Soul", urls: ["https://stream.zeno.fm/3z9h5k9duv0t3", "https://stream.zeno.fm/f95a5yt254zuv"], notes: [293.66, 349.23, 440.00, 523.25], wave: "sine" },
-  jazz: { label: "Midnight Jazz & Soul", urls: ["https://stream.zeno.fm/5v7z5y6x3k8uv", "https://stream.zeno.fm/3z9h5k9duv0t3"], notes: [220.00, 277.18, 329.63, 415.30], wave: "sine" },
-  afrobeats: { label: "Afrobeats & Reggae", urls: ["https://stream.zeno.fm/8m4p9k2q4zuv", "https://stream.zeno.fm/0t3z2h05k9duv"], notes: [196.00, 246.94, 293.66, 392.00], wave: "triangle" },
-  synthwave: { label: "Electronic & Synthwave", urls: ["https://stream.zeno.fm/9x2k7m5p4zuv", "https://stream.zeno.fm/f95a5yt254zuv"], notes: [146.83, 220.00, 293.66, 440.00], wave: "sawtooth" },
-  acoustic: { label: "Acoustic & Chill", urls: ["https://stream.zeno.fm/4c8n2v6b4zuv", "https://stream.zeno.fm/f3wvbbqmdg8uv"], notes: [349.23, 440.00, 523.25, 587.33], wave: "sine" }
+  lofi: {
+    label: "Lo-Fi & Groove Salad",
+    urls: [
+      "https://ice1.somafm.com/groovesalad-128-mp3",
+      "https://ice2.somafm.com/groovesalad-128-mp3",
+      "https://ice1.somafm.com/dronezone-128-mp3"
+    ],
+    notes: [261.63, 329.63, 392.00, 493.88],
+    wave: "sine"
+  },
+  retro90s: {
+    label: "80s & 90s Retro Hits",
+    urls: [
+      "https://ice1.somafm.com/u80s-128-mp3",
+      "https://ice2.somafm.com/u80s-128-mp3"
+    ],
+    notes: [329.63, 440.00, 523.25, 659.25],
+    wave: "triangle"
+  },
+  hiphop: {
+    label: "Instrumental Hip-Hop & Beats",
+    urls: [
+      "https://ice1.somafm.com/fluid-128-mp3",
+      "https://ice2.somafm.com/fluid-128-mp3",
+      "https://ice1.somafm.com/groovesalad-128-mp3"
+    ],
+    notes: [110.00, 146.83, 164.81, 220.00],
+    wave: "triangle"
+  },
+  rnb: {
+    label: "Lush Soul & Vocal Chill",
+    urls: [
+      "https://ice1.somafm.com/lush-128-mp3",
+      "https://ice2.somafm.com/lush-128-mp3"
+    ],
+    notes: [293.66, 349.23, 440.00, 523.25],
+    wave: "sine"
+  },
+  jazz: {
+    label: "Sonic Universe Jazz",
+    urls: [
+      "https://ice1.somafm.com/sonicuniverse-128-mp3",
+      "https://ice2.somafm.com/sonicuniverse-128-mp3"
+    ],
+    notes: [220.00, 277.18, 329.63, 415.30],
+    wave: "sine"
+  },
+  synthwave: {
+    label: "Space & Synth Electronic",
+    urls: [
+      "https://ice1.somafm.com/spacestation-128-mp3",
+      "https://ice2.somafm.com/spacestation-128-mp3"
+    ],
+    notes: [146.83, 220.00, 293.66, 440.00],
+    wave: "sawtooth"
+  },
+  lounge: {
+    label: "Secret Agent Lounge",
+    urls: [
+      "https://ice1.somafm.com/secretagent-128-mp3",
+      "https://ice2.somafm.com/secretagent-128-mp3"
+    ],
+    notes: [196.00, 246.94, 293.66, 392.00],
+    wave: "triangle"
+  },
+  acoustic: {
+    label: "Mellow & Acoustic",
+    urls: [
+      "https://stream.radioparadise.com/mellow-192",
+      "https://stream.radioparadise.com/mp3-192",
+      "https://ice1.somafm.com/groovesalad-128-mp3"
+    ],
+    notes: [349.23, 440.00, 523.25, 587.33],
+    wave: "sine"
+  }
 };
 
 const jukeboxQuickPicks = [
@@ -1415,6 +1542,9 @@ const jukeboxQuickPicks = [
   { label: "🔥 Hip-Hop Instrumental", url: "https://www.youtube.com/watch?v=5qap5aO4i9A" },
   { label: "🌊 Chill Synth", url: "https://www.youtube.com/watch?v=4xDzrJKXOOY" }
 ];
+
+let activeRadioPresetKey = "lofi";
+let activeRadioUrlIndex = 0;
 
 function getAudioContext() {
   try {
@@ -1448,9 +1578,6 @@ function playToneSequence(notes, options = {}) {
         const gain = ctx.createGain();
         osc.type = type;
         osc.frequency.setValueAtTime(freq, now);
-        if (options.glideTo) {
-          osc.frequency.exponentialRampToValueAtTime(options.glideTo[idx] || freq, now + duration);
-        }
         gain.gain.setValueAtTime(volume, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
         osc.connect(gain);
@@ -1471,6 +1598,10 @@ function playLaughSound(style = 'classic') {
     playToneSequence([240, 210, 260, 220], { type: 'triangle', duration: 0.14, gap: 0.13, volume: 0.2 });
   } else if (style === 'snicker') {
     playToneSequence([520, 590, 550], { type: 'sine', duration: 0.1, gap: 0.09, volume: 0.16 });
+  } else if (style === 'grin') {
+    playToneSequence([493.88, 659.25, 783.99], { type: 'sine', duration: 0.11, gap: 0.09, volume: 0.18 });
+  } else if (style === 'zany') {
+    playToneSequence([300, 620, 260, 700, 440], { type: 'square', duration: 0.09, gap: 0.08, volume: 0.1 });
   } else {
     playToneSequence([340, 295, 370, 310], { type: 'sine', duration: 0.13, gap: 0.12, volume: 0.2 });
   }
@@ -1807,6 +1938,7 @@ function initFirebaseSafe() {
 window.addEventListener('DOMContentLoaded', () => {
   initFirebaseSafe();
   attachChatScrollIsolation();
+  setupRadioAudioEvents();
   renderAllAvatars();
   renderCounters();
   renderFreeGiftsPicker();
@@ -2494,9 +2626,16 @@ function likeUgcPost() {
 
 function triggerLoveReaction() { likeUgcPost(); }
 
-function triggerLaughEffect(emoji = "😂", style = "classic") {
+function toggleLaughPopout() {
+  const panel = document.getElementById('laugh-popout-menu');
+  if (panel) panel.classList.toggle('active');
+}
+
+function selectLaughFromHub(emoji, style) {
   triggerScreenEffect(emoji);
   playLaughSound(style);
+  const panel = document.getElementById('laugh-popout-menu');
+  if (panel) panel.classList.remove('active');
 }
 
 function playLaughAndInsert(emoji, style) {
@@ -2989,6 +3128,13 @@ function setRadioStatus(text) {
   if (el) el.innerText = text;
 }
 
+function clearRadioFailoverTimer() {
+  if (radioFailoverTimer) {
+    clearTimeout(radioFailoverTimer);
+    radioFailoverTimer = null;
+  }
+}
+
 function stopSynthRadio() {
   if (radioSynthTimer) {
     clearInterval(radioSynthTimer);
@@ -3024,31 +3170,68 @@ function startSynthRadio(presetKey) {
   radioSynthTimer = setInterval(playStep, 520);
 }
 
+function setupRadioAudioEvents() {
+  const audio = document.getElementById('radio-audio');
+  if (!audio || audio.dataset.bound === '1') return;
+  audio.dataset.bound = '1';
+
+  audio.addEventListener('playing', () => {
+    clearRadioFailoverTimer();
+    stopSynthRadio();
+    const preset = radioStationPresets[activeRadioPresetKey] || radioStationPresets.lofi;
+    const playBtn = document.getElementById('radio-play-btn');
+    if (playBtn) playBtn.innerText = "⏸ Pause";
+    setRadioStatus(`Live: ${preset.label}`);
+  });
+
+  audio.addEventListener('error', () => {
+    if (!audio.getAttribute('src')) return;
+    clearRadioFailoverTimer();
+    playRadioPreset(activeRadioPresetKey, activeRadioUrlIndex + 1);
+  });
+}
+
 function playRadioPreset(presetKey, urlIndex = 0) {
   const audio = document.getElementById('radio-audio');
   const playBtn = document.getElementById('radio-play-btn');
   const preset = radioStationPresets[presetKey] || radioStationPresets.lofi;
+  activeRadioPresetKey = presetKey;
+  activeRadioUrlIndex = urlIndex;
+  clearRadioFailoverTimer();
   stopSynthRadio();
 
   if (!audio) return;
 
   if (urlIndex >= preset.urls.length) {
-    setRadioStatus(`${preset.label} • Lounge Beat`);
+    setRadioStatus(`${preset.label} • Synth Beat`);
     startSynthRadio(presetKey);
     if (playBtn) playBtn.innerText = "⏸ Pause";
     return;
   }
 
-  audio.src = preset.urls[urlIndex];
+  const targetUrl = preset.urls[urlIndex];
+  audio.pause();
+  audio.src = targetUrl;
   audio.load();
-  setRadioStatus(`Connecting to ${preset.label}...`);
+  setRadioStatus(`Tuning ${preset.label} (${urlIndex + 1}/${preset.urls.length})...`);
 
-  audio.play().then(() => {
-    if (playBtn) playBtn.innerText = "⏸ Pause";
-    setRadioStatus(`Playing ${preset.label}`);
-  }).catch(() => {
-    playRadioPreset(presetKey, urlIndex + 1);
-  });
+  radioFailoverTimer = setTimeout(() => {
+    if (audio.paused || audio.readyState < 2) {
+      playRadioPreset(presetKey, urlIndex + 1);
+    }
+  }, 5500);
+
+  const playPromise = audio.play();
+  if (playPromise && typeof playPromise.then === 'function') {
+    playPromise.then(() => {
+      clearRadioFailoverTimer();
+      if (playBtn) playBtn.innerText = "⏸ Pause";
+      setRadioStatus(`Live: ${preset.label}`);
+    }).catch(() => {
+      clearRadioFailoverTimer();
+      playRadioPreset(presetKey, urlIndex + 1);
+    });
+  }
 }
 
 function changeRadioStation(stationKey) {
@@ -3061,10 +3244,11 @@ function toggleRadio() {
   const playBtn = document.getElementById('radio-play-btn');
   if (!audio || !select) return;
 
-  const isPlayingStream = !audio.paused && audio.src && audio.src !== window.location.href;
+  const isPlayingStream = !audio.paused && !!audio.getAttribute('src');
   const isPlayingSynth = !!radioSynthTimer;
 
   if (isPlayingStream || isPlayingSynth) {
+    clearRadioFailoverTimer();
     audio.pause();
     stopSynthRadio();
     if (playBtn) playBtn.innerText = "▶ Play";
@@ -3077,10 +3261,10 @@ function toggleRadio() {
 function stopRadio() {
   const audio = document.getElementById('radio-audio');
   const playBtn = document.getElementById('radio-play-btn');
+  clearRadioFailoverTimer();
   stopSynthRadio();
   if (audio) {
     audio.pause();
-    audio.currentTime = 0;
     audio.removeAttribute('src');
     audio.load();
   }
@@ -3286,6 +3470,8 @@ function handleBackNavigation() {
   pauseAllFeedMedia();
   document.querySelectorAll('.tiktok-modal.active').forEach(m => m.classList.remove('active'));
   document.getElementById('feature-dropdown-menu').classList.remove('active');
+  const laughMenu = document.getElementById('laugh-popout-menu');
+  if (laughMenu) laughMenu.classList.remove('active');
   cleanupPeerConnection();
   cleanupLocalStream();
   const preview = document.getElementById('preview-area');
