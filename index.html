@@ -546,13 +546,45 @@ body {
 
 .live-pk-controls-row {
   position: absolute;
-  bottom: 256px;
-  right: 14px;
-  display: flex;
-  flex-direction: column;
+  top: 12px;
+  right: 12px;
+  display: block;
+  z-index: 9999;
+  pointer-events: auto;
+}
+.pk-settings-trigger {
+  border: 1px solid rgba(255,255,255,.22);
+  border-radius: 24px;
+  padding: 10px 14px;
+  color: #fff;
+  background: rgba(15,15,20,.88);
+  font-weight: 800;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+}
+.pk-settings-menu {
+  display: none;
+  position: absolute;
+  top: 46px;
+  right: 0;
+  width: min(260px, calc(100vw - 32px));
+  max-height: min(65vh, 420px);
+  overflow-y: auto;
+  padding: 10px;
   gap: 8px;
-  z-index: 9999 !important;
-  pointer-events: auto !important;
+  flex-direction: column;
+  border: 1px solid rgba(255,255,255,.16);
+  border-radius: 14px;
+  background: rgba(12,12,17,.97);
+  box-shadow: 0 12px 35px rgba(0,0,0,.55);
+}
+.pk-settings-menu.open { display: flex; }
+.pk-settings-menu .live-pk-toggle-btn {
+  width: 100%;
+  padding: 10px 12px;
+  font-size: .78rem;
+  text-align: left;
+  box-shadow: none;
 }
 
 .live-pk-toggle-btn {
@@ -1404,6 +1436,14 @@ const firebaseConfig = {
   storageBucket: "vibepulse-21950.firebasestorage.app",
   messagingSenderId: "845177411967",
   appId: "1:845177411967:web:cc46d730fdd6b161a5224a"
+};
+
+// Video hosting fallback for Firebase Spark-plan projects.
+// Create a Cloudinary account + UNSIGNED upload preset, then fill these two values.
+// Never put a Cloudinary API secret in this client-side file.
+const CLOUDINARY_CONFIG = {
+  cloudName: "jpoe3ivs",
+  unsignedUploadPreset: "vibepulse_video_upload"
 };
 
 const rtcConfig = {
@@ -2634,113 +2674,186 @@ function saveVideoRecordToFirestore(videoUrl, titleText, captionText, fileInput,
   });
 }
 
+function cloudinaryIsConfigured() {
+  return CLOUDINARY_CONFIG.cloudName &&
+    CLOUDINARY_CONFIG.unsignedUploadPreset &&
+    !CLOUDINARY_CONFIG.cloudName.startsWith("YOUR_") &&
+    !CLOUDINARY_CONFIG.unsignedUploadPreset.startsWith("YOUR_");
+}
+
+function uploadVideoToCloudinary(file, postBtn) {
+  return new Promise((resolve, reject) => {
+    if (!cloudinaryIsConfigured()) {
+      reject(new Error("Cloudinary is not configured. Add your Cloud Name and unsigned video upload preset in CLOUDINARY_CONFIG."));
+      return;
+    }
+    // Cloudinary's synchronous browser upload endpoint supports video assets.
+    // For files over 100 MB, configure a chunked/backend upload workflow instead.
+    if (file.size > 100 * 1024 * 1024) {
+      reject(new Error("This browser upload route supports videos up to 100 MB. Compress the video or use a chunked server-side uploader for larger files."));
+      return;
+    }
+    const endpoint = `https://api.cloudinary.com/v1_1/${encodeURIComponent(CLOUDINARY_CONFIG.cloudName)}/video/upload`;
+    const form = new FormData();
+    form.append("file", file);
+    form.append("upload_preset", CLOUDINARY_CONFIG.unsignedUploadPreset);
+    form.append("folder", "vibepulse/ugc_videos");
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", endpoint, true);
+    xhr.upload.onprogress = event => {
+      if (event.lengthComputable && postBtn) {
+        const percent = Math.round(event.loaded / event.total * 100);
+        postBtn.innerText = `⏳ Uploading ${percent}%...`;
+      }
+    };
+    xhr.onload = () => {
+      let data = {};
+      try { data = JSON.parse(xhr.responseText || "{}"); } catch (_) {}
+      if (xhr.status >= 200 && xhr.status < 300 && data.secure_url) {
+        resolve({ url: data.secure_url, provider: "cloudinary", publicId: data.public_id || "", bytes: data.bytes || file.size });
+      } else {
+        const detail = data.error && data.error.message ? data.error.message : `Cloudinary returned HTTP ${xhr.status}`;
+        reject(new Error(detail));
+      }
+    };
+    xhr.onerror = () => reject(new Error("Network/CORS error while connecting to Cloudinary. Check internet access and try again."));
+    xhr.ontimeout = () => reject(new Error("Cloudinary upload timed out. Try a smaller video or a more stable connection."));
+    xhr.timeout = 15 * 60 * 1000;
+    xhr.send(form);
+  });
+}
+
+function uploadVideoToFirebase(file, postBtn) {
+  return new Promise((resolve, reject) => {
+    if (!storage || !auth || !auth.currentUser) {
+      reject(new Error("Firebase Storage or authenticated user is unavailable."));
+      return;
+    }
+    const extension = (file.name.split(".").pop() || "").toLowerCase();
+    const detectedContentType = file.type || ({
+      mp4: "video/mp4", mov: "video/quicktime", m4v: "video/x-m4v",
+      webm: "video/webm", mkv: "video/x-matroska", "3gp": "video/3gpp",
+      avi: "video/x-msvideo", mpeg: "video/mpeg", mpg: "video/mpeg"
+    }[extension] || "application/octet-stream");
+    const cleanName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+    const uid = auth.currentUser.uid;
+    const filePath = `ugc_videos/${uid}/${Date.now()}_${cleanName}`;
+    const fileRef = storage.ref().child(filePath);
+    const task = fileRef.put(file, {
+      contentType: detectedContentType,
+      customMetadata: { ownerUid: uid, originalFileName: file.name.slice(0, 200) }
+    });
+    task.on("state_changed", snapshot => {
+      const pct = snapshot.totalBytes ? Math.round(snapshot.bytesTransferred / snapshot.totalBytes * 100) : 0;
+      if (postBtn) postBtn.innerText = `⏳ Uploading ${pct}%...`;
+    }, error => {
+      console.error("Firebase Storage upload details", {
+        code: error && error.code,
+        message: error && error.message,
+        serverResponse: error && error.serverResponse,
+        bucket: storage.app && storage.app.options && storage.app.options.storageBucket,
+        fileSize: file.size, path: filePath
+      });
+      reject(error);
+    }, async () => {
+      try {
+        const url = await task.snapshot.ref.getDownloadURL();
+        resolve({ url, provider: "firebase", publicId: filePath, bytes: file.size });
+      } catch (error) { reject(error); }
+    });
+  });
+}
+
 function publishUgcVideoPost() {
-  const fileInput = document.getElementById('upload-file-input');
-  const titleInput = document.getElementById('upload-title-input');
-  const captionInput = document.getElementById('upload-caption-input');
-  const postBtn = document.getElementById('publish-video-btn');
-
+  const fileInput = document.getElementById("upload-file-input");
+  const titleInput = document.getElementById("upload-title-input");
+  const captionInput = document.getElementById("upload-caption-input");
+  const postBtn = document.getElementById("publish-video-btn");
   if (!fileInput || !fileInput.files || !fileInput.files.length) {
-    alert("Please select a video file.");
-    return;
+    alert("Please select a video file."); return;
   }
-  if (!db || !storage) {
-    alert("Firebase Firestore or Storage is not initialized. Check Firebase configuration and Storage bucket.");
-    return;
-  }
-
+  if (!db) { alert("Firebase Firestore is not initialized. Check Firebase configuration."); return; }
   const file = fileInput.files[0];
-  const extension = (file.name.split(".").pop() || "").toLowerCase();
-  const knownVideoExtensions = ["mp4", "mov", "m4v", "webm", "mkv", "3gp", "avi", "mpeg", "mpg"];
-  if (file.type && !file.type.startsWith("video/")) {
-    alert("Please choose a valid video file.");
-    return;
+  const ext = (file.name.split(".").pop() || "").toLowerCase();
+  const allowed = ["mp4", "mov", "m4v", "webm", "mkv", "3gp", "avi", "mpeg", "mpg"];
+  if ((file.type && !file.type.startsWith("video/")) || (!file.type && !allowed.includes(ext))) {
+    alert("Please select a supported video file (MP4, MOV, WebM, etc.)."); return;
   }
-  if (!file.type && !knownVideoExtensions.includes(extension)) {
-    alert("The selected file is not recognized as a video. Please choose an MP4, MOV, WebM or other supported video.");
-    return;
-  }
+  const safeTitle = filterOffensiveWords(titleInput.value || "");
+  const safeCaption = filterOffensiveWords(captionInput.value || "#VibePulse");
+  if (!auth) { alert("Firebase Authentication is not initialized."); return; }
 
-  const safeTitle = filterOffensiveWords(titleInput.value || '');
-  const safeCaption = filterOffensiveWords(captionInput.value || '#VibePulse');
+  const beginUpload = async () => {
+    if (postBtn) { postBtn.disabled = true; postBtn.innerText = "⏳ Preparing upload..."; }
+    try {
+      let uploaded;
+      // Cloudinary is the recommended route for this project while it remains on
+      // Firebase Spark. If not configured, Firebase is attempted for projects with Storage access.
+      if (cloudinaryIsConfigured()) {
+        uploaded = await uploadVideoToCloudinary(file, postBtn);
+      } else {
+        try {
+          uploaded = await uploadVideoToFirebase(file, postBtn);
+        } catch (firebaseError) {
+          const serverText = String(firebaseError && firebaseError.serverResponse || "");
+          const likelySparkBlock = /402|403|billing|spark|quota|no.cost|pay.as.you.go/i.test(
+            `${firebaseError && firebaseError.code || ""} ${firebaseError && firebaseError.message || ""} ${serverText}`
+          );
+          if (likelySparkBlock || (firebaseError && firebaseError.code === "storage/unknown")) {
+            throw new Error("Firebase Storage upload is blocked or unavailable. Firebase Cloud Storage now requires the Blaze billing plan; changing Storage Rules cannot bypass this. To keep using a free Firebase Spark project, configure the Cloudinary free-tier video upload below. " + (firebaseError && firebaseError.message || ""));
+          }
+          throw firebaseError;
+        }
+      }
+      const myUid = auth.currentUser ? auth.currentUser.uid : getActiveUid();
+      const myName = getActiveName();
+      await db.collection("ugc_videos").add({
+        authorUid: myUid,
+        authorName: myName,
+        authorAvatar: myAvatarPhotoUrl || "",
+        videoUrl: uploaded.url,
+        videoProvider: uploaded.provider,
+        videoPublicId: uploaded.publicId || "",
+        videoBytes: uploaded.bytes || file.size,
+        title: safeTitle,
+        caption: safeCaption,
+        timestamp: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      if (postBtn) { postBtn.disabled = false; postBtn.innerText = "🚀 Post Video to Feed"; }
+      closeTikTokModal("upload-video-modal");
+      fileInput.value = ""; titleInput.value = ""; captionInput.value = "";
+      loadUgcVideoFeed();
+      loadMyChannelVideos();
+      alert("Video uploaded and posted successfully. Friends can view it in the community feed and your channel.");
+    } catch (error) {
+      resetUploadBtn(postBtn);
+      console.error("VibePulse video publishing failed", {
+        code: error && error.code,
+        message: error && error.message,
+        serverResponse: error && error.serverResponse,
+        fileSize: file.size,
+        cloudinaryConfigured: cloudinaryIsConfigured()
+      });
+      alert("Video post failed: " + (error && error.message || error) +
+        (cloudinaryIsConfigured() ? "" : "\n\nTo enable uploads without Firebase Blaze, add Cloudinary Cloud Name and an UNSIGNED video upload preset in CLOUDINARY_CONFIG near the top of the script."));
+    }
+  };
 
-  // Storage Rules normally require Firebase Authentication. Sign in anonymously
-  // for guest creators before creating the user-scoped Storage path.
-  if (!auth) {
-    alert("Firebase Authentication is not initialized. Check your Firebase setup.");
-    return;
-  }
   if (!auth.currentUser) {
     if (postBtn) { postBtn.disabled = true; postBtn.innerText = "⏳ Connecting account..."; }
     auth.signInAnonymously().then(credential => {
       currentUser = credential.user;
-      safeStorageSet('vibepulse_uid', credential.user.uid);
-      publishUgcVideoPost();
+      safeStorageSet("vibepulse_uid", credential.user.uid);
+      beginUpload();
     }).catch(error => {
       resetUploadBtn(postBtn);
-      console.error("Anonymous Firebase sign-in failed before upload:", error);
-      alert("Please sign in before uploading. Firebase anonymous sign-in failed: " + (error.message || error));
+      console.error("Anonymous sign-in failed", error);
+      alert("Please sign in before uploading: " + (error.message || error));
     });
-    return;
+  } else {
+    currentUser = auth.currentUser;
+    beginUpload();
   }
-
-  const cleanName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-  const filePath = `ugc_videos/${getActiveUid()}/${Date.now()}_${cleanName}`;
-  const fileRef = storage.ref().child(filePath);
-  const detectedContentType = file.type || ({
-    mp4: "video/mp4", mov: "video/quicktime", m4v: "video/x-m4v",
-    webm: "video/webm", mkv: "video/x-matroska", "3gp": "video/3gpp",
-    avi: "video/x-msvideo", mpeg: "video/mpeg", mpg: "video/mpeg"
-  }[extension] || "application/octet-stream");
-
-  if (postBtn) {
-    postBtn.disabled = true;
-    postBtn.innerText = "⏳ Uploading 0%...";
-  }
-
-  let uploadTask;
-  try {
-    uploadTask = fileRef.put(file, {
-      contentType: detectedContentType,
-      customMetadata: {
-        ownerUid: getActiveUid(),
-        originalFileName: file.name.slice(0, 200)
-      }
-    });
-  } catch (err) {
-    resetUploadBtn(postBtn);
-    alert("Could not start Firebase upload: " + (err.message || err));
-    return;
-  }
-
-  uploadTask.on("state_changed", (snapshot) => {
-    const percent = snapshot.totalBytes
-      ? Math.round((snapshot.bytesTransferred / snapshot.totalBytes) * 100)
-      : 0;
-    if (postBtn) postBtn.innerText = `⏳ Uploading ${percent}%...`;
-  }, (error) => {
-    resetUploadBtn(postBtn);
-    const code = error && error.code ? error.code : "unknown";
-    const message = error && error.message ? error.message : String(error);
-    console.error("VibePulse Firebase Storage upload failed", {
-      code, message, serverResponse: error && error.serverResponse,
-      bucket: (storage.app && storage.app.options && storage.app.options.storageBucket) || firebaseConfig.storageBucket,
-      fileSize: file.size, contentType: detectedContentType, filePath
-    });
-    alert(`Video upload failed (${code}). ${message}\n\nCheck Firebase Storage Rules, billing/quota, the configured bucket, and network access. See browser Console for server response.`);
-  }, async () => {
-    try {
-      const downloadUrl = await uploadTask.snapshot.ref.getDownloadURL();
-      await saveVideoRecordToFirestore(downloadUrl, safeTitle, safeCaption, fileInput, titleInput, captionInput, postBtn);
-      alert("Video uploaded and posted successfully.");
-    } catch (error) {
-      resetUploadBtn(postBtn);
-      console.error("Video uploaded but Firestore post creation failed:", error);
-      alert("The video uploaded, but its feed record could not be saved (" +
-        (error.code || "firestore/error") + "): " + (error.message || error) +
-        ". Check Firestore Rules. Your video remains in Firebase Storage.");
-    }
-  });
 }
 
 function resetUploadBtn(btn) {
@@ -2977,11 +3090,14 @@ function renderLiveCameraView(stream, isPkConnected, opponentName = "Opponent") 
     </div>
     <div id="pk-connection-status" style="position:absolute;top:58px;left:50%;transform:translateX(-50%);z-index:20;background:rgba(0,0,0,.72);color:#fff;padding:5px 9px;border-radius:8px;font-size:.65rem;max-width:90%;text-align:center;">🎤 Your microphone is on. Waiting for opponent...</div>
     <div class="live-pk-controls-row">
-      <button id="pk-invite-btn" class="live-pk-toggle-btn" onclick="openPkInviteModal()">⚔️ Invite Creator to PK</button>
-      <button id="pk-mic-btn" class="live-pk-toggle-btn" style="background:#166534;" onclick="togglePkMic()">🎤 Mute Mic</button>
-      <button id="pk-camera-btn" class="live-pk-toggle-btn" style="background:#27272a;" onclick="togglePkCamera()">📷 Camera On</button>
-      <button id="pk-audio-btn" class="live-pk-toggle-btn" style="background:#075985;" onclick="enableOpponentAudio()">🔊 Enable Opponent Audio</button>
-      <button id="pk-end-btn" class="live-pk-toggle-btn" style="background:#991b1b;" onclick="endPkBattle()">⏹ End Live / PK</button>
+      <button type="button" class="pk-settings-trigger" aria-expanded="false" aria-controls="pk-settings-menu" onclick="togglePkSettings()">⚙️ PK Match Settings ▾</button>
+      <div class="pk-settings-menu" id="pk-settings-menu">
+        <button id="pk-invite-btn" class="live-pk-toggle-btn" onclick="openPkInviteModal();togglePkSettings(false)">⚔️ Invite Creator to PK</button>
+        <button id="pk-mic-btn" class="live-pk-toggle-btn" style="background:#166534;" onclick="togglePkMic()">🎤 Mute Mic</button>
+        <button id="pk-camera-btn" class="live-pk-toggle-btn" style="background:#27272a;" onclick="togglePkCamera()">📷 Camera On</button>
+        <button id="pk-audio-btn" class="live-pk-toggle-btn" style="background:#075985;" onclick="enableOpponentAudio()">🔊 Enable Opponent Audio</button>
+        <button id="pk-end-btn" class="live-pk-toggle-btn" style="background:#991b1b;" onclick="endPkBattle();togglePkSettings(false)">⏹ End Live / PK</button>
+      </div>
     </div>
   `;
   const localVid = document.getElementById('local-live-video');
@@ -3096,6 +3212,15 @@ function declinePkBattleInvitation() {
   if (db && activeIncomingPkInviteId) {
     db.collection("pk_invites").doc(activeIncomingPkInviteId).update({ status: "declined" }).catch(()=>{});
   }
+}
+
+function togglePkSettings(forceState) {
+  const menu = document.getElementById("pk-settings-menu");
+  const trigger = document.querySelector(".pk-settings-trigger");
+  if (!menu) return;
+  const open = typeof forceState === "boolean" ? forceState : !menu.classList.contains("open");
+  menu.classList.toggle("open", open);
+  if (trigger) trigger.setAttribute("aria-expanded", open ? "true" : "false");
 }
 
 function toggleLivePKBattleSim() {
