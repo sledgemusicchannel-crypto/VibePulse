@@ -58,9 +58,10 @@ html, body {
   left: 0;
   right: 0;
   padding: max(10px, env(safe-area-inset-top)) 12px 10px 12px;
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
+  gap: 8px;
   z-index: 600;
   background: linear-gradient(180deg, rgba(5,5,5,0.88) 0%, rgba(5,5,5,0) 100%);
   pointer-events: auto;
@@ -69,12 +70,13 @@ html, body {
 .left-header-group {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
+  min-width: 0;
   pointer-events: auto;
 }
 
 .back-nav-btn {
-  background: rgba(24, 24, 27, 0.9);
+  background: rgba(24, 24, 27, 0.92);
   border: 1px solid rgba(255, 255, 255, 0.22);
   color: #fff;
   padding: 5px 9px;
@@ -82,6 +84,7 @@ html, body {
   font-size: 0.7rem;
   font-weight: 700;
   cursor: pointer;
+  white-space: nowrap;
   pointer-events: auto !important;
 }
 
@@ -89,6 +92,7 @@ html, body {
   position: relative;
   width: 34px;
   height: 34px;
+  flex-shrink: 0;
   border-radius: 50%;
   background: linear-gradient(45deg, var(--accent-pink), var(--accent-cyan));
   padding: 2px;
@@ -125,19 +129,21 @@ html, body {
 }
 
 .brand-logo {
-  font-size: 0.88rem;
+  font-size: 0.84rem;
   font-weight: 900;
   letter-spacing: 0.2px;
   display: flex;
   align-items: center;
   gap: 4px;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .brand-badge {
   background: var(--accent-pink);
   color: #fff;
-  font-size: 0.56rem;
+  font-size: 0.54rem;
   padding: 2px 5px;
   border-radius: 5px;
   font-weight: 900;
@@ -158,17 +164,19 @@ html, body {
   font-size: 0.72rem;
   font-weight: 800;
   cursor: pointer;
+  white-space: nowrap;
   pointer-events: auto !important;
 }
 
 .right-header-group {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 6px;
 }
 
 .active-users-pill {
-  background: rgba(24, 24, 27, 0.9);
+  background: rgba(24, 24, 27, 0.92);
   border: 1px solid rgba(34, 197, 94, 0.45);
   color: #fff;
   padding: 5px 9px;
@@ -305,13 +313,13 @@ html, body {
 
 .video-overlay-info {
   position: absolute;
-  bottom: 172px;
+  bottom: 244px;
   left: 14px;
-  right: 80px;
+  right: 72px;
   z-index: 20;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 5px;
   text-shadow: 0 2px 6px rgba(0,0,0,0.9);
   pointer-events: none;
 }
@@ -322,7 +330,13 @@ html, body {
   gap: 8px;
 }
 
-.video-author-name { font-size: 0.95rem; font-weight: 800; color: #fff; cursor: pointer; pointer-events: auto !important; }
+.video-author-name {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: #fff;
+  cursor: pointer;
+  pointer-events: auto !important;
+}
 
 .follow-action-btn {
   background: var(--accent-pink);
@@ -333,16 +347,16 @@ html, body {
   font-size: 0.68rem;
   font-weight: bold;
   cursor: pointer;
+  flex-shrink: 0;
   pointer-events: auto !important;
 }
 
 .video-caption {
   font-size: 0.78rem;
   color: #f4f4f5;
-  line-height: 1.3;
-  max-height: 3.6em;
+  line-height: 1.32;
+  max-height: 3.9em;
   overflow: hidden;
-  text-overflow: ellipsis;
   display: -webkit-box;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
@@ -350,42 +364,47 @@ html, body {
 
 .video-side-actions {
   position: absolute;
-  bottom: 178px;
+  bottom: 246px;
   right: 12px;
   z-index: 400 !important;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
+  gap: 11px;
   pointer-events: auto !important;
 }
 
 .video-action-btn {
-  background: none;
-  border: none;
+  background: rgba(15, 15, 20, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  padding: 6px 7px;
   color: white;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 3px;
+  gap: 2px;
   cursor: pointer;
-  font-size: 1.3rem;
+  font-size: 1.15rem;
   text-shadow: 0 2px 6px rgba(0,0,0,0.8);
   pointer-events: auto !important;
   z-index: 401 !important;
   position: relative;
 }
 
-.video-action-btn span { font-size: 0.65rem; font-weight: bold; }
+.video-action-btn span {
+  font-size: 0.6rem;
+  font-weight: 700;
+}
 
 .video-delete-badge {
   position: absolute;
-  top: 60px;
-  right: 14px;
-  background: rgba(239, 68, 68, 0.9);
+  top: 62px;
+  right: 12px;
+  background: rgba(239, 68, 68, 0.92);
   color: white;
   border: none;
-  padding: 5px 12px;
+  padding: 5px 11px;
   border-radius: 8px;
   font-size: 0.7rem;
   font-weight: bold;
@@ -396,23 +415,23 @@ html, body {
 
 .left-side-floating-controls {
   position: absolute;
-  top: 80px;
+  top: 66px;
   left: 12px;
   z-index: 500;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 14px;
+  gap: 20px;
   pointer-events: auto;
 }
 
 .floating-side-icon-btn {
-  width: 40px;
-  height: 40px;
+  width: 38px;
+  height: 38px;
   background: rgba(24, 24, 27, 0.92);
   border: 1px solid rgba(255, 255, 255, 0.22);
   border-radius: 50%;
-  font-size: 1.15rem;
+  font-size: 1.1rem;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -430,13 +449,16 @@ html, body {
 
 .floating-side-icon-btn .count-badge {
   font-size: 0.6rem;
-  font-weight: bold;
+  font-weight: 800;
   position: absolute;
-  bottom: -14px;
+  bottom: -15px;
   left: 50%;
   transform: translateX(-50%);
+  background: rgba(0, 0, 0, 0.72);
+  padding: 1px 6px;
+  border-radius: 8px;
   color: #fff;
-  text-shadow: 0 1px 4px rgba(0,0,0,0.9);
+  white-space: nowrap;
 }
 
 .laugh-hub-wrapper {
@@ -448,7 +470,7 @@ html, body {
 .laugh-popout-panel {
   display: none;
   position: absolute;
-  left: 48px;
+  left: 46px;
   top: 50%;
   transform: translateY(-50%);
   background: rgba(15, 10, 20, 0.98);
@@ -473,7 +495,7 @@ html, body {
   border-radius: 50%;
   width: 32px;
   height: 32px;
-  font-size: 1.1rem;
+  font-size: 1.05rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -483,7 +505,7 @@ html, body {
 
 .laugh-option-btn:hover,
 .laugh-option-btn:active {
-  transform: scale(1.18);
+  transform: scale(1.15);
   background: rgba(254, 44, 85, 0.35);
 }
 
@@ -511,7 +533,7 @@ html, body {
 
 .pk-label-tag {
   position: absolute;
-  top: 96px;
+  top: 66px;
   left: 12px;
   background: rgba(0,0,0,0.75);
   padding: 5px 10px;
@@ -534,10 +556,10 @@ html, body {
 .pk-settings-trigger {
   border: 1px solid rgba(255,255,255,0.28);
   border-radius: 22px;
-  padding: 9px 14px;
+  padding: 8px 13px;
   color: #fff;
   background: linear-gradient(135deg, rgba(24,24,27,0.95), rgba(39,39,42,0.95));
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   font-weight: 800;
   cursor: pointer;
   backdrop-filter: blur(12px);
@@ -556,9 +578,9 @@ html, body {
 .pk-settings-menu {
   display: none;
   position: absolute;
-  top: 44px;
+  top: 42px;
   right: 0;
-  width: min(250px, calc(100vw - 28px));
+  width: min(240px, calc(100vw - 28px));
   max-height: min(62vh, 420px);
   overflow-y: auto;
   padding: 10px;
@@ -581,7 +603,7 @@ html, body {
   width: 100%;
   padding: 10px 12px;
   border-radius: 10px;
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   text-align: left;
   box-shadow: none;
   display: flex;
@@ -593,15 +615,14 @@ html, body {
   background: linear-gradient(135deg, #fe2c55, #ff007f);
   color: white;
   border: none;
-  padding: 12px 20px;
+  padding: 11px 18px;
   border-radius: 28px;
   font-weight: 900;
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   cursor: pointer;
   box-shadow: 0 8px 25px rgba(254, 44, 85, 0.9);
   pointer-events: auto !important;
   touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
 }
 
 .media-placeholder {
@@ -649,7 +670,7 @@ html, body {
   right: 0;
   padding: 8px 12px 6px 12px;
   z-index: 350;
-  background: linear-gradient(0deg, var(--bg-dark) 0%, rgba(5,5,5,0.92) 76%, rgba(5,5,5,0) 100%);
+  background: linear-gradient(0deg, var(--bg-dark) 0%, rgba(5,5,5,0.92) 78%, rgba(5,5,5,0) 100%);
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -673,12 +694,12 @@ html, body {
 
 .chat-scroll-btn {
   background: rgba(24, 24, 27, 0.95);
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.28);
   color: #fff;
   width: 28px;
   height: 24px;
   border-radius: 7px;
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   font-weight: bold;
   cursor: pointer;
   display: inline-flex;
@@ -696,8 +717,8 @@ html, body {
 .chat-feed {
   position: relative;
   z-index: 360;
-  height: 118px;
-  max-height: 118px;
+  height: 112px;
+  max-height: 112px;
   min-height: 0;
   overflow-y: auto !important;
   -webkit-overflow-scrolling: touch;
@@ -711,17 +732,9 @@ html, body {
   scrollbar-width: thin;
   scrollbar-color: rgba(255,255,255,0.45) rgba(255,255,255,0.08);
 }
-.chat-feed::-webkit-scrollbar {
-  width: 5px;
-}
-.chat-feed::-webkit-scrollbar-track {
-  background: rgba(255,255,255,0.06);
-  border-radius: 4px;
-}
-.chat-feed::-webkit-scrollbar-thumb {
-  background: rgba(255,255,255,0.45);
-  border-radius: 4px;
-}
+.chat-feed::-webkit-scrollbar { width: 5px; }
+.chat-feed::-webkit-scrollbar-track { background: rgba(255,255,255,0.06); border-radius: 4px; }
+.chat-feed::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.45); border-radius: 4px; }
 
 .chat-bubble {
   background: rgba(0, 0, 0, 0.88);
@@ -732,7 +745,7 @@ html, body {
   font-size: 0.7rem;
   color: #fff;
   width: fit-content;
-  max-width: 94%;
+  max-width: 95%;
   word-break: break-word;
   display: flex;
   align-items: center;
@@ -743,7 +756,7 @@ html, body {
 .active-room-tag {
   align-self: flex-start;
   background: rgba(0, 0, 0, 0.78);
-  padding: 2px 8px;
+  padding: 3px 9px;
   border-radius: 8px;
   font-size: 0.62rem;
   font-weight: bold;
@@ -762,13 +775,13 @@ html, body {
 }
 
 .chat-translate-btn {
-  background: rgba(37, 244, 238, 0.2);
-  border: 1px solid rgba(37, 244, 238, 0.5);
+  background: rgba(37, 244, 238, 0.18);
+  border: 1px solid rgba(37, 244, 238, 0.45);
   color: var(--accent-cyan);
-  padding: 6px 8px;
+  padding: 7px 9px;
   border-radius: 16px;
-  font-size: 0.65rem;
-  font-weight: bold;
+  font-size: 0.66rem;
+  font-weight: 700;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -781,18 +794,19 @@ html, body {
 .chat-input-wrapper {
   position: relative;
   flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
 }
 
 .chat-input {
   width: 100%;
-  background: rgba(255, 255, 255, 0.2);
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  padding: 6px 36px 6px 10px;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  padding: 7px 34px 7px 11px;
   border-radius: 16px;
   color: white;
-  font-size: 0.72rem;
+  font-size: 0.74rem;
   outline: none;
   pointer-events: auto !important;
 }
@@ -841,11 +855,12 @@ html, body {
   background: var(--accent-pink);
   color: white;
   border: none;
-  padding: 6px 12px;
+  padding: 7px 13px;
   border-radius: 16px;
   font-weight: bold;
   font-size: 0.72rem;
   cursor: pointer;
+  white-space: nowrap;
   pointer-events: auto !important;
   flex-shrink: 0;
 }
@@ -860,9 +875,10 @@ html, body {
   backdrop-filter: blur(12px);
   border: 1px solid rgba(255, 255, 255, 0.15);
   border-radius: 16px;
-  display: flex;
-  justify-content: space-around;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
   align-items: center;
+  justify-items: center;
   z-index: 500;
   box-shadow: 0 -4px 20px rgba(0,0,0,0.6);
   pointer-events: auto !important;
@@ -876,8 +892,11 @@ html, body {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 2px;
   cursor: pointer;
+  width: 100%;
+  height: 100%;
   pointer-events: auto !important;
 }
 
@@ -947,7 +966,7 @@ html, body {
   padding: 18px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 11px;
   max-height: 85vh;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
@@ -970,15 +989,48 @@ html, body {
 }
 
 .modal-header {
-  display: flex; justify-content: space-between; align-items: center; font-weight: bold; font-size: 0.95rem; padding-bottom: 8px; border-bottom: 1px solid #27272a;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: bold;
+  font-size: 0.95rem;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #27272a;
 }
-.modal-close { cursor: pointer; font-size: 1.1rem; color: var(--text-muted); padding: 6px; pointer-events: auto !important; z-index: 100002 !important; }
+.modal-close {
+  cursor: pointer;
+  font-size: 1.1rem;
+  color: var(--text-muted);
+  padding: 4px 8px;
+  pointer-events: auto !important;
+  z-index: 100002 !important;
+}
 
-.btn { padding: 11px 14px; border-radius: 10px; border: none; font-weight: bold; cursor: pointer; font-size: 0.82rem; pointer-events: auto !important; touch-action: manipulation; z-index: 100002 !important; }
+.btn {
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: none;
+  font-weight: bold;
+  cursor: pointer;
+  font-size: 0.8rem;
+  pointer-events: auto !important;
+  touch-action: manipulation;
+  z-index: 100002 !important;
+}
 .btn-primary { background: var(--accent-pink); color: white; }
 .btn-secondary { background: #27272a; color: white; }
 .btn-danger { background: #ef4444; color: white; }
-.input-field { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #3f3f46; background: #09090b; color: white; font-size: 0.82rem; pointer-events: auto !important; outline: none; }
+.input-field {
+  width: 100%;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #3f3f46;
+  background: #09090b;
+  color: white;
+  font-size: 0.8rem;
+  pointer-events: auto !important;
+  outline: none;
+}
 
 .gift-categories-bar {
   display: flex;
@@ -1037,7 +1089,20 @@ html, body {
 .free-gift-tag { font-size: 0.62rem; color: var(--accent-green); font-weight: bold; }
 
 #effect-overlay {
-  position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 150; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 8px; transition: all 0.45s ease; opacity: 0;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 95000;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.45s ease;
+  opacity: 0;
 }
 </style>
 </head>
@@ -1045,55 +1110,34 @@ html, body {
 
 <div id="effect-overlay"></div>
 
-<!-- Left-Side Floating Controls (Single 😂 button opens all scary/echo laughter & voice reactions) -->
-<div class="left-side-floating-controls">
-  <button class="floating-side-icon-btn" onclick="triggerLoveReaction()" title="Love ❤️">❤️<span class="count-badge" id="left-love-counter-display">0</span></button>
-
-  <div class="laugh-hub-wrapper">
-    <button type="button" class="floating-side-icon-btn" onclick="toggleLaughPopout()" title="Scary Echo Laughs & Voices 😂">😂</button>
-    <div class="laugh-popout-panel" id="laugh-popout-menu" aria-label="Scary Echo Laughter & Voices">
-      <button type="button" class="laugh-option-btn" onclick="selectLaughFromHub('😂', 'hahaaha')" title="hahaaha (Echo Laugh)">😂</button>
-      <button type="button" class="laugh-option-btn" onclick="selectLaughFromHub('🤣', 'hahaha')" title="hahaha (Maniac Echo)">🤣</button>
-      <button type="button" class="laugh-option-btn" onclick="selectLaughFromHub('👻', 'who_are_you')" title="who are you (Scary Echo)">👻</button>
-      <button type="button" class="laugh-option-btn" onclick="selectLaughFromHub('😱', 'woooow')" title="woooow (Haunted Echo)">😱</button>
-      <button type="button" class="laugh-option-btn" onclick="selectLaughFromHub('🤔', 'mmmh')" title="mmmh (Creepy Hum Echo)">🤔</button>
-      <button type="button" class="laugh-option-btn" onclick="selectLaughFromHub('😈', 'hehehe')" title="hehehe (Whisper Echo)">😈</button>
-      <button type="button" class="laugh-option-btn" onclick="selectLaughFromHub('👁️', 'i_see_you')" title="i see you (Spooky Echo)">👁️</button>
-    </div>
-  </div>
-
-  <button class="floating-side-icon-btn" onclick="openDuetModal()" title="Duet 👥">👥</button>
-</div>
-
 <div class="app-viewport">
   <div class="top-overlay">
     <div class="left-header-group">
-      <button class="back-nav-btn" onclick="handleBackNavigation()">◄ Back</button>
+      <button type="button" class="back-nav-btn" onclick="handleBackNavigation()">◄ Back</button>
       <div class="avatar-ring-container" onclick="openTikTokModal('profile-modal')" title="Profile">
         <div class="avatar-ring-img" id="top-left-avatar-display">👤</div>
-        <div class="online-dot-badge"></div>
+        <div class="online-dot-badge" id="my-online-dot"></div>
       </div>
       <div class="brand-logo">⚡ VibePulse <span class="brand-badge">LIVE</span></div>
     </div>
 
-    <!-- Centered Menu Button -->
     <div class="center-header-group">
-      <button class="menu-dropdown-btn" onclick="toggleFeatureMenu()">⚡ Menu</button>
+      <button type="button" class="menu-dropdown-btn" onclick="toggleFeatureMenu()">⚡ Menu</button>
     </div>
 
     <div class="right-header-group">
-      <div class="active-users-pill" onclick="openGlobalChatTab()">🟢 <span id="top-hud-count">1</span> Online</div>
+      <div class="active-users-pill" onclick="openGlobalChatTab()">🟢 <span id="top-hud-count">0</span> Online</div>
     </div>
   </div>
 
   <div class="feature-menu-panel" id="feature-dropdown-menu">
-    <button class="menu-item-btn" onclick="openGlobalChatTab(); toggleFeatureMenu();">💬 Global Lounge Chat Tab</button>
-    <button class="menu-item-btn" onclick="startLiveCamera(); toggleFeatureMenu();">🔴 Go Live & PK Battle</button>
-    <button class="menu-item-btn" onclick="openVideoCallModal(); toggleFeatureMenu();">📞 Voice & Video Call</button>
-    <button class="menu-item-btn" onclick="triggerAction('jukebox'); toggleFeatureMenu();">🎵 YouTube Jukebox</button>
-    <button class="menu-item-btn" onclick="openFreeGiftsModal(); toggleFeatureMenu();">🎁 Free Roses, Coins &amp; Gifts (<span id="menu-rose-count">0</span>)</button>
-    <button class="menu-item-btn" onclick="openTikTokModal('profile-modal'); toggleFeatureMenu();">👤 Profile & Auth Settings</button>
-    <button class="menu-item-btn" onclick="toggleThemeMode(); toggleFeatureMenu();">🌓 Toggle Dark / Light Theme</button>
+    <button type="button" class="menu-item-btn" onclick="openGlobalChatTab(); toggleFeatureMenu();">💬 Global Lounge Chat Tab</button>
+    <button type="button" class="menu-item-btn" onclick="startLiveCamera(); toggleFeatureMenu();">🔴 Go Live & PK Battle</button>
+    <button type="button" class="menu-item-btn" onclick="openVideoCallModal(); toggleFeatureMenu();">📞 Voice & Video Call</button>
+    <button type="button" class="menu-item-btn" onclick="triggerAction('jukebox'); toggleFeatureMenu();">🎵 YouTube Jukebox</button>
+    <button type="button" class="menu-item-btn" onclick="openFreeGiftsModal(); toggleFeatureMenu();">🎁 Free Roses, Coins &amp; Gifts (<span id="menu-rose-count">0</span>)</button>
+    <button type="button" class="menu-item-btn" onclick="openTikTokModal('profile-modal'); toggleFeatureMenu();">👤 Profile & Auth Settings</button>
+    <button type="button" class="menu-item-btn" onclick="toggleThemeMode(); toggleFeatureMenu();">🌓 Toggle Dark / Light Theme</button>
 
     <div class="menu-radio-section">
       <div style="font-size:0.7rem; font-weight:bold; color:var(--accent-cyan);">📻 LAUNCHcast / Online Radio</div>
@@ -1109,14 +1153,33 @@ html, body {
       </select>
       <div id="radio-status-display" style="font-size:0.62rem; color:#a1a1aa;">Ready — Select or press Play</div>
       <div class="radio-controls-row">
-        <button class="radio-control-btn" id="radio-play-btn" onclick="toggleRadio()">▶ Play</button>
-        <button class="radio-control-btn" onclick="playRadioPreset(document.getElementById('radio-station-select').value, (activeRadioUrlIndex + 1))">⟳ Relay</button>
-        <button class="radio-control-btn" onclick="stopRadio()">⏹ Stop</button>
+        <button type="button" class="radio-control-btn" id="radio-play-btn" onclick="toggleRadio()">▶ Play</button>
+        <button type="button" class="radio-control-btn" onclick="playRadioPreset(document.getElementById('radio-station-select').value, (activeRadioUrlIndex + 1))">⟳ Relay</button>
+        <button type="button" class="radio-control-btn" onclick="stopRadio()">⏹ Stop</button>
       </div>
     </div>
   </div>
 
   <audio id="radio-audio" preload="auto"></audio>
+
+  <div class="left-side-floating-controls">
+    <button type="button" class="floating-side-icon-btn" onclick="triggerLoveReaction()" title="Love ❤️">❤️<span class="count-badge" id="left-love-counter-display">0</span></button>
+
+    <div class="laugh-hub-wrapper">
+      <button type="button" class="floating-side-icon-btn" onclick="toggleLaughPopout()" title="Scary Echo Laughs & Voices 😂">😂</button>
+      <div class="laugh-popout-panel" id="laugh-popout-menu" aria-label="Scary Echo Laughter & Voices">
+        <button type="button" class="laugh-option-btn" onclick="selectLaughFromHub('😂', 'hahaaha')" title="hahaaha (Echo Laugh)">😂</button>
+        <button type="button" class="laugh-option-btn" onclick="selectLaughFromHub('🤣', 'hahaha')" title="hahaha (Maniac Echo)">🤣</button>
+        <button type="button" class="laugh-option-btn" onclick="selectLaughFromHub('👻', 'who_are_you')" title="who are you (Scary Echo)">👻</button>
+        <button type="button" class="laugh-option-btn" onclick="selectLaughFromHub('😱', 'woooow')" title="woooow (Haunted Echo)">😱</button>
+        <button type="button" class="laugh-option-btn" onclick="selectLaughFromHub('🤔', 'mmmh')" title="mmmh (Creepy Hum Echo)">🤔</button>
+        <button type="button" class="laugh-option-btn" onclick="selectLaughFromHub('😈', 'hehehe')" title="hehehe (Whisper Echo)">😈</button>
+        <button type="button" class="laugh-option-btn" onclick="selectLaughFromHub('👁️', 'i_see_you')" title="i see you (Spooky Echo)">👁️</button>
+      </div>
+    </div>
+
+    <button type="button" class="floating-side-icon-btn" onclick="openDuetModal()" title="Duet 👥">👥</button>
+  </div>
 
   <div class="media-container" id="preview-area">
     <div class="video-feed-container" id="ugc-video-feed">
@@ -1137,7 +1200,6 @@ html, body {
       <div class="chat-bubble">🟢 <b>System:</b> Swipe up/down to watch videos, tap avatars to view channels!</div>
     </div>
 
-    <!-- Chat Input Row with In-Chat Voice & Text Translator Button -->
     <form class="chat-input-row" onsubmit="sendChatMessage(); return false;">
       <button type="button" class="chat-translate-btn" onclick="openVoiceTranslatorModal()" title="Voice & Text Translator">🎤 Translate</button>
 
@@ -1164,15 +1226,15 @@ html, body {
       <button type="submit" class="chat-send-btn">Send</button>
     </form>
   </div>
-</div>
 
-<nav class="bottom-nav">
-  <button class="nav-item active" onclick="switchTab('feed')">🏠<span>Home</span></button>
-  <button class="nav-item" onclick="openFreeGiftsModal()">🎁<span>Gifts</span></button>
-  <button class="btn-plus-tiktok" onclick="openTikTokModal('plus-modal')"><span class="btn-plus-icon">+</span></button>
-  <button class="nav-item" onclick="openGlobalChatTab()">💬<span>Chat</span></button>
-  <button class="nav-item" onclick="openTikTokModal('profile-modal')">👤<span>Profile</span></button>
-</nav>
+  <nav class="bottom-nav">
+    <button type="button" class="nav-item active" onclick="switchTab('feed')">🏠<span>Home</span></button>
+    <button type="button" class="nav-item" onclick="openFreeGiftsModal()">🎁<span>Gifts</span></button>
+    <button type="button" class="btn-plus-tiktok" onclick="openTikTokModal('plus-modal')" aria-label="Create Content"><span class="btn-plus-icon">+</span></button>
+    <button type="button" class="nav-item" onclick="openGlobalChatTab()">💬<span>Chat</span></button>
+    <button type="button" class="nav-item" onclick="openTikTokModal('profile-modal')">👤<span>Profile</span></button>
+  </nav>
+</div>
 
 <!-- Free Friendly Roses, Coins & Gifts Modal -->
 <div class="tiktok-modal" id="free-gifts-modal" onclick="if(event.target === this) closeTikTokModal('free-gifts-modal')">
@@ -1191,7 +1253,7 @@ html, body {
       <button type="button" class="gift-cat-pill" onclick="filterGiftCategory('villas', this)">🏡 Villas</button>
     </div>
     <div class="free-gifts-grid" id="free-gifts-picker-grid"></div>
-    <button class="btn btn-primary" onclick="sendFreeRose('Classic Rose', '🌹', 'rose'); closeTikTokModal('free-gifts-modal');">🌹 Quick Send Free Rose</button>
+    <button type="button" class="btn btn-primary" onclick="sendFreeRose('Classic Rose', '🌹', 'rose'); closeTikTokModal('free-gifts-modal');">🌹 Quick Send Free Rose</button>
   </div>
 </div>
 
@@ -1213,25 +1275,25 @@ html, body {
   </div>
 </div>
 
-<!-- MODALS -->
+<!-- Create Content Modal -->
 <div class="tiktok-modal" id="plus-modal" onclick="if(event.target === this) closeTikTokModal('plus-modal')">
   <div class="modal-body-container">
-    <div class="modal-header"><span>🎥 Create & Post Content</span><span class="modal-close" onclick="closeTikTokModal('plus-modal')">✕</span></div>
-    <button class="btn btn-primary" onclick="openUploadVideoModal()">📤 Upload Video with Title & Description</button>
-    <button class="btn btn-secondary" onclick="openHighlightStoryModal()">✨ Add Highlight Story</button>
-    <button class="btn btn-secondary" onclick="startLiveCamera()">🔴 Go Live & PK Battle</button>
+    <div class="modal-header"><span>🎥 Create &amp; Post Content</span><span class="modal-close" onclick="closeTikTokModal('plus-modal')">✕</span></div>
+    <button type="button" class="btn btn-primary" onclick="openUploadVideoModal()">📤 Upload Video with Title &amp; Description</button>
+    <button type="button" class="btn btn-secondary" onclick="openHighlightStoryModal()">✨ Add Highlight Story</button>
+    <button type="button" class="btn btn-secondary" onclick="startLiveCamera()">🔴 Go Live &amp; PK Battle</button>
   </div>
 </div>
 
 <!-- PK Battle Invitation & Matchmaking Modal -->
 <div class="tiktok-modal" id="pk-invite-modal" onclick="if(event.target === this) closeTikTokModal('pk-invite-modal')">
   <div class="modal-body-container">
-    <div class="modal-header"><span>⚔️ PK Battle Matchmaking & Creator Lobby</span><span class="modal-close" onclick="closeTikTokModal('pk-invite-modal')">✕</span></div>
+    <div class="modal-header"><span>⚔️ PK Battle Matchmaking &amp; Creator Lobby</span><span class="modal-close" onclick="closeTikTokModal('pk-invite-modal')">✕</span></div>
     <p style="font-size:0.75rem; color:#a1a1aa;">Online creators active in the last 2 minutes:</p>
     <div id="online-creators-pk-list" style="display:flex; flex-direction:column; gap:6px; max-height:220px; overflow-y:auto; background:#09090b; padding:8px; border-radius:8px;">
       <div style="font-size:0.7rem; color:#a1a1aa; text-align:center; padding:12px;">Searching for online creators...</div>
     </div>
-    <button class="btn btn-secondary" onclick="closeTikTokModal('pk-invite-modal')">Cancel</button>
+    <button type="button" class="btn btn-secondary" onclick="closeTikTokModal('pk-invite-modal')">Cancel</button>
   </div>
 </div>
 
@@ -1242,8 +1304,8 @@ html, body {
     <div style="font-size:1.1rem; font-weight:bold; color:var(--accent-pink); margin:10px 0;" id="incoming-challenger-name">@Creator</div>
     <p style="font-size:0.78rem; color:#a1a1aa;">Has challenged you to a live 1v1 PK Battle! Accept to stream side-by-side.</p>
     <div style="display:flex; gap:10px; margin-top:10px;">
-      <button class="btn btn-primary" style="flex:1; background:var(--accent-green);" onclick="acceptPkBattleInvitation()">✅ Accept & Go Live</button>
-      <button class="btn btn-danger" style="flex:1;" onclick="declinePkBattleInvitation()">❌ Decline</button>
+      <button type="button" class="btn btn-primary" style="flex:1; background:var(--accent-green);" onclick="acceptPkBattleInvitation()">✅ Accept &amp; Go Live</button>
+      <button type="button" class="btn btn-danger" style="flex:1;" onclick="declinePkBattleInvitation()">❌ Decline</button>
     </div>
   </div>
 </div>
@@ -1253,13 +1315,13 @@ html, body {
     <div class="modal-header"><span>✨ Add Channel Highlight Story</span><span class="modal-close" onclick="closeTikTokModal('highlight-story-modal')">✕</span></div>
     <input type="file" id="story-file-input" class="input-field" accept="video/*,image/*">
     <input type="text" id="story-title-input" class="input-field" placeholder="Story Title (e.g., Behind the Scenes 🎬)">
-    <button class="btn btn-primary" onclick="publishHighlightStory()">🚀 Publish Story</button>
+    <button type="button" class="btn btn-primary" onclick="publishHighlightStory()">🚀 Publish Story</button>
   </div>
 </div>
 
 <div class="tiktok-modal" id="upload-video-modal" onclick="if(event.target === this) closeTikTokModal('upload-video-modal')">
   <div class="modal-body-container">
-    <div class="modal-header"><span>📤 Share Video to Feed & Channel</span><span class="modal-close" onclick="closeTikTokModal('upload-video-modal')">✕</span></div>
+    <div class="modal-header"><span>📤 Share Video to Feed &amp; Channel</span><span class="modal-close" onclick="closeTikTokModal('upload-video-modal')">✕</span></div>
     <input type="file" id="upload-file-input" class="input-field" accept="video/*">
     <input type="text" id="upload-title-input" class="input-field" placeholder="Video Title (e.g., Amazing Sunset 🌅)">
     <textarea id="upload-caption-input" class="input-field" rows="2" placeholder="Video Description / Caption... #VibePulse"></textarea>
@@ -1273,7 +1335,7 @@ html, body {
     <div id="video-comments-list" style="display:flex; flex-direction:column; gap:6px; max-height:200px; overflow-y:auto; background:#09090b; padding:8px; border-radius:8px;"></div>
     <div style="display:flex; gap:6px;">
       <input type="text" id="video-comment-input" class="input-field" placeholder="Add a comment...">
-      <button class="btn btn-primary" onclick="submitVideoComment()">Post</button>
+      <button type="button" class="btn btn-primary" onclick="submitVideoComment()">Post</button>
     </div>
   </div>
 </div>
@@ -1282,11 +1344,11 @@ html, body {
   <div class="modal-body-container">
     <div class="modal-header"><span>🔗 Share, Repost or Download</span><span class="modal-close" onclick="closeTikTokModal('share-modal')">✕</span></div>
     <div style="display:grid; grid-template-columns: repeat(2, 1fr); gap:6px;">
-      <button class="btn btn-primary" onclick="repostCurrentVideo(currentShareUrl, 'Shared Clip')">🔄 Repost to Feed</button>
-      <button class="btn btn-secondary" onclick="shareToPlatform('facebook')">📘 Facebook</button>
-      <button class="btn btn-secondary" onclick="shareToPlatform('twitter')">🐦 X / Twitter</button>
-      <button class="btn btn-secondary" onclick="shareToPlatform('whatsapp')">💬 WhatsApp</button>
-      <button class="btn btn-secondary" onclick="shareToPlatform('copy')">📋 Copy Link</button>
+      <button type="button" class="btn btn-primary" onclick="repostCurrentVideo(currentShareUrl, 'Shared Clip')">🔄 Repost to Feed</button>
+      <button type="button" class="btn btn-secondary" onclick="shareToPlatform('facebook')">📘 Facebook</button>
+      <button type="button" class="btn btn-secondary" onclick="shareToPlatform('twitter')">🐦 X / Twitter</button>
+      <button type="button" class="btn btn-secondary" onclick="shareToPlatform('whatsapp')">💬 WhatsApp</button>
+      <button type="button" class="btn btn-secondary" onclick="shareToPlatform('copy')">📋 Copy Link</button>
     </div>
     <a id="download-video-anchor" class="btn btn-secondary" style="text-align:center; text-decoration:none;" download="vibepulse_video.mp4">📥 Download Video</a>
   </div>
@@ -1298,13 +1360,13 @@ html, body {
     <div style="width:100%; height:180px; background:#000; border-radius:8px; overflow:hidden;">
       <video id="duet-preview-cam" autoplay playsinline muted style="width:100%; height:100%; object-fit:cover;"></video>
     </div>
-    <button class="btn btn-primary" onclick="publishDuetPost()">🚀 Publish Duet</button>
+    <button type="button" class="btn btn-primary" onclick="publishDuetPost()">🚀 Publish Duet</button>
   </div>
 </div>
 
 <div class="tiktok-modal" id="voice-translator-modal" onclick="if(event.target === this) closeTikTokModal('voice-translator-modal')">
   <div class="modal-body-container">
-    <div class="modal-header"><span>🌐 Multi-Language Voice & Chat Translator</span><span class="modal-close" onclick="closeTikTokModal('voice-translator-modal')">✕</span></div>
+    <div class="modal-header"><span>🌐 Multi-Language Voice &amp; Chat Translator</span><span class="modal-close" onclick="closeTikTokModal('voice-translator-modal')">✕</span></div>
     <label style="font-size:0.75rem; color:var(--accent-cyan); font-weight:bold;">Select Target Language:</label>
     <select id="target-lang-select" class="input-field" style="padding:6px; font-size:0.8rem;" onchange="updateLiveTranslationPreview()">
       <option value="vi">Vietnamese 🇻🇳</option>
@@ -1318,13 +1380,12 @@ html, body {
     <textarea id="translator-input-text" class="input-field" rows="2" placeholder="Type text to translate..." oninput="updateLiveTranslationPreview()">Hello</textarea>
     <div id="translator-output-preview" style="background:#09090b; border:1px solid #3f3f46; padding:8px; border-radius:8px; font-size:0.8rem; color:#25f4ee;">Xin chào</div>
     <div style="display:flex; gap:6px;">
-      <button class="btn btn-secondary" style="flex:1;" id="mic-record-action-btn" onclick="toggleInteractiveMicRecording()">🎙️ Record Speech</button>
-      <button class="btn btn-primary" style="flex:1;" onclick="submitVoiceTranslation()">🚀 Insert into Chat</button>
+      <button type="button" class="btn btn-secondary" style="flex:1;" id="mic-record-action-btn" onclick="toggleInteractiveMicRecording()">🎙️ Record Speech</button>
+      <button type="button" class="btn btn-primary" style="flex:1;" onclick="submitVoiceTranslation()">🚀 Insert into Chat</button>
     </div>
   </div>
 </div>
 
-<!-- Clean Global Chat Tab Modal -->
 <div class="tiktok-modal" id="global-chat-modal" onclick="if(event.target === this) closeTikTokModal('global-chat-modal')">
   <div class="modal-body-container">
     <div class="modal-header">
@@ -1335,34 +1396,32 @@ html, body {
     <div id="global-modal-messages-list" style="display:flex; flex-direction:column; gap:6px; background:#09090b; padding:8px; border-radius:8px;"></div>
     <div style="display:flex; gap:6px;">
       <input type="text" id="global-modal-chat-input" class="input-field" placeholder="Say hello to everyone..." onkeydown="if(event.key==='Enter') sendModalChatMessage()">
-      <button class="btn btn-primary" onclick="sendModalChatMessage()">Send</button>
+      <button type="button" class="btn btn-primary" onclick="sendModalChatMessage()">Send</button>
     </div>
   </div>
 </div>
 
-<!-- Voice & Video Call Modal -->
 <div class="tiktok-modal" id="video-call-modal" onclick="if(event.target === this) closeTikTokModal('video-call-modal')">
   <div class="modal-body-container">
-    <div class="modal-header"><span>📞 P2P Voice & Video Call</span><span class="modal-close" onclick="closeTikTokModal('video-call-modal')">✕</span></div>
+    <div class="modal-header"><span>📞 P2P Voice &amp; Video Call</span><span class="modal-close" onclick="closeTikTokModal('video-call-modal')">✕</span></div>
     <div style="width:100%; height:200px; background:#000; border-radius:8px; overflow:hidden; position:relative; display:grid; grid-template-columns:1fr 1fr; gap:2px;">
       <video id="p2p-call-video-preview" autoplay playsinline muted style="width:100%; height:100%; object-fit:cover;"></video>
       <video id="p2p-remote-video-preview" autoplay playsinline style="width:100%; height:100%; object-fit:cover; background:#111;"></video>
       <div id="call-status-badge" style="position:absolute; bottom:10px; left:10px; background:rgba(0,0,0,0.7); padding:4px 8px; border-radius:6px; font-size:0.7rem; color:var(--accent-green);">🟢 Local Camera Ready</div>
     </div>
     <div style="display:flex; gap:8px;">
-      <button class="btn btn-secondary" style="flex:1;" id="call-mute-btn" onclick="toggleCallMute()">🎤 Mute</button>
-      <button class="btn btn-secondary" style="flex:1;" id="call-video-btn" onclick="toggleCallVideo()">📷 Video</button>
-      <button class="btn btn-danger" style="flex:1;" onclick="endCallSession()">📞 End Call</button>
+      <button type="button" class="btn btn-secondary" style="flex:1;" id="call-mute-btn" onclick="toggleCallMute()">🎤 Mute</button>
+      <button type="button" class="btn btn-secondary" style="flex:1;" id="call-video-btn" onclick="toggleCallVideo()">📷 Video</button>
+      <button type="button" class="btn btn-danger" style="flex:1;" onclick="endCallSession()">📞 End Call</button>
     </div>
   </div>
 </div>
 
-<!-- Visited User Profile / Channel Viewer Modal -->
 <div class="tiktok-modal" id="visited-user-profile-modal" onclick="if(event.target === this) closeTikTokModal('visited-user-profile-modal')">
   <div class="modal-body-container">
     <div class="modal-header"><span id="visited-profile-title">👤 Creator Channel</span><span class="modal-close" onclick="closeTikTokModal('visited-user-profile-modal')">✕</span></div>
     <div style="background:#09090b; padding:12px; border-radius:10px; text-align:center;">
-      <div class="avatar-ring-container" style="width:68px; height:68px; margin:0 auto;">
+      <div class="avatar-ring-container" style="width:68px; height:68px; margin:0 auto 8px auto;">
         <div class="avatar-ring-img" id="visited-avatar-display">👤</div>
       </div>
       <strong style="color:#fff; font-size:1.05rem;" id="visited-name-display">Creator</strong>
@@ -1375,9 +1434,9 @@ html, body {
       </div>
 
       <div style="display:flex; justify-content:center; gap:8px; margin-top:10px; flex-wrap:wrap;">
-        <button class="btn btn-primary" style="padding:6px 12px; font-size:0.75rem;" id="visited-follow-btn" onclick="toggleFollowVisitedUser()">Follow</button>
-        <button class="btn btn-secondary" style="padding:6px 12px; font-size:0.75rem;" onclick="openFreeGiftsModal()">🎁 Free Gifts</button>
-        <button class="btn btn-secondary" style="padding:6px 12px; font-size:0.75rem;" onclick="startP2pCallWithUser(currentVisitedUser.uid, currentVisitedUser.name)">📞 Call</button>
+        <button type="button" class="btn btn-primary" style="padding:6px 12px; font-size:0.75rem;" id="visited-follow-btn" onclick="toggleFollowVisitedUser()">Follow</button>
+        <button type="button" class="btn btn-secondary" style="padding:6px 12px; font-size:0.75rem;" onclick="openFreeGiftsModal()">🎁 Free Gifts</button>
+        <button type="button" class="btn btn-secondary" style="padding:6px 12px; font-size:0.75rem;" onclick="startP2pCallWithUser(currentVisitedUser.uid, currentVisitedUser.name)">📞 Call</button>
       </div>
     </div>
     <div style="border-top:1px solid #27272a; padding-top:8px;">
@@ -1391,15 +1450,15 @@ html, body {
 
 <div class="tiktok-modal" id="profile-modal" onclick="if(event.target === this) closeTikTokModal('profile-modal')">
   <div class="modal-body-container">
-    <div class="modal-header"><span>👤 Creator Profile Dashboard & Channel</span><span class="modal-close" onclick="closeTikTokModal('profile-modal')">✕</span></div>
+    <div class="modal-header"><span>👤 Creator Profile Dashboard &amp; Channel</span><span class="modal-close" onclick="closeTikTokModal('profile-modal')">✕</span></div>
 
     <div style="background:#09090b; padding:12px; border-radius:10px; text-align:center;">
       <div class="avatar-ring-container" style="width:68px; height:68px; margin:0 auto; cursor:pointer;" onclick="document.getElementById('profile-avatar-file').click()" title="Change Avatar">
         <div class="avatar-ring-img" id="my-profile-avatar-display">👤</div>
       </div>
       <input type="file" id="profile-avatar-file" style="display:none;" accept="image/*" onchange="uploadProfileAvatar(this)">
-      <div style="font-size:0.68rem; color:var(--accent-cyan); margin-top:4px;">Tap avatar to upload photo</div>
-      <strong style="color:#fff; font-size:1.05rem;" id="profile-card-name">Guest</strong>
+      <div style="font-size:0.68rem; color:var(--accent-cyan); margin-top:6px;">Tap avatar to upload photo</div>
+      <strong style="color:#fff; font-size:1.05rem; display:block; margin-top:2px;" id="profile-card-name">Guest</strong>
       <div style="font-size:0.72rem; color:#a1a1aa;" id="profile-card-uid">ID: -</div>
 
       <div style="display: flex; justify-content: center; gap: 14px; margin-top: 10px; background: rgba(255,255,255,0.04); padding: 8px; border-radius: 8px;">
@@ -1420,12 +1479,12 @@ html, body {
     <input type="text" class="input-field" id="edit-bio" placeholder="Bio / Status">
     <input type="text" class="input-field" id="edit-region" placeholder="Region / Country (e.g., Vietnam)">
     <input type="number" class="input-field" id="edit-age" placeholder="Age (e.g., 25)">
-    <button class="btn btn-primary" onclick="saveProfileDetails()">Save Profile Dashboard</button>
-    <button class="btn btn-secondary" onclick="toggleThemeMode()">🌓 Toggle Dark / Light Theme</button>
+    <button type="button" class="btn btn-primary" onclick="saveProfileDetails()">Save Profile Dashboard</button>
+    <button type="button" class="btn btn-secondary" onclick="toggleThemeMode()">🌓 Toggle Dark / Light Theme</button>
 
     <div style="border-top: 1px solid #27272a; padding-top: 10px; display: flex; gap: 8px;">
-      <button class="btn btn-secondary" style="flex:1;" onclick="handleUserSignIn()">🔑 Create / Sign In</button>
-      <button class="btn btn-danger" style="flex:1;" onclick="handleUserSignOut()">🚪 Sign Out</button>
+      <button type="button" class="btn btn-secondary" style="flex:1;" onclick="handleUserSignIn()">🔑 Create / Sign In</button>
+      <button type="button" class="btn btn-danger" style="flex:1;" onclick="handleUserSignOut()">🚪 Sign Out</button>
     </div>
   </div>
 </div>
@@ -1455,7 +1514,7 @@ const rtcConfig = {
 const ONLINE_WINDOW_MS = 2 * 60 * 1000;
 
 let auth = null, db = null, storage = null, currentUser = null;
-let chatMessagesUnsubscribe = null, pkInviteUnsubscribe = null, feedUnsubscribe = null, channelVideosUnsubscribe = null, globalHudUnsubscribe = null;
+let chatMessagesUnsubscribe = null, pkInviteUnsubscribe = null, callInviteUnsubscribe = null, feedUnsubscribe = null, channelVideosUnsubscribe = null, hudUsersUnsubscribe = null;
 let activeCommentVideoId = null, currentActivePostId = null, currentShareUrl = "";
 let currentLoveCount = 0;
 let currentRoseCount = 0;
@@ -1478,6 +1537,7 @@ let isPkActive = false;
 let sharedAudioCtx = null;
 let jukeboxLoopEnabled = false;
 let jukeboxHistory = [];
+let isExplicitlySignedOut = false;
 const renderedChatKeys = new Set();
 
 const offensiveWordsList = ["badword", "spam", "abuse", "scam", "hate", "toxic"];
@@ -1788,7 +1848,9 @@ function safeStorageRemove(key) {
 }
 
 function getActiveUid() {
-  return (currentUser && currentUser.uid) ? currentUser.uid : myDevice.uid;
+  if (currentUser && currentUser.uid) return currentUser.uid;
+  if (isExplicitlySignedOut) return "";
+  return safeStorageGet('vibepulse_uid') || "";
 }
 
 function getActiveName() {
@@ -1804,14 +1866,45 @@ function getDocMillis(ts) {
 }
 
 function isUserRecentlyActive(userData) {
-  if (!userData || userData.isOnline !== true) return false;
+  if (!userData || !userData.uid || userData.isOnline === false) return false;
   const ms = getDocMillis(userData.lastActive);
-  const age = Date.now() - ms;
-  return ms > 0 && age >= -30000 && age <= ONLINE_WINDOW_MS;
+  return ms > 0 && (Date.now() - ms) <= ONLINE_WINDOW_MS;
+}
+
+function updateMyOnlineBadgeVisual(isOnline) {
+  const dot = document.getElementById('my-online-dot');
+  if (dot) {
+    dot.style.background = isOnline ? 'var(--accent-green)' : '#71717a';
+  }
+}
+
+function markPresenceOffline(targetUid) {
+  const uid = targetUid || getActiveUid();
+  updateMyOnlineBadgeVisual(false);
+  if (!db || !uid) return Promise.resolve();
+  return db.collection("users").doc(uid).set({
+    uid: uid,
+    isOnline: false,
+    lastActive: null
+  }, { merge: true }).catch(() => {});
+}
+
+function markPresenceOnline() {
+  const uid = getActiveUid();
+  if (!db || !uid || isExplicitlySignedOut || document.hidden || !navigator.onLine) {
+    updateMyOnlineBadgeVisual(false);
+    return Promise.resolve();
+  }
+  updateMyOnlineBadgeVisual(true);
+  return db.collection("users").doc(uid).set({
+    uid: uid,
+    isOnline: true,
+    lastActive: firebase.firestore.FieldValue.serverTimestamp()
+  }, { merge: true }).catch(() => {});
 }
 
 function loadPersistedCounters() {
-  const uid = getActiveUid();
+  const uid = getActiveUid() || "guest";
   currentLoveCount = parseInt(safeStorageGet('vibepulse_loves_' + uid) || '0', 10) || 0;
   currentRoseCount = parseInt(safeStorageGet('vibepulse_roses_' + uid) || '0', 10) || 0;
   myVisitorsCount = parseInt(safeStorageGet('vibepulse_visitors_' + uid) || '1', 10) || 1;
@@ -1819,7 +1912,7 @@ function loadPersistedCounters() {
 }
 
 function renderCounters() {
-  const uid = getActiveUid();
+  const uid = getActiveUid() || "guest";
   safeStorageSet('vibepulse_loves_' + uid, String(currentLoveCount));
   safeStorageSet('vibepulse_roses_' + uid, String(currentRoseCount));
   safeStorageSet('vibepulse_visitors_' + uid, String(myVisitorsCount));
@@ -1845,10 +1938,28 @@ window.addEventListener('unhandledrejection', (event) => {
   }
 });
 
-window.addEventListener('offline', () => showOfflineFallbackScreen());
+window.addEventListener('offline', () => {
+  markPresenceOffline();
+  showOfflineFallbackScreen();
+});
+
 window.addEventListener('online', () => {
-  syncUserProfileToDb();
+  if (!isExplicitlySignedOut) {
+    syncUserProfileToDb();
+  }
   loadUgcVideoFeed();
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    markPresenceOffline();
+  } else if (!isExplicitlySignedOut && navigator.onLine) {
+    markPresenceOnline();
+  }
+});
+
+window.addEventListener('pagehide', () => {
+  markPresenceOffline();
 });
 
 function showOfflineFallbackScreen() {
@@ -1859,7 +1970,7 @@ function showOfflineFallbackScreen() {
       <div class="media-placeholder">
         📡 <b>Connection Lost</b><br><br>
         <span style="font-size:0.75rem; color:#a1a1aa;">Unable to connect to VibePulse servers. Please check your internet connection.</span><br><br>
-        <button class="btn btn-primary" onclick="window.location.reload()">🔄 Tap to Retry</button>
+        <button type="button" class="btn btn-primary" onclick="window.location.reload()">🔄 Tap to Retry</button>
       </div>
     `;
   }
@@ -1872,14 +1983,21 @@ function filterOffensiveWords(text) {
   return filtered;
 }
 
-function getDeviceUser() {
-  let localId = safeStorageGet('vibepulse_uid') || ('usr_' + Math.random().toString(36).substring(2, 9));
-  let localName = safeStorageGet('vibepulse_name') || ('User_' + localId.substring(4, 9));
+function ensureDeviceUser() {
+  isExplicitlySignedOut = false;
+  let localId = safeStorageGet('vibepulse_uid');
+  if (!localId || !localId.startsWith('usr_')) {
+    localId = 'usr_' + Math.random().toString(36).substring(2, 9);
+  }
+  let localName = safeStorageGet('vibepulse_name');
+  if (!localName || localName === 'Guest') {
+    localName = 'User_' + localId.substring(4, 9);
+  }
   safeStorageSet('vibepulse_uid', localId);
   safeStorageSet('vibepulse_name', localName);
   return { uid: localId, name: localName };
 }
-const myDevice = getDeviceUser();
+
 loadPersistedCounters();
 
 function escapeHtml(str) {
@@ -2018,7 +2136,7 @@ function sendFreeRose(giftName = "Friendly Rose", giftIcon = "🌹", soundKey = 
   playGiftSound(soundKey);
   triggerScreenEffect(giftIcon);
   const targetName = (currentVisitedUser && currentVisitedUser.name) ? currentVisitedUser.name : "everyone";
-  const myUid = getActiveUid();
+  const myUid = getActiveUid() || ensureDeviceUser().uid;
   const myName = getActiveName();
   const msgText = `${giftIcon} sent a free ${giftName} to @${targetName}!`;
 
@@ -2026,6 +2144,8 @@ function sendFreeRose(giftName = "Friendly Rose", giftIcon = "🌹", soundKey = 
 
   if (db) {
     db.collection("users").doc(myUid).set({
+      uid: myUid,
+      isOnline: true,
       rosesSent: firebase.firestore.FieldValue.increment(1),
       lastActive: firebase.firestore.FieldValue.serverTimestamp()
     }, { merge: true }).catch(() => {});
@@ -2052,41 +2172,30 @@ function initFirebaseSafe() {
     }
 
     auth.onAuthStateChanged((user) => {
-      currentUser = user || null;
-
       if (user) {
+        isExplicitlySignedOut = false;
+        currentUser = user;
         safeStorageSet('vibepulse_uid', user.uid);
-        if (user.displayName) {
-          safeStorageSet('vibepulse_name', user.displayName);
-        } else if (user.email) {
-          safeStorageSet('vibepulse_name', user.email.split('@')[0]);
-        }
+        safeStorageSet('vibepulse_name', user.displayName || (user.email ? user.email.split('@')[0] : getActiveName()));
         loadPersistedCounters();
-        renderAllAvatars();
-        renderCounters();
-        renderFreeGiftsPicker();
-        loadUgcVideoFeed();
-        loadMyChannelVideos();
         syncUserProfileToDb();
         startPresenceHeartbeat();
       } else {
-        stopPresenceHeartbeat();
-        loadPersistedCounters();
-        renderAllAvatars();
-        renderCounters();
-        renderFreeGiftsPicker();
-        loadUgcVideoFeed();
-        loadMyChannelVideos();
+        currentUser = null;
+        if (isExplicitlySignedOut) {
+          updateMyOnlineBadgeVisual(false);
+        }
       }
-
+      renderAllAvatars();
+      renderCounters();
+      renderFreeGiftsPicker();
+      loadUgcVideoFeed();
+      loadMyChannelVideos();
       startGlobalHudSync();
       startGlobalChatListener();
       startPkInviteListener();
       startCallInviteListener();
-    }, (error) => {
-      console.error('Firebase authentication state error:', error);
-      stopPresenceHeartbeat();
-    });
+    }, () => {});
   } catch (e) {}
 }
 
@@ -2100,6 +2209,7 @@ window.addEventListener('DOMContentLoaded', () => {
   loadUgcVideoFeed();
   loadMyChannelVideos();
   updateLiveTranslationPreview();
+  startPresenceHeartbeat();
   startGlobalHudSync();
   startGlobalChatListener();
   startPkInviteListener();
@@ -2129,54 +2239,36 @@ function toggleThemeMode() {
   }
 }
 
-function stopPresenceHeartbeat() {
-  if (presenceTimer) {
-    clearInterval(presenceTimer);
-    presenceTimer = null;
-  }
-}
-
-function writeMyPresence(isOnline) {
-  const user = auth && auth.currentUser;
-  if (!db || !user || !user.uid || !navigator.onLine) return Promise.resolve(false);
-
-  return db.collection("users").doc(user.uid).set({
-    uid: user.uid,
-    isOnline: !!isOnline,
-    lastActive: firebase.firestore.FieldValue.serverTimestamp()
-  }, { merge: true }).then(() => true).catch((error) => {
-    console.warn("Presence update failed:", error);
-    return false;
-  });
-}
-
 function startPresenceHeartbeat() {
-  stopPresenceHeartbeat();
-
-  const user = auth && auth.currentUser;
-  if (!user || !user.uid || !db) return;
-
-  // Mark this authenticated account online immediately, then refresh while the app is active.
-  writeMyPresence(true);
+  if (presenceTimer) clearInterval(presenceTimer);
   presenceTimer = setInterval(() => {
-    const activeUser = auth && auth.currentUser;
-    if (activeUser && activeUser.uid === user.uid && !document.hidden && navigator.onLine) {
-      writeMyPresence(true);
+    if (!document.hidden && navigator.onLine && db && !isExplicitlySignedOut) {
+      const uid = getActiveUid();
+      if (!uid) return;
+      updateMyOnlineBadgeVisual(true);
+      db.collection("users").doc(uid).set({
+        uid: uid,
+        isOnline: true,
+        lastActive: firebase.firestore.FieldValue.serverTimestamp()
+      }, { merge: true }).catch(() => {});
+    } else {
+      updateMyOnlineBadgeVisual(false);
     }
   }, 45000);
 }
 
 function syncUserProfileToDb() {
-  const signedInUser = auth && auth.currentUser;
-  if (!db || !signedInUser || !signedInUser.uid) return;
-  const myUid = signedInUser.uid;
+  if (!db || isExplicitlySignedOut) return;
+  const myUid = getActiveUid();
+  if (!myUid) return;
   const name = getActiveName();
   const bio = safeStorageGet('vibepulse_bio') || "";
   const region = safeStorageGet('vibepulse_region') || "Vietnam";
   const age = parseInt(safeStorageGet('vibepulse_age') || "25", 10) || 25;
 
+  updateMyOnlineBadgeVisual(!document.hidden && navigator.onLine);
+
   db.collection("users").doc(myUid).get().then((docSnap) => {
-    if (!auth || !auth.currentUser || auth.currentUser.uid !== myUid) return null;
     if (docSnap.exists) {
       const data = docSnap.data();
       if (typeof data.lovesCount === "number") {
@@ -2203,7 +2295,7 @@ function syncUserProfileToDb() {
       avatar: myAvatarPhotoUrl || "",
       lovesCount: currentLoveCount,
       visitorsCount: myVisitorsCount,
-      isOnline: true,
+      isOnline: !document.hidden && navigator.onLine,
       lastActive: firebase.firestore.FieldValue.serverTimestamp()
     }, { merge: true });
   }).catch(() => {});
@@ -2213,12 +2305,13 @@ function renderAllAvatars() {
   const top = document.getElementById('top-left-avatar-display');
   const mod = document.getElementById('my-profile-avatar-display');
   const name = getActiveName();
+  const uidText = getActiveUid() || "Signed Out";
   if (top) top.innerHTML = myAvatarPhotoUrl ? `<img src="${myAvatarPhotoUrl}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">` : name.charAt(0).toUpperCase();
   if (mod) mod.innerHTML = myAvatarPhotoUrl ? `<img src="${myAvatarPhotoUrl}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">` : name.charAt(0).toUpperCase();
   const cardName = document.getElementById('profile-card-name');
   const cardUid = document.getElementById('profile-card-uid');
   if (cardName) cardName.innerText = name;
-  if (cardUid) cardUid.innerText = "ID: " + getActiveUid();
+  if (cardUid) cardUid.innerText = "ID: " + uidText;
 
   if (document.getElementById('edit-name')) document.getElementById('edit-name').value = name;
   if (document.getElementById('edit-bio')) document.getElementById('edit-bio').value = safeStorageGet('vibepulse_bio') || '';
@@ -2228,6 +2321,7 @@ function renderAllAvatars() {
 
 function uploadProfileAvatar(input) {
   if (input.files && input.files[0]) {
+    if (isExplicitlySignedOut) ensureDeviceUser();
     const reader = new FileReader();
     reader.onload = (e) => {
       myAvatarPhotoUrl = e.target.result;
@@ -2244,6 +2338,7 @@ function handleUserSignIn() {
 }
 
 function submitCreateAccount() {
+  const previousUid = getActiveUid();
   const handle = (document.getElementById('auth-username-input').value || '').trim();
   const email = (document.getElementById('auth-email-input').value || '').trim();
   const password = (document.getElementById('auth-password-input').value || '').trim();
@@ -2257,6 +2352,10 @@ function submitCreateAccount() {
 
   if (auth) {
     auth.createUserWithEmailAndPassword(email, password).then((cred) => {
+      if (previousUid && cred.user && previousUid !== cred.user.uid) {
+        markPresenceOffline(previousUid);
+      }
+      isExplicitlySignedOut = false;
       if (cred.user && displayName) {
         cred.user.updateProfile({ displayName }).catch(() => {});
       }
@@ -2280,6 +2379,7 @@ function submitCreateAccount() {
 }
 
 function submitEmailSignIn() {
+  const previousUid = getActiveUid();
   const handle = (document.getElementById('auth-username-input').value || '').trim();
   const email = (document.getElementById('auth-email-input').value || '').trim();
   const password = (document.getElementById('auth-password-input').value || '').trim();
@@ -2291,6 +2391,10 @@ function submitEmailSignIn() {
 
   if (auth) {
     auth.signInWithEmailAndPassword(email, password).then((cred) => {
+      if (previousUid && cred.user && previousUid !== cred.user.uid) {
+        markPresenceOffline(previousUid);
+      }
+      isExplicitlySignedOut = false;
       const name = handle || (cred.user && cred.user.displayName) || email.split('@')[0];
       safeStorageSet('vibepulse_name', name);
       loadPersistedCounters();
@@ -2307,67 +2411,68 @@ function submitEmailSignIn() {
   }
 }
 
-async function submitQuickCreatorLogin(customName) {
+function submitQuickCreatorLogin(customName) {
+  const previousUid = getActiveUid();
   const chosenName = customName || (document.getElementById('auth-username-input').value || '').trim() || "Creator_Pro";
-  if (!auth) {
-    alert("Authentication is unavailable. Please check the Firebase configuration and connection.");
-    return;
-  }
+  isExplicitlySignedOut = false;
+  safeStorageSet('vibepulse_name', chosenName);
 
-  try {
-    const credential = await auth.signInAnonymously();
-    currentUser = credential.user;
-    safeStorageSet('vibepulse_uid', credential.user.uid);
-    safeStorageSet('vibepulse_name', chosenName);
+  if (auth) {
+    auth.signInAnonymously().then((cred) => {
+      if (previousUid && cred.user && previousUid !== cred.user.uid) {
+        markPresenceOffline(previousUid);
+      }
+      currentUser = cred.user;
+      safeStorageSet('vibepulse_uid', cred.user.uid);
+      loadPersistedCounters();
+      renderAllAvatars();
+      renderCounters();
+      syncUserProfileToDb();
+    }).catch(() => {});
+  } else {
+    const dev = ensureDeviceUser();
+    if (previousUid && previousUid !== dev.uid) {
+      markPresenceOffline(previousUid);
+    }
     loadPersistedCounters();
     renderAllAvatars();
     renderCounters();
-    await syncUserProfileToDb();
-    startPresenceHeartbeat();
-    closeTikTokModal('auth-account-modal');
-    alert(`Signed in as @${chosenName}!`);
-  } catch (error) {
-    alert("Quick sign-in failed: " + (error.message || error));
+    syncUserProfileToDb();
   }
+  closeTikTokModal('auth-account-modal');
+  alert(`Signed in as @${chosenName}!`);
 }
 
-async function handleUserSignOut() {
-  const user = auth && auth.currentUser;
-  stopPresenceHeartbeat();
+function handleUserSignOut() {
+  const uidToClear = getActiveUid();
+  isExplicitlySignedOut = true;
 
-  // Set isOnline=false on the exact Firebase account before signing it out.
-  if (user && db) {
-    try {
-      await db.collection("users").doc(user.uid).set({
-        isOnline: false,
-        lastActive: firebase.firestore.FieldValue.serverTimestamp()
-      }, { merge: true });
-    } catch (error) {
-      console.warn("Could not immediately update offline status; the online timeout will expire it:", error);
-    }
+  if (presenceTimer) {
+    clearInterval(presenceTimer);
+    presenceTimer = null;
   }
 
-  try {
-    if (auth) await auth.signOut();
-  } catch (error) {
-    alert("Sign-out failed: " + (error.message || error));
-    if (auth && auth.currentUser) startPresenceHeartbeat();
-    return;
+  markPresenceOffline(uidToClear);
+
+  if (auth) {
+    auth.signOut().catch(() => {});
   }
 
-  currentUser = null;
-  safeStorageSet('vibepulse_uid', 'guest_' + Math.random().toString(36).slice(2, 10));
+  safeStorageRemove('vibepulse_uid');
   safeStorageSet('vibepulse_name', 'Guest');
   safeStorageRemove('vibepulse_avatar');
+  currentUser = null;
   myAvatarPhotoUrl = "";
   currentLoveCount = 0;
   currentRoseCount = 0;
   myVisitorsCount = 1;
+  updateMyOnlineBadgeVisual(false);
   renderAllAvatars();
   renderCounters();
   loadMyChannelVideos();
-  closeTikTokModal('profile-modal');
+  startGlobalHudSync();
   alert("Signed out successfully!");
+  closeTikTokModal('profile-modal');
 }
 
 function openVisitedUserProfile(name, avatarUrl, uid) {
@@ -2468,9 +2573,12 @@ function toggleFollowVisitedUser() {
       db.collection("users").doc(currentVisitedUser.uid).set({
         followersCount: firebase.firestore.FieldValue.increment(1)
       }, { merge: true }).catch(() => {});
-      db.collection("users").doc(getActiveUid()).set({
-        followingCount: firebase.firestore.FieldValue.increment(1)
-      }, { merge: true }).catch(() => {});
+      const myUid = getActiveUid();
+      if (myUid) {
+        db.collection("users").doc(myUid).set({
+          followingCount: firebase.firestore.FieldValue.increment(1)
+        }, { merge: true }).catch(() => {});
+      }
     }
   } else {
     btn.innerText = "Follow";
@@ -2504,10 +2612,10 @@ function loadUgcVideoFeed() {
           const item = document.createElement('div');
           item.className = 'video-feed-item';
           item.dataset.postId = postId;
-          let deleteBtnHtml = (post.authorUid === myUid) ? `<button class="video-delete-badge" onclick="deleteUgcPost('${postId}')">🗑️ Delete</button>` : '';
+          let deleteBtnHtml = (myUid && post.authorUid === myUid) ? `<button type="button" class="video-delete-badge" onclick="deleteUgcPost('${postId}')">🗑️ Delete</button>` : '';
           const safeTitle = filterOffensiveWords(post.title || '');
           const safeCaption = filterOffensiveWords(post.caption || '#VibePulse');
-          const safeVideoUrl = post.videoUrl ? post.videoUrl.replace(/'/g, "\'") : '';
+          const safeVideoUrl = post.videoUrl ? post.videoUrl.replace(/'/g, "\\'") : '';
           const authorName = post.authorName || 'Creator';
           const authorAvatar = post.authorAvatar || '';
           const authorUid = post.authorUid || '';
@@ -2523,16 +2631,16 @@ function loadUgcVideoFeed() {
                   </div>
                 </div>
                 <div class="video-author-name" onclick="openVisitedUserProfile('${escapeHtml(authorName)}', '${escapeHtml(authorAvatar)}', '${escapeHtml(authorUid)}')">@${escapeHtml(authorName)} ${safeTitle ? '• ' + escapeHtml(safeTitle) : ''}</div>
-                <button class="follow-action-btn" onclick="toggleFollowUser('${escapeHtml(authorName)}', this)">Follow</button>
+                <button type="button" class="follow-action-btn" onclick="toggleFollowUser('${escapeHtml(authorName)}', this)">Follow</button>
               </div>
               <div class="video-caption">${escapeHtml(safeCaption)}</div>
             </div>
             <div class="video-side-actions">
-              <button class="video-action-btn" onclick="openCommentsModal('${postId}')">💬<span>Comments</span></button>
-              <button class="video-action-btn" onclick="openFreeGiftsModal()">🎁<span>Free Gifts</span></button>
-              <button class="video-action-btn" onclick="openShareModal('${safeVideoUrl}')">🔗<span>Share</span></button>
-              <button class="video-action-btn" onclick="repostCurrentVideo('${safeVideoUrl}', '${escapeHtml(safeTitle)}')">🔄<span>Repost</span></button>
-              <button class="video-action-btn" onclick="openDuetModal('${safeVideoUrl}')">👥<span>Duet</span></button>
+              <button type="button" class="video-action-btn" onclick="openCommentsModal('${postId}')">💬<span>Comments</span></button>
+              <button type="button" class="video-action-btn" onclick="openFreeGiftsModal()">🎁<span>Free Gifts</span></button>
+              <button type="button" class="video-action-btn" onclick="openShareModal('${safeVideoUrl}')">🔗<span>Share</span></button>
+              <button type="button" class="video-action-btn" onclick="repostCurrentVideo('${safeVideoUrl}', '${escapeHtml(safeTitle)}')">🔄<span>Repost</span></button>
+              <button type="button" class="video-action-btn" onclick="openDuetModal('${safeVideoUrl}')">👥<span>Duet</span></button>
             </div>
           `;
           feedContainer.appendChild(item);
@@ -2552,6 +2660,11 @@ function loadMyChannelVideos() {
   if (!grid) return;
   if (channelVideosUnsubscribe) { channelVideosUnsubscribe(); channelVideosUnsubscribe = null; }
   const myUid = getActiveUid();
+
+  if (!myUid) {
+    grid.innerHTML = `<div style="grid-column: span 3; font-size: 0.7rem; color: #a1a1aa; text-align: center; padding: 12px;">Sign in to view your channel videos.</div>`;
+    return;
+  }
 
   if (db) {
     try {
@@ -2591,7 +2704,7 @@ function playChannelVideo(videoUrl, title) {
   preview.innerHTML = `
     <div style="width:100%; height:100%; position:relative; background:#000; display:flex; justify-content:center; align-items:center;">
       <video id="active-channel-player" src="${videoUrl}" autoplay controls playsinline style="width:100%; height:100%; object-fit:cover;"></video>
-      <div style="position:absolute; top:70px; left:14px; color:#fff; font-weight:bold; font-size:0.85rem; text-shadow:0 2px 4px rgba(0,0,0,0.9); z-index:100; pointer-events:none;">
+      <div style="position:absolute; top:66px; left:14px; color:#fff; font-weight:bold; font-size:0.85rem; text-shadow:0 2px 4px rgba(0,0,0,0.9); z-index:100; pointer-events:none;">
         📺 ${escapeHtml(title || 'Channel Video')}
       </div>
     </div>
@@ -2615,16 +2728,16 @@ function renderSampleFeed(container) {
             <div class="avatar-ring-img">VP</div>
           </div>
           <div class="video-author-name" onclick="openVisitedUserProfile('VibePulse_Official', '', 'sys_1')">@VibePulse_Official • Welcome Clip</div>
-          <button class="follow-action-btn" onclick="toggleFollowUser('VibePulse_Official', this)">Follow</button>
+          <button type="button" class="follow-action-btn" onclick="toggleFollowUser('VibePulse_Official', this)">Follow</button>
         </div>
         <div class="video-caption">Welcome to VibePulse! Tap '+' to upload videos and send free gifts 🎁. #VibePulse</div>
       </div>
       <div class="video-side-actions">
-        <button class="video-action-btn" onclick="openCommentsModal('sample_1')">💬<span>Comments</span></button>
-        <button class="video-action-btn" onclick="openFreeGiftsModal()">🎁<span>Free Gifts</span></button>
-        <button class="video-action-btn" onclick="openShareModal('${sampleUrl}')">🔗<span>Share</span></button>
-        <button class="video-action-btn" onclick="repostCurrentVideo('${sampleUrl}', 'Welcome Clip')">🔄<span>Repost</span></button>
-        <button class="video-action-btn" onclick="openDuetModal('${sampleUrl}')">👥<span>Duet</span></button>
+        <button type="button" class="video-action-btn" onclick="openCommentsModal('sample_1')">💬<span>Comments</span></button>
+        <button type="button" class="video-action-btn" onclick="openFreeGiftsModal()">🎁<span>Free Gifts</span></button>
+        <button type="button" class="video-action-btn" onclick="openShareModal('${sampleUrl}')">🔗<span>Share</span></button>
+        <button type="button" class="video-action-btn" onclick="repostCurrentVideo('${sampleUrl}', 'Welcome Clip')">🔄<span>Repost</span></button>
+        <button type="button" class="video-action-btn" onclick="openDuetModal('${sampleUrl}')">👥<span>Duet</span></button>
       </div>
     </div>
   `;
@@ -2698,7 +2811,7 @@ function openShareModal(url) {
 }
 
 function repostCurrentVideo(videoUrl, title) {
-  const myUid = getActiveUid();
+  const myUid = getActiveUid() || ensureDeviceUser().uid;
   const myName = getActiveName();
   if (db) {
     db.collection("ugc_videos").add({
@@ -2861,6 +2974,7 @@ function publishUgcVideoPost() {
   if (!auth) { alert("Firebase Authentication is not initialized."); return; }
 
   const beginUpload = async () => {
+    isExplicitlySignedOut = false;
     if (postBtn) { postBtn.disabled = true; postBtn.innerText = "⏳ Preparing upload..."; }
     try {
       let uploaded;
@@ -2909,8 +3023,10 @@ function publishUgcVideoPost() {
   if (!auth.currentUser) {
     if (postBtn) { postBtn.disabled = true; postBtn.innerText = "⏳ Connecting account..."; }
     auth.signInAnonymously().then(credential => {
+      isExplicitlySignedOut = false;
       currentUser = credential.user;
       safeStorageSet("vibepulse_uid", credential.user.uid);
+      syncUserProfileToDb();
       beginUpload();
     }).catch(error => {
       resetUploadBtn(postBtn);
@@ -2934,8 +3050,11 @@ function likeUgcPost() {
   renderCounters();
   playToneSequence([523.25, 659.25], { type: 'sine', duration: 0.14, gap: 0.08, volume: 0.16 });
   triggerScreenEffect("❤️");
-  if (db) {
-    db.collection("users").doc(getActiveUid()).set({
+  const uid = getActiveUid();
+  if (db && uid && !isExplicitlySignedOut) {
+    db.collection("users").doc(uid).set({
+      uid: uid,
+      isOnline: true,
       lovesCount: currentLoveCount,
       lastActive: firebase.firestore.FieldValue.serverTimestamp()
     }, { merge: true }).catch(() => {});
@@ -3213,7 +3332,7 @@ function openPkInviteModal() {
           </div>
           <div><strong style="font-size:0.75rem; color:#fff;">@${escapeHtml(user.name || 'Creator')}</strong><div style="font-size:0.6rem; color:#22c55e;">🟢 Online</div></div>
         </div>
-        <button class="btn btn-primary" style="padding:4px 10px; font-size:0.68rem;" onclick="sendPkBattleInvite('${escapeHtml(user.uid)}', '${escapeHtml(user.name || 'Creator')}')">⚔️ Invite PK</button>
+        <button type="button" class="btn btn-primary" style="padding:4px 10px; font-size:0.68rem;" onclick="sendPkBattleInvite('${escapeHtml(user.uid)}', '${escapeHtml(user.name || 'Creator')}')">⚔️ Invite PK</button>
       `;
       list.appendChild(row);
     });
@@ -3223,7 +3342,7 @@ function openPkInviteModal() {
 }
 
 function sendPkBattleInvite(targetUid, targetName) {
-  const myUid = getActiveUid();
+  const myUid = getActiveUid() || ensureDeviceUser().uid;
   const myName = getActiveName();
 
   if (db) {
@@ -3252,9 +3371,9 @@ function sendPkBattleInvite(targetUid, targetName) {
 }
 
 function startPkInviteListener() {
-  if (!db) return;
-  const myUid = getActiveUid();
   if (pkInviteUnsubscribe) { pkInviteUnsubscribe(); pkInviteUnsubscribe = null; }
+  const myUid = getActiveUid();
+  if (!db || !myUid || isExplicitlySignedOut) return;
 
   try {
     pkInviteUnsubscribe = db.collection("pk_invites")
@@ -3430,9 +3549,10 @@ function startP2pCallWithUser(targetUid, targetName) {
     const localVid = document.getElementById('p2p-call-video-preview');
     const remoteVid = document.getElementById('p2p-remote-video-preview');
     if (localVid) localVid.srcObject = stream;
+    const callerUid = getActiveUid() || ensureDeviceUser().uid;
     if (db && targetUid) {
       db.collection("call_invites").add({
-        fromUid: getActiveUid(),
+        fromUid: callerUid,
         fromName: getActiveName(),
         toUid: targetUid,
         status: "calling",
@@ -3447,10 +3567,12 @@ function startP2pCallWithUser(targetUid, targetName) {
 }
 
 function startCallInviteListener() {
-  if (!db) return;
+  if (callInviteUnsubscribe) { callInviteUnsubscribe(); callInviteUnsubscribe = null; }
   const myUid = getActiveUid();
+  if (!db || !myUid || isExplicitlySignedOut) return;
+
   try {
-    db.collection("call_invites")
+    callInviteUnsubscribe = db.collection("call_invites")
       .where("toUid", "==", myUid)
       .where("status", "==", "calling")
       .onSnapshot(snap => {
@@ -3597,7 +3719,7 @@ function loadModalChatMessages() {
           </div>
         </div>
         <div style="flex:1;"><b style="cursor:pointer;" onclick="openVisitedUserProfile('${escapeHtml(msg.sender)}', '${escapeHtml(msg.avatar || '')}', '${escapeHtml(msg.senderUid || '')}')">@${escapeHtml(msg.sender)}:</b> ${escapeHtml(filterOffensiveWords(msg.text))}</div>
-        <button class="btn btn-primary" style="padding:2px 6px; font-size:0.6rem;" onclick="startP2pCallWithUser('${escapeHtml(msg.senderUid || '')}', '${escapeHtml(msg.sender || 'Creator')}')">📞 Call</button>
+        <button type="button" class="btn btn-primary" style="padding:2px 6px; font-size:0.6rem;" onclick="startP2pCallWithUser('${escapeHtml(msg.senderUid || '')}', '${escapeHtml(msg.sender || 'Creator')}')">📞 Call</button>
       `;
       listContainer.appendChild(div);
     });
@@ -3615,7 +3737,7 @@ function sendModalChatMessage() {
 
   const text = filterOffensiveWords(input.value.trim());
   const myName = getActiveName();
-  const myUid = getActiveUid();
+  const myUid = getActiveUid() || ensureDeviceUser().uid;
   const nowMs = Date.now();
 
   db.collection("global_lounge_messages").add({
@@ -3641,7 +3763,7 @@ function sendChatMessage() {
 
   const msg = filterOffensiveWords(box.value.trim());
   const myName = getActiveName();
-  const myUid = getActiveUid();
+  const myUid = getActiveUid() || ensureDeviceUser().uid;
   const nowMs = Date.now();
 
   db.collection("global_lounge_messages").add({
@@ -3827,23 +3949,35 @@ function stopRadio() {
 }
 
 function startGlobalHudSync() {
-  if (!db) return;
+  if (hudUsersUnsubscribe) {
+    hudUsersUnsubscribe();
+    hudUsersUnsubscribe = null;
+  }
+  const hudEl = document.getElementById('top-hud-count');
+  if (!db) {
+    if (hudEl) hudEl.innerText = "0";
+    return;
+  }
+
   try {
-    if (globalHudUnsubscribe) return;
-    globalHudUnsubscribe = db.collection("users").limit(500).onSnapshot((snapshot) => {
+    hudUsersUnsubscribe = db.collection("users").limit(100).onSnapshot((snapshot) => {
       let activeCount = 0;
+      const seenUids = new Set();
       snapshot.forEach(docSnap => {
-        if (isUserRecentlyActive(docSnap.data())) activeCount++;
+        const user = docSnap.data() || {};
+        const uid = user.uid || docSnap.id;
+        if (!uid || seenUids.has(uid)) return;
+        if (isUserRecentlyActive(user)) {
+          seenUids.add(uid);
+          activeCount++;
+        }
       });
-      const hudEl = document.getElementById('top-hud-count');
       if (hudEl) hudEl.innerText = String(activeCount);
-    }, (error) => {
-      console.error("Online users listener failed:", error);
-      const hudEl = document.getElementById('top-hud-count');
+    }, () => {
       if (hudEl) hudEl.innerText = "0";
     });
-  } catch (error) {
-    console.error("Could not start online users listener:", error);
+  } catch (e) {
+    if (hudEl) hudEl.innerText = "0";
   }
 }
 
@@ -3938,6 +4072,9 @@ function playYouTubeTrack() {
 }
 
 function saveProfileDetails() {
+  if (isExplicitlySignedOut && !getActiveUid()) {
+    ensureDeviceUser();
+  }
   const name = document.getElementById('edit-name').value.trim();
   const bio = document.getElementById('edit-bio').value.trim();
   const region = document.getElementById('edit-region').value.trim();
@@ -3950,6 +4087,9 @@ function saveProfileDetails() {
 
   renderAllAvatars();
   syncUserProfileToDb();
+  startPresenceHeartbeat();
+  startPkInviteListener();
+  startCallInviteListener();
   closeTikTokModal('profile-modal');
   alert("Profile dashboard updated!");
 }
