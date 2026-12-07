@@ -175,22 +175,6 @@ html, body {
   gap: 6px;
 }
 
-.top-comment-icon-btn {
-  background: rgba(24, 24, 27, 0.94);
-  border: 1px solid rgba(37, 244, 238, 0.5);
-  color: #fff;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  font-size: 0.85rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  pointer-events: auto !important;
-  flex-shrink: 0;
-}
-
 .lowered-comment-btn {
   position: absolute;
   top: calc(max(10px, env(safe-area-inset-top)) + 52px);
@@ -1184,7 +1168,6 @@ html, body {
     </div>
 
     <div class="right-header-group">
-      <button type="button" class="top-comment-icon-btn" onclick="openTopCommentsModal()" title="Comments">💬</button>
       <div class="active-users-pill" onclick="openGlobalChatTab()">🟢 <span id="top-hud-count">0</span></div>
     </div>
   </div>
