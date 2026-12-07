@@ -1455,7 +1455,7 @@ const rtcConfig = {
 const ONLINE_WINDOW_MS = 2 * 60 * 1000;
 
 let auth = null, db = null, storage = null, currentUser = null;
-let chatMessagesUnsubscribe = null, pkInviteUnsubscribe = null, feedUnsubscribe = null, channelVideosUnsubscribe = null;
+let chatMessagesUnsubscribe = null, pkInviteUnsubscribe = null, feedUnsubscribe = null, channelVideosUnsubscribe = null, globalHudUnsubscribe = null;
 let activeCommentVideoId = null, currentActivePostId = null, currentShareUrl = "";
 let currentLoveCount = 0;
 let currentRoseCount = 0;
@@ -1804,8 +1804,10 @@ function getDocMillis(ts) {
 }
 
 function isUserRecentlyActive(userData) {
-  const ms = getDocMillis(userData && userData.lastActive);
-  return ms > 0 && (Date.now() - ms) <= ONLINE_WINDOW_MS;
+  if (!userData || userData.isOnline !== true) return false;
+  const ms = getDocMillis(userData.lastActive);
+  const age = Date.now() - ms;
+  return ms > 0 && age >= -30000 && age <= ONLINE_WINDOW_MS;
 }
 
 function loadPersistedCounters() {
@@ -2050,26 +2052,41 @@ function initFirebaseSafe() {
     }
 
     auth.onAuthStateChanged((user) => {
+      currentUser = user || null;
+
       if (user) {
-        currentUser = user;
         safeStorageSet('vibepulse_uid', user.uid);
-        safeStorageSet('vibepulse_name', user.displayName || (user.email ? user.email.split('@')[0] : getActiveName()));
+        if (user.displayName) {
+          safeStorageSet('vibepulse_name', user.displayName);
+        } else if (user.email) {
+          safeStorageSet('vibepulse_name', user.email.split('@')[0]);
+        }
+        loadPersistedCounters();
+        renderAllAvatars();
+        renderCounters();
+        renderFreeGiftsPicker();
+        loadUgcVideoFeed();
+        loadMyChannelVideos();
+        syncUserProfileToDb();
+        startPresenceHeartbeat();
       } else {
-        currentUser = null;
+        stopPresenceHeartbeat();
+        loadPersistedCounters();
+        renderAllAvatars();
+        renderCounters();
+        renderFreeGiftsPicker();
+        loadUgcVideoFeed();
+        loadMyChannelVideos();
       }
-      loadPersistedCounters();
-      renderAllAvatars();
-      renderCounters();
-      renderFreeGiftsPicker();
-      loadUgcVideoFeed();
-      loadMyChannelVideos();
-      syncUserProfileToDb();
-      startPresenceHeartbeat();
+
       startGlobalHudSync();
       startGlobalChatListener();
       startPkInviteListener();
       startCallInviteListener();
-    }, () => {});
+    }, (error) => {
+      console.error('Firebase authentication state error:', error);
+      stopPresenceHeartbeat();
+    });
   } catch (e) {}
 }
 
@@ -2083,7 +2100,6 @@ window.addEventListener('DOMContentLoaded', () => {
   loadUgcVideoFeed();
   loadMyChannelVideos();
   updateLiveTranslationPreview();
-  startPresenceHeartbeat();
   startGlobalHudSync();
   startGlobalChatListener();
   startPkInviteListener();
@@ -2113,26 +2129,54 @@ function toggleThemeMode() {
   }
 }
 
+function stopPresenceHeartbeat() {
+  if (presenceTimer) {
+    clearInterval(presenceTimer);
+    presenceTimer = null;
+  }
+}
+
+function writeMyPresence(isOnline) {
+  const user = auth && auth.currentUser;
+  if (!db || !user || !user.uid || !navigator.onLine) return Promise.resolve(false);
+
+  return db.collection("users").doc(user.uid).set({
+    uid: user.uid,
+    isOnline: !!isOnline,
+    lastActive: firebase.firestore.FieldValue.serverTimestamp()
+  }, { merge: true }).then(() => true).catch((error) => {
+    console.warn("Presence update failed:", error);
+    return false;
+  });
+}
+
 function startPresenceHeartbeat() {
-  if (presenceTimer) clearInterval(presenceTimer);
+  stopPresenceHeartbeat();
+
+  const user = auth && auth.currentUser;
+  if (!user || !user.uid || !db) return;
+
+  // Mark this authenticated account online immediately, then refresh while the app is active.
+  writeMyPresence(true);
   presenceTimer = setInterval(() => {
-    if (!document.hidden && navigator.onLine && db) {
-      db.collection("users").doc(getActiveUid()).set({
-        lastActive: firebase.firestore.FieldValue.serverTimestamp()
-      }, { merge: true }).catch(() => {});
+    const activeUser = auth && auth.currentUser;
+    if (activeUser && activeUser.uid === user.uid && !document.hidden && navigator.onLine) {
+      writeMyPresence(true);
     }
   }, 45000);
 }
 
 function syncUserProfileToDb() {
-  if (!db) return;
-  const myUid = getActiveUid();
+  const signedInUser = auth && auth.currentUser;
+  if (!db || !signedInUser || !signedInUser.uid) return;
+  const myUid = signedInUser.uid;
   const name = getActiveName();
   const bio = safeStorageGet('vibepulse_bio') || "";
   const region = safeStorageGet('vibepulse_region') || "Vietnam";
   const age = parseInt(safeStorageGet('vibepulse_age') || "25", 10) || 25;
 
   db.collection("users").doc(myUid).get().then((docSnap) => {
+    if (!auth || !auth.currentUser || auth.currentUser.uid !== myUid) return null;
     if (docSnap.exists) {
       const data = docSnap.data();
       if (typeof data.lovesCount === "number") {
@@ -2159,6 +2203,7 @@ function syncUserProfileToDb() {
       avatar: myAvatarPhotoUrl || "",
       lovesCount: currentLoveCount,
       visitorsCount: myVisitorsCount,
+      isOnline: true,
       lastActive: firebase.firestore.FieldValue.serverTimestamp()
     }, { merge: true });
   }).catch(() => {});
@@ -2262,27 +2307,58 @@ function submitEmailSignIn() {
   }
 }
 
-function submitQuickCreatorLogin(customName) {
+async function submitQuickCreatorLogin(customName) {
   const chosenName = customName || (document.getElementById('auth-username-input').value || '').trim() || "Creator_Pro";
-  if (auth) {
-    auth.signInAnonymously().catch(() => {});
+  if (!auth) {
+    alert("Authentication is unavailable. Please check the Firebase configuration and connection.");
+    return;
   }
-  safeStorageSet('vibepulse_name', chosenName);
-  loadPersistedCounters();
-  renderAllAvatars();
-  renderCounters();
-  syncUserProfileToDb();
-  closeTikTokModal('auth-account-modal');
-  alert(`Signed in as @${chosenName}!`);
+
+  try {
+    const credential = await auth.signInAnonymously();
+    currentUser = credential.user;
+    safeStorageSet('vibepulse_uid', credential.user.uid);
+    safeStorageSet('vibepulse_name', chosenName);
+    loadPersistedCounters();
+    renderAllAvatars();
+    renderCounters();
+    await syncUserProfileToDb();
+    startPresenceHeartbeat();
+    closeTikTokModal('auth-account-modal');
+    alert(`Signed in as @${chosenName}!`);
+  } catch (error) {
+    alert("Quick sign-in failed: " + (error.message || error));
+  }
 }
 
-function handleUserSignOut() {
-  if (auth) auth.signOut().catch(() => {});
-  const freshId = 'usr_' + Math.random().toString(36).substring(2, 9);
-  safeStorageSet('vibepulse_uid', freshId);
+async function handleUserSignOut() {
+  const user = auth && auth.currentUser;
+  stopPresenceHeartbeat();
+
+  // Set isOnline=false on the exact Firebase account before signing it out.
+  if (user && db) {
+    try {
+      await db.collection("users").doc(user.uid).set({
+        isOnline: false,
+        lastActive: firebase.firestore.FieldValue.serverTimestamp()
+      }, { merge: true });
+    } catch (error) {
+      console.warn("Could not immediately update offline status; the online timeout will expire it:", error);
+    }
+  }
+
+  try {
+    if (auth) await auth.signOut();
+  } catch (error) {
+    alert("Sign-out failed: " + (error.message || error));
+    if (auth && auth.currentUser) startPresenceHeartbeat();
+    return;
+  }
+
+  currentUser = null;
+  safeStorageSet('vibepulse_uid', 'guest_' + Math.random().toString(36).slice(2, 10));
   safeStorageSet('vibepulse_name', 'Guest');
   safeStorageRemove('vibepulse_avatar');
-  currentUser = null;
   myAvatarPhotoUrl = "";
   currentLoveCount = 0;
   currentRoseCount = 0;
@@ -2290,8 +2366,8 @@ function handleUserSignOut() {
   renderAllAvatars();
   renderCounters();
   loadMyChannelVideos();
-  alert("Signed out successfully!");
   closeTikTokModal('profile-modal');
+  alert("Signed out successfully!");
 }
 
 function openVisitedUserProfile(name, avatarUrl, uid) {
@@ -3753,17 +3829,22 @@ function stopRadio() {
 function startGlobalHudSync() {
   if (!db) return;
   try {
-    db.collection("users").limit(100).onSnapshot((snapshot) => {
+    if (globalHudUnsubscribe) return;
+    globalHudUnsubscribe = db.collection("users").limit(500).onSnapshot((snapshot) => {
       let activeCount = 0;
       snapshot.forEach(docSnap => {
-        if (isUserRecentlyActive(docSnap.data())) {
-          activeCount++;
-        }
+        if (isUserRecentlyActive(docSnap.data())) activeCount++;
       });
       const hudEl = document.getElementById('top-hud-count');
-      if (hudEl) hudEl.innerText = String(Math.max(activeCount, 1));
-    }, () => {});
-  } catch (e) {}
+      if (hudEl) hudEl.innerText = String(activeCount);
+    }, (error) => {
+      console.error("Online users listener failed:", error);
+      const hudEl = document.getElementById('top-hud-count');
+      if (hudEl) hudEl.innerText = "0";
+    });
+  } catch (error) {
+    console.error("Could not start online users listener:", error);
+  }
 }
 
 function triggerAction(action) {
