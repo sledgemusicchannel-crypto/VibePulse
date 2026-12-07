@@ -175,17 +175,44 @@ html, body {
   gap: 6px;
 }
 
-.top-comment-btn {
-  background: rgba(24, 24, 27, 0.92);
-  border: 1px solid rgba(37, 244, 238, 0.45);
+.top-comment-icon-btn {
+  background: rgba(24, 24, 27, 0.94);
+  border: 1px solid rgba(37, 244, 238, 0.5);
   color: #fff;
-  padding: 5px 9px;
-  border-radius: 14px;
-  font-size: 0.68rem;
-  font-weight: 700;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  font-size: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
-  white-space: nowrap;
   pointer-events: auto !important;
+  flex-shrink: 0;
+}
+
+.lowered-comment-btn {
+  position: absolute;
+  top: calc(max(10px, env(safe-area-inset-top)) + 52px);
+  right: 12px;
+  z-index: 520;
+  background: rgba(15, 15, 20, 0.92);
+  border: 1px solid rgba(37, 244, 238, 0.55);
+  color: #fff;
+  padding: 6px 11px;
+  border-radius: 16px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.7);
+  pointer-events: auto !important;
+}
+
+.lowered-comment-btn:active {
+  transform: scale(0.94);
 }
 
 .active-users-pill {
@@ -326,9 +353,9 @@ html, body {
 
 .video-overlay-info {
   position: absolute;
-  bottom: 280px;
+  bottom: 245px;
   left: 14px;
-  right: 78px;
+  right: 84px;
   z-index: 20;
   display: flex;
   flex-direction: column;
@@ -380,19 +407,19 @@ html, body {
 
 .video-side-actions {
   position: absolute;
-  bottom: 282px;
+  bottom: 242px;
   right: 12px;
   z-index: 400 !important;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   pointer-events: auto !important;
 }
 
 .video-action-btn {
-  background: rgba(15, 15, 20, 0.62);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(15, 15, 20, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.18);
   border-radius: 12px;
   padding: 5px 7px;
   color: white;
@@ -406,7 +433,7 @@ html, body {
   pointer-events: auto !important;
   z-index: 401 !important;
   position: relative;
-  min-width: 52px;
+  min-width: 56px;
 }
 
 .video-action-btn span {
@@ -416,7 +443,7 @@ html, body {
 
 .video-delete-badge {
   position: absolute;
-  top: 62px;
+  top: 96px;
   right: 12px;
   background: rgba(239, 68, 68, 0.92);
   color: white;
@@ -566,7 +593,7 @@ html, body {
 
 .live-pk-controls-row {
   position: absolute;
-  top: calc(max(8px, env(safe-area-inset-top)) + 48px);
+  top: calc(max(8px, env(safe-area-inset-top)) + 88px);
   right: 12px;
   display: block;
   z-index: 2600 !important;
@@ -1157,10 +1184,12 @@ html, body {
     </div>
 
     <div class="right-header-group">
-      <button type="button" class="top-comment-btn" onclick="openTopCommentsModal()" title="Comments">💬 Comments</button>
+      <button type="button" class="top-comment-icon-btn" onclick="openTopCommentsModal()" title="Comments">💬</button>
       <div class="active-users-pill" onclick="openGlobalChatTab()">🟢 <span id="top-hud-count">0</span></div>
     </div>
   </div>
+
+  <button type="button" class="lowered-comment-btn" id="lowered-comment-trigger" onclick="openTopCommentsModal()" title="Open Comments">💬 Comments</button>
 
   <div class="feature-menu-panel" id="feature-dropdown-menu">
     <button type="button" class="menu-item-btn" onclick="openGlobalChatTab(); toggleFeatureMenu();">💬 Global Lounge Chat Tab</button>
@@ -2750,7 +2779,7 @@ function playChannelVideo(videoUrl, title) {
   preview.innerHTML = `
     <div style="width:100%; height:100%; position:relative; background:#000; display:flex; justify-content:center; align-items:center;">
       <video id="active-channel-player" src="${videoUrl}" autoplay controls playsinline style="width:100%; height:100%; object-fit:cover;"></video>
-      <div style="position:absolute; top:66px; left:14px; color:#fff; font-weight:bold; font-size:0.85rem; text-shadow:0 2px 4px rgba(0,0,0,0.9); z-index:100; pointer-events:none;">
+      <div style="position:absolute; top:96px; left:14px; color:#fff; font-weight:bold; font-size:0.85rem; text-shadow:0 2px 4px rgba(0,0,0,0.9); z-index:100; pointer-events:none;">
         📺 ${escapeHtml(title || 'Channel Video')}
       </div>
     </div>
@@ -3348,7 +3377,7 @@ function renderLiveCameraView(stream, isPkConnected, opponentName = "Opponent") 
         <video id="opponent-live-video" autoplay playsinline style="width:100%;height:100%;object-fit:cover;"></video>
       </div>
     </div>
-    <div id="pk-connection-status" style="position:absolute;top:104px;left:50%;transform:translateX(-50%);z-index:20;background:rgba(0,0,0,.74);color:#fff;padding:5px 10px;border-radius:8px;font-size:.65rem;max-width:90%;text-align:center;pointer-events:none;">🎤 Your microphone is on. Open PK Settings to invite or manage PK.</div>
+    <div id="pk-connection-status" style="position:absolute;top:128px;left:50%;transform:translateX(-50%);z-index:20;background:rgba(0,0,0,.74);color:#fff;padding:5px 10px;border-radius:8px;font-size:.65rem;max-width:90%;text-align:center;pointer-events:none;">🎤 Your microphone is on. Open PK Settings to invite or manage PK.</div>
     <div class="live-pk-controls-row">
       <button type="button" id="pk-settings-btn" class="pk-settings-trigger" onclick="togglePkSettingsMenu(event)">⚙️ PK Settings ▾</button>
       <div id="pk-settings-menu" class="pk-settings-menu" onclick="event.stopPropagation()">
