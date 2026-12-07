@@ -177,15 +177,15 @@ html, body {
 
 .lowered-comment-btn {
   position: absolute;
-  top: calc(max(10px, env(safe-area-inset-top)) + 52px);
-  right: 12px;
+  top: calc(max(10px, env(safe-area-inset-top)) + 48px);
+  left: 58px;
   z-index: 520;
   background: rgba(15, 15, 20, 0.92);
   border: 1px solid rgba(37, 244, 238, 0.55);
   color: #fff;
-  padding: 6px 11px;
-  border-radius: 16px;
-  font-size: 0.7rem;
+  padding: 5px 10px;
+  border-radius: 15px;
+  font-size: 0.68rem;
   font-weight: 800;
   display: inline-flex;
   align-items: center;
@@ -337,9 +337,9 @@ html, body {
 
 .video-overlay-info {
   position: absolute;
-  bottom: 245px;
+  bottom: 274px;
   left: 14px;
-  right: 84px;
+  right: 76px;
   z-index: 20;
   display: flex;
   flex-direction: column;
@@ -391,37 +391,37 @@ html, body {
 
 .video-side-actions {
   position: absolute;
-  bottom: 242px;
+  bottom: 274px;
   right: 12px;
   z-index: 400 !important;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   pointer-events: auto !important;
 }
 
 .video-action-btn {
-  background: rgba(15, 15, 20, 0.68);
+  background: rgba(15, 15, 20, 0.72);
   border: 1px solid rgba(255, 255, 255, 0.18);
   border-radius: 12px;
-  padding: 5px 7px;
+  padding: 5px 6px;
   color: white;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 2px;
   cursor: pointer;
-  font-size: 1.05rem;
+  font-size: 0.98rem;
   text-shadow: 0 2px 6px rgba(0,0,0,0.8);
   pointer-events: auto !important;
   z-index: 401 !important;
   position: relative;
-  min-width: 56px;
+  min-width: 52px;
 }
 
 .video-action-btn span {
-  font-size: 0.58rem;
+  font-size: 0.56rem;
   font-weight: 700;
 }
 
@@ -443,7 +443,7 @@ html, body {
 
 .left-side-floating-controls {
   position: absolute;
-  top: 66px;
+  top: 96px;
   left: 12px;
   z-index: 500;
   display: flex;
@@ -2695,7 +2695,6 @@ function loadUgcVideoFeed() {
               <div class="video-caption">${escapeHtml(safeCaption)}</div>
             </div>
             <div class="video-side-actions">
-              <button type="button" class="video-action-btn" onclick="openCommentsModal('${postId}')">💬<span>Comments</span></button>
               <button type="button" class="video-action-btn" onclick="openFreeGiftsModal()">🎁<span>Free Gifts</span></button>
               <button type="button" class="video-action-btn" onclick="openShareModal('${safeVideoUrl}')">🔗<span>Share</span></button>
               <button type="button" class="video-action-btn" onclick="repostCurrentVideo('${safeVideoUrl}', '${escapeHtml(safeTitle)}')">🔄<span>Repost</span></button>
@@ -2791,7 +2790,6 @@ function renderSampleFeed(container) {
         <div class="video-caption">Welcome to VibePulse! Tap '+' to upload videos and send free gifts 🎁. #VibePulse</div>
       </div>
       <div class="video-side-actions">
-        <button type="button" class="video-action-btn" onclick="openCommentsModal('sample_1')">💬<span>Comments</span></button>
         <button type="button" class="video-action-btn" onclick="openFreeGiftsModal()">🎁<span>Free Gifts</span></button>
         <button type="button" class="video-action-btn" onclick="openShareModal('${sampleUrl}')">🔗<span>Share</span></button>
         <button type="button" class="video-action-btn" onclick="repostCurrentVideo('${sampleUrl}', 'Welcome Clip')">🔄<span>Repost</span></button>
