@@ -175,6 +175,19 @@ html, body {
   gap: 6px;
 }
 
+.top-comment-btn {
+  background: rgba(24, 24, 27, 0.92);
+  border: 1px solid rgba(37, 244, 238, 0.45);
+  color: #fff;
+  padding: 5px 9px;
+  border-radius: 14px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  pointer-events: auto !important;
+}
+
 .active-users-pill {
   background: rgba(24, 24, 27, 0.92);
   border: 1px solid rgba(34, 197, 94, 0.45);
@@ -1144,7 +1157,8 @@ html, body {
     </div>
 
     <div class="right-header-group">
-      <div class="active-users-pill" onclick="openGlobalChatTab()">🟢 <span id="top-hud-count">0</span> Online</div>
+      <button type="button" class="top-comment-btn" onclick="openTopCommentsModal()" title="Comments">💬 Comments</button>
+      <div class="active-users-pill" onclick="openGlobalChatTab()">🟢 <span id="top-hud-count">0</span></div>
     </div>
   </div>
 
@@ -2777,6 +2791,9 @@ function renderSampleFeed(container) {
 
 function setupFeedScrollObserver() {
   const items = document.querySelectorAll('.video-feed-item');
+  if (!currentActivePostId && items.length > 0) {
+    currentActivePostId = items[0].dataset.postId || null;
+  }
   const observer = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
       const vid = entry.target.querySelector('video');
@@ -2799,11 +2816,27 @@ function toggleFollowUser(authorName, btn) {
   }
 }
 
+function openTopCommentsModal() {
+  let targetPostId = currentActivePostId;
+  if (!targetPostId) {
+    const firstItem = document.querySelector('#ugc-video-feed .video-feed-item[data-post-id]');
+    if (firstItem) targetPostId = firstItem.dataset.postId;
+  }
+  if (!targetPostId) {
+    targetPostId = 'sample_1';
+  }
+  openCommentsModal(targetPostId);
+}
+
 function openCommentsModal(postId) {
   activeCommentVideoId = postId;
   openTikTokModal('comments-modal');
   const container = document.getElementById('video-comments-list');
-  if (!container || !db) return;
+  if (!container) return;
+  if (!db) {
+    container.innerHTML = `<div style="font-size:0.75rem; color:#a1a1aa; text-align:center;">No comments yet. Be the first to comment!</div>`;
+    return;
+  }
   db.collection("ugc_videos").doc(postId).collection("comments").orderBy("timestamp", "asc").onSnapshot((snapshot) => {
     container.innerHTML = '';
     if (snapshot.empty) { container.innerHTML = `<div style="font-size:0.75rem; color:#a1a1aa; text-align:center;">No comments yet. Be the first to comment!</div>`; return; }
