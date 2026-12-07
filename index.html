@@ -313,9 +313,9 @@ html, body {
 
 .video-overlay-info {
   position: absolute;
-  bottom: 244px;
+  bottom: 280px;
   left: 14px;
-  right: 72px;
+  right: 78px;
   z-index: 20;
   display: flex;
   flex-direction: column;
@@ -331,11 +331,14 @@ html, body {
 }
 
 .video-author-name {
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   font-weight: 800;
   color: #fff;
   cursor: pointer;
   pointer-events: auto !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .follow-action-btn {
@@ -352,48 +355,49 @@ html, body {
 }
 
 .video-caption {
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   color: #f4f4f5;
   line-height: 1.32;
-  max-height: 3.9em;
+  max-height: 2.65em;
   overflow: hidden;
   display: -webkit-box;
-  -webkit-line-clamp: 3;
+  -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
 }
 
 .video-side-actions {
   position: absolute;
-  bottom: 246px;
+  bottom: 282px;
   right: 12px;
   z-index: 400 !important;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 11px;
+  gap: 9px;
   pointer-events: auto !important;
 }
 
 .video-action-btn {
-  background: rgba(15, 15, 20, 0.55);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(15, 15, 20, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 12px;
-  padding: 6px 7px;
+  padding: 5px 7px;
   color: white;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 2px;
   cursor: pointer;
-  font-size: 1.15rem;
+  font-size: 1.05rem;
   text-shadow: 0 2px 6px rgba(0,0,0,0.8);
   pointer-events: auto !important;
   z-index: 401 !important;
   position: relative;
+  min-width: 52px;
 }
 
 .video-action-btn span {
-  font-size: 0.6rem;
+  font-size: 0.58rem;
   font-weight: 700;
 }
 
@@ -1857,6 +1861,10 @@ function getActiveName() {
   return safeStorageGet('vibepulse_name') || "Guest";
 }
 
+function hasActiveSession() {
+  return !isExplicitlySignedOut && Boolean(getActiveUid());
+}
+
 function getDocMillis(ts) {
   if (!ts) return 0;
   if (typeof ts.toMillis === 'function') return ts.toMillis();
@@ -2364,6 +2372,8 @@ function submitCreateAccount() {
       renderAllAvatars();
       renderCounters();
       syncUserProfileToDb();
+      startGlobalChatListener();
+      loadModalChatMessages();
       closeTikTokModal('auth-account-modal');
       alert(`Account created! Welcome, @${displayName}.`);
     }).catch((err) => {
@@ -2401,6 +2411,8 @@ function submitEmailSignIn() {
       renderAllAvatars();
       renderCounters();
       syncUserProfileToDb();
+      startGlobalChatListener();
+      loadModalChatMessages();
       closeTikTokModal('auth-account-modal');
       alert(`Signed in as @${name}!`);
     }).catch((err) => {
@@ -2428,6 +2440,8 @@ function submitQuickCreatorLogin(customName) {
       renderAllAvatars();
       renderCounters();
       syncUserProfileToDb();
+      startGlobalChatListener();
+      loadModalChatMessages();
     }).catch(() => {});
   } else {
     const dev = ensureDeviceUser();
@@ -2438,6 +2452,8 @@ function submitQuickCreatorLogin(customName) {
     renderAllAvatars();
     renderCounters();
     syncUserProfileToDb();
+    startGlobalChatListener();
+    loadModalChatMessages();
   }
   closeTikTokModal('auth-account-modal');
   alert(`Signed in as @${chosenName}!`);
@@ -2471,6 +2487,8 @@ function handleUserSignOut() {
   renderCounters();
   loadMyChannelVideos();
   startGlobalHudSync();
+  startGlobalChatListener();
+  loadModalChatMessages();
   alert("Signed out successfully!");
   closeTikTokModal('profile-modal');
 }
@@ -3645,18 +3663,31 @@ function openGlobalChatTab() {
 
 function startGlobalChatListener() {
   const container = document.getElementById('chat-messages-container');
-  if (!container || !db) return;
+  if (!container) return;
 
   if (chatMessagesUnsubscribe) {
     chatMessagesUnsubscribe();
     chatMessagesUnsubscribe = null;
   }
 
+  renderedChatKeys.clear();
+
+  if (!hasActiveSession()) {
+    container.innerHTML = `<div class="chat-bubble">🔒 <b>Signed Out:</b> Sign in via Profile to view and send Global Lounge chat.</div>`;
+    return;
+  }
+
+  if (!db) return;
+
   try {
     chatMessagesUnsubscribe = db.collection("global_lounge_messages")
       .orderBy("createdAtMs", "desc")
       .limit(50)
       .onSnapshot((snapshot) => {
+        if (!hasActiveSession()) {
+          container.innerHTML = `<div class="chat-bubble">🔒 <b>Signed Out:</b> Sign in via Profile to view and send Global Lounge chat.</div>`;
+          return;
+        }
         const wasNearBottom = isChatNearBottom(container);
         const docs = [];
         snapshot.forEach(doc => docs.push({ id: doc.id, data: doc.data() || {} }));
@@ -3690,10 +3721,21 @@ function startGlobalChatListener() {
 
 function loadModalChatMessages() {
   const listContainer = document.getElementById('global-modal-messages-list');
-  if (!listContainer || !db) return;
+  if (!listContainer) return;
   attachChatScrollIsolation();
 
+  if (!hasActiveSession()) {
+    listContainer.innerHTML = `<div style="font-size:0.75rem; color:#a1a1aa; text-align:center; padding:16px;">🔒 You are signed out. Sign in via Profile to view Global Lounge messages.</div>`;
+    return;
+  }
+
+  if (!db) return;
+
   db.collection("global_lounge_messages").orderBy("createdAtMs", "desc").limit(50).get().then((snapshot) => {
+    if (!hasActiveSession()) {
+      listContainer.innerHTML = `<div style="font-size:0.75rem; color:#a1a1aa; text-align:center; padding:16px;">🔒 You are signed out. Sign in via Profile to view Global Lounge messages.</div>`;
+      return;
+    }
     listContainer.innerHTML = '';
     if (snapshot.empty) {
       listContainer.innerHTML = `<div style="font-size:0.75rem; color:#a1a1aa; text-align:center;">No messages yet. Start chatting!</div>`;
@@ -3733,11 +3775,15 @@ function loadModalChatMessages() {
 function sendModalChatMessage() {
   const input = document.getElementById('global-modal-chat-input');
   if (!input || !input.value.trim()) return;
+  if (!hasActiveSession()) {
+    alert("Please sign in via Profile to send messages in Global Lounge.");
+    return;
+  }
   if (!db) { alert("Chat is unavailable because Firestore is not connected."); return; }
 
   const text = filterOffensiveWords(input.value.trim());
   const myName = getActiveName();
-  const myUid = getActiveUid() || ensureDeviceUser().uid;
+  const myUid = getActiveUid();
   const nowMs = Date.now();
 
   db.collection("global_lounge_messages").add({
@@ -3759,11 +3805,15 @@ function sendModalChatMessage() {
 function sendChatMessage() {
   const box = document.getElementById('chat-box');
   if (!box || !box.value.trim()) return;
+  if (!hasActiveSession()) {
+    alert("Please sign in via Profile to send messages in Global Lounge.");
+    return;
+  }
   if (!db) { alert("Chat is unavailable because Firestore is not connected."); return; }
 
   const msg = filterOffensiveWords(box.value.trim());
   const myName = getActiveName();
-  const myUid = getActiveUid() || ensureDeviceUser().uid;
+  const myUid = getActiveUid();
   const nowMs = Date.now();
 
   db.collection("global_lounge_messages").add({
@@ -4090,6 +4140,8 @@ function saveProfileDetails() {
   startPresenceHeartbeat();
   startPkInviteListener();
   startCallInviteListener();
+  startGlobalChatListener();
+  loadModalChatMessages();
   closeTikTokModal('profile-modal');
   alert("Profile dashboard updated!");
 }
