@@ -1583,74 +1583,86 @@ const radioStationPresets = {
   lofi: {
     label: "Chill & Groove Salad",
     urls: [
-      "https://ice2.somafm.com/groovesalad-128-mp3",
       "https://ice4.somafm.com/groovesalad-128-mp3",
       "https://ice6.somafm.com/groovesalad-128-mp3",
-      "https://ice1.somafm.com/groovesalad-128-mp3"
-    ]
+      "https://stream.radioparadise.com/mellow-192"
+    ],
+    notes: [220.00, 261.63, 329.63, 392.00],
+    wave: "sine"
   },
   retro90s: {
     label: "80s & 90s Retro Hits",
     urls: [
       "https://ice2.somafm.com/u80s-128-mp3",
       "https://ice4.somafm.com/u80s-128-mp3",
-      "https://ice6.somafm.com/u80s-128-mp3",
-      "https://ice1.somafm.com/u80s-128-mp3"
-    ]
+      "https://stream.radioparadise.com/mp3-192"
+    ],
+    notes: [261.63, 329.63, 392.00, 523.25],
+    wave: "triangle"
   },
   hiphop: {
     label: "Beats & Urban Flow",
     urls: [
       "https://ice2.somafm.com/fluid-128-mp3",
-      "https://ice4.somafm.com/fluid-128-mp3",
-      "https://ice6.somafm.com/fluid-128-mp3",
-      "https://ice1.somafm.com/fluid-128-mp3"
-    ]
+      "https://ice4.somafm.com/dubstep-128-aac",
+      "https://ice2.somafm.com/groovesalad-128-mp3",
+      "https://stream.radioparadise.com/mp3-192"
+    ],
+    notes: [110.00, 146.83, 164.81, 220.00],
+    wave: "triangle"
   },
   rnb: {
     label: "Soul & Vocal Chill",
     urls: [
       "https://ice2.somafm.com/soul-128-mp3",
-      "https://ice4.somafm.com/soul-128-mp3",
-      "https://ice6.somafm.com/soul-128-mp3",
-      "https://ice1.somafm.com/soul-128-mp3"
-    ]
+      "https://ice2.somafm.com/groovesalad-128-mp3",
+      "https://stream.radioparadise.com/mellow-192"
+    ],
+    notes: [196.00, 246.94, 293.66, 369.99],
+    wave: "sine"
   },
   jazz: {
     label: "Global & Jazz Mix",
     urls: [
       "https://ice2.somafm.com/sonicuniverse-128-mp3",
       "https://ice4.somafm.com/sonicuniverse-128-mp3",
-      "https://ice6.somafm.com/sonicuniverse-128-mp3",
-      "https://ice1.somafm.com/sonicuniverse-128-mp3"
-    ]
+      "https://stream.radioparadise.com/mp3-192"
+    ],
+    notes: [220.00, 277.18, 329.63, 415.30],
+    wave: "sine"
   },
   synthwave: {
     label: "Electronic & Space",
     urls: [
       "https://ice2.somafm.com/spacestation-128-mp3",
-      "https://ice4.somafm.com/spacestation-128-mp3",
-      "https://ice6.somafm.com/spacestation-128-mp3",
-      "https://ice1.somafm.com/spacestation-128-mp3"
-    ]
+      "https://ice6.somafm.com/synphaera-256-mp3",
+      "https://ice2.somafm.com/dronezone-256-mp3",
+      "https://stream.radioparadise.com/mp3-192"
+    ],
+    notes: [146.83, 220.00, 293.66, 440.00],
+    wave: "sawtooth"
   },
   lounge: {
     label: "Lounge & Downtempo",
     urls: [
+      "https://ice1.somafm.com/secretagent-128-mp3",
       "https://ice2.somafm.com/secretagent-128-mp3",
-      "https://ice4.somafm.com/secretagent-128-mp3",
-      "https://ice6.somafm.com/secretagent-128-mp3",
-      "https://ice1.somafm.com/secretagent-128-mp3"
-    ]
+      "https://ice1.somafm.com/groovesalad-128-mp3",
+      "https://stream.radioparadise.com/mp3-192"
+    ],
+    notes: [196.00, 246.94, 293.66, 392.00],
+    wave: "triangle"
   },
   acoustic: {
     label: "Mellow & Acoustic",
     urls: [
-      "https://ice2.somafm.com/folkfwd-128-mp3",
-      "https://ice4.somafm.com/folkfwd-128-mp3",
-      "https://ice6.somafm.com/folkfwd-128-mp3",
-      "https://ice1.somafm.com/folkfwd-128-mp3"
-    ]
+      "https://stream.radioparadise.com/mellow-192",
+      "https://stream.radioparadise.com/mp3-192",
+      "https://ice2.somafm.com/folkfwd-128-aac",
+      "https://ice2.somafm.com/groovesalad-128-mp3"
+    ],
+    notes: [349.23, 440.00, 523.25, 587.33],
+    wave: "sine"
   }
 };
 
@@ -2661,7 +2673,6 @@ function loadUgcVideoFeed() {
               <button type="button" class="video-action-btn" onclick="openFreeGiftsModal()">🎁<span>Free Gifts</span></button>
               <button type="button" class="video-action-btn" onclick="openShareModal('${safeVideoUrl}')">🔗<span>Share</span></button>
               <button type="button" class="video-action-btn" onclick="repostCurrentVideo('${safeVideoUrl}', '${escapeHtml(safeTitle)}')">🔄<span>Repost</span></button>
-              <button type="button" class="video-action-btn" onclick="openDuetModal('${safeVideoUrl}')">👥<span>Duet</span></button>
             </div>
           `;
           feedContainer.appendChild(item);
@@ -2758,7 +2769,6 @@ function renderSampleFeed(container) {
         <button type="button" class="video-action-btn" onclick="openFreeGiftsModal()">🎁<span>Free Gifts</span></button>
         <button type="button" class="video-action-btn" onclick="openShareModal('${sampleUrl}')">🔗<span>Share</span></button>
         <button type="button" class="video-action-btn" onclick="repostCurrentVideo('${sampleUrl}', 'Welcome Clip')">🔄<span>Repost</span></button>
-        <button type="button" class="video-action-btn" onclick="openDuetModal('${sampleUrl}')">👥<span>Duet</span></button>
       </div>
     </div>
   `;
@@ -3853,28 +3863,33 @@ function stopSynthRadio() {
   }
 }
 
-function startSynthRadio() {
+function startSynthRadio(presetKey) {
   stopSynthRadio();
-  const ctx = getAudioContext();
-  if (!ctx) return;
+  const preset = radioStationPresets[presetKey] || radioStationPresets.lofi;
+  const notes = preset.notes || [220.00, 261.63, 329.63, 392.00];
+  const wave = preset.wave || 'sine';
+  let step = 0;
 
   const playCue = () => {
+    const ctx = getAudioContext();
+    if (!ctx) return;
     try {
       const now = ctx.currentTime;
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(523.25, now);
+      osc.type = wave;
+      osc.frequency.setValueAtTime(notes[step % notes.length], now);
       gain.gain.setValueAtTime(0.025, now);
-      gain.gain.exponentialRampToValueAtTime(0.0005, now + 0.65);
+      gain.gain.exponentialRampToValueAtTime(0.0005, now + 0.55);
       osc.connect(gain);
       gain.connect(ctx.destination);
       osc.start(now);
-      osc.stop(now + 0.68);
+      osc.stop(now + 0.58);
+      step++;
     } catch (e) {}
   };
   playCue();
-  radioSynthTimer = setInterval(playCue, 4500);
+  radioSynthTimer = setInterval(playCue, 4200);
 }
 
 function setupRadioAudioEvents() {
@@ -3920,8 +3935,8 @@ function playRadioPreset(presetKey, urlIndex = 0, explicitSession = null) {
   if (!audio) return;
 
   if (wrappedIndex >= preset.urls.length) {
-    setRadioStatus(`${preset.label} • Relays busy, retry or tap Relay`);
-    startSynthRadio();
+    setRadioStatus(`${preset.label} • Relays busy, tap Relay`);
+    startSynthRadio(presetKey);
     if (playBtn) playBtn.innerText = "⏸ Pause";
     return;
   }
