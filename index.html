@@ -1585,96 +1585,72 @@ const radioStationPresets = {
     urls: [
       "https://ice2.somafm.com/groovesalad-128-mp3",
       "https://ice4.somafm.com/groovesalad-128-mp3",
-      "https://ice6.somafm.com/groovesalad-128-mp3"
-    ],
-    notes: [220.00, 261.63, 329.63, 392.00, 329.63, 261.63],
-    tempoMs: 560,
-    noteDuration: 0.54,
-    wave: "sine"
+      "https://ice6.somafm.com/groovesalad-128-mp3",
+      "https://ice1.somafm.com/groovesalad-128-mp3"
+    ]
   },
   retro90s: {
     label: "80s & 90s Retro Hits",
     urls: [
       "https://ice2.somafm.com/u80s-128-mp3",
       "https://ice4.somafm.com/u80s-128-mp3",
-      "https://ice6.somafm.com/u80s-128-mp3"
-    ],
-    notes: [261.63, 392.00, 523.25, 493.88, 392.00, 329.63],
-    tempoMs: 320,
-    noteDuration: 0.28,
-    wave: "square"
+      "https://ice6.somafm.com/u80s-128-mp3",
+      "https://ice1.somafm.com/u80s-128-mp3"
+    ]
   },
   hiphop: {
     label: "Beats & Urban Flow",
     urls: [
       "https://ice2.somafm.com/fluid-128-mp3",
       "https://ice4.somafm.com/fluid-128-mp3",
-      "https://ice6.somafm.com/fluid-128-mp3"
-    ],
-    notes: [110.00, 110.00, 146.83, 130.81, 164.81, 146.83],
-    tempoMs: 380,
-    noteDuration: 0.24,
-    wave: "sawtooth"
+      "https://ice6.somafm.com/fluid-128-mp3",
+      "https://ice1.somafm.com/fluid-128-mp3"
+    ]
   },
   rnb: {
     label: "Soul & Vocal Chill",
     urls: [
       "https://ice2.somafm.com/soul-128-mp3",
       "https://ice4.somafm.com/soul-128-mp3",
-      "https://ice6.somafm.com/soul-128-mp3"
-    ],
-    notes: [196.00, 246.94, 293.66, 369.99, 329.63, 246.94],
-    tempoMs: 490,
-    noteDuration: 0.46,
-    wave: "sine"
+      "https://ice6.somafm.com/soul-128-mp3",
+      "https://ice1.somafm.com/soul-128-mp3"
+    ]
   },
   jazz: {
     label: "Global & Jazz Mix",
     urls: [
       "https://ice2.somafm.com/sonicuniverse-128-mp3",
       "https://ice4.somafm.com/sonicuniverse-128-mp3",
-      "https://ice6.somafm.com/sonicuniverse-128-mp3"
-    ],
-    notes: [220.00, 277.18, 329.63, 415.30, 493.88, 369.99],
-    tempoMs: 420,
-    noteDuration: 0.36,
-    wave: "triangle"
+      "https://ice6.somafm.com/sonicuniverse-128-mp3",
+      "https://ice1.somafm.com/sonicuniverse-128-mp3"
+    ]
   },
   synthwave: {
     label: "Electronic & Space",
     urls: [
       "https://ice2.somafm.com/spacestation-128-mp3",
       "https://ice4.somafm.com/spacestation-128-mp3",
-      "https://ice6.somafm.com/spacestation-128-mp3"
-    ],
-    notes: [146.83, 293.66, 220.00, 440.00, 329.63, 587.33],
-    tempoMs: 280,
-    noteDuration: 0.26,
-    wave: "sawtooth"
+      "https://ice6.somafm.com/spacestation-128-mp3",
+      "https://ice1.somafm.com/spacestation-128-mp3"
+    ]
   },
   lounge: {
     label: "Lounge & Downtempo",
     urls: [
       "https://ice2.somafm.com/secretagent-128-mp3",
       "https://ice4.somafm.com/secretagent-128-mp3",
-      "https://ice6.somafm.com/secretagent-128-mp3"
-    ],
-    notes: [185.00, 220.00, 277.18, 329.63, 277.18, 220.00],
-    tempoMs: 520,
-    noteDuration: 0.48,
-    wave: "triangle"
+      "https://ice6.somafm.com/secretagent-128-mp3",
+      "https://ice1.somafm.com/secretagent-128-mp3"
+    ]
   },
   acoustic: {
     label: "Mellow & Acoustic",
     urls: [
-      "https://ice2.somafm.com/folkfwd-128-aac",
-      "https://ice4.somafm.com/folkfwd-128-aac",
-      "https://ice6.somafm.com/folkfwd-128-aac"
-    ],
-    notes: [349.23, 440.00, 523.25, 659.25, 523.25, 440.00],
-    tempoMs: 450,
-    noteDuration: 0.4,
-    wave: "sine"
+      "https://ice2.somafm.com/folkfwd-128-mp3",
+      "https://ice4.somafm.com/folkfwd-128-mp3",
+      "https://ice6.somafm.com/folkfwd-128-mp3",
+      "https://ice1.somafm.com/folkfwd-128-mp3"
+    ]
   }
 };
 
@@ -3877,47 +3853,28 @@ function stopSynthRadio() {
   }
 }
 
-function startSynthRadio(presetKey) {
+function startSynthRadio() {
   stopSynthRadio();
-  const preset = radioStationPresets[presetKey] || radioStationPresets.lofi;
-  let step = 0;
   const ctx = getAudioContext();
   if (!ctx) return;
 
-  const playStep = () => {
+  const playCue = () => {
     try {
-      const baseNote = preset.notes[step % preset.notes.length];
       const now = ctx.currentTime;
-      const dur = preset.noteDuration || 0.36;
-
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
-      osc.type = preset.wave || 'sine';
-      osc.frequency.setValueAtTime(baseNote, now);
-      gain.gain.setValueAtTime(0.04, now);
-      gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(523.25, now);
+      gain.gain.setValueAtTime(0.025, now);
+      gain.gain.exponentialRampToValueAtTime(0.0005, now + 0.65);
       osc.connect(gain);
       gain.connect(ctx.destination);
       osc.start(now);
-      osc.stop(now + dur + 0.02);
-
-      // Add a distinct fifth/octave layer so each station groove is unmistakable
-      const harmonyOsc = ctx.createOscillator();
-      const harmonyGain = ctx.createGain();
-      harmonyOsc.type = 'sine';
-      harmonyOsc.frequency.setValueAtTime(baseNote * (step % 2 === 0 ? 1.5 : 2.0), now);
-      harmonyGain.gain.setValueAtTime(0.018, now);
-      harmonyGain.gain.exponentialRampToValueAtTime(0.0006, now + dur);
-      harmonyOsc.connect(harmonyGain);
-      harmonyGain.connect(ctx.destination);
-      harmonyOsc.start(now);
-      harmonyOsc.stop(now + dur + 0.02);
-
-      step++;
+      osc.stop(now + 0.68);
     } catch (e) {}
   };
-  playStep();
-  radioSynthTimer = setInterval(playStep, preset.tempoMs || 420);
+  playCue();
+  radioSynthTimer = setInterval(playCue, 4500);
 }
 
 function setupRadioAudioEvents() {
@@ -3931,7 +3888,7 @@ function setupRadioAudioEvents() {
     const preset = radioStationPresets[activeRadioPresetKey] || radioStationPresets.lofi;
     const playBtn = document.getElementById('radio-play-btn');
     if (playBtn) playBtn.innerText = "⏸ Pause";
-    setRadioStatus(`Live Stream: ${preset.label} (Relay #${activeRadioUrlIndex + 1})`);
+    setRadioStatus(`Playing Live Music: ${preset.label} (Relay #${activeRadioUrlIndex + 1})`);
   });
 
   audio.addEventListener('error', () => {
@@ -3963,8 +3920,8 @@ function playRadioPreset(presetKey, urlIndex = 0, explicitSession = null) {
   if (!audio) return;
 
   if (wrappedIndex >= preset.urls.length) {
-    setRadioStatus(`${preset.label} • Channel Synth`);
-    startSynthRadio(presetKey);
+    setRadioStatus(`${preset.label} • Relays busy, retry or tap Relay`);
+    startSynthRadio();
     if (playBtn) playBtn.innerText = "⏸ Pause";
     return;
   }
@@ -3975,14 +3932,14 @@ function playRadioPreset(presetKey, urlIndex = 0, explicitSession = null) {
   audio.load();
   audio.src = targetUrl;
   audio.load();
-  setRadioStatus(`Tuning ${preset.label} (${wrappedIndex + 1}/${preset.urls.length})...`);
+  setRadioStatus(`Buffering ${preset.label} (Relay #${wrappedIndex + 1}/${preset.urls.length})...`);
 
   radioFailoverTimer = setTimeout(() => {
     if (currentSession !== radioSessionId) return;
-    if (audio.paused || audio.readyState < 2) {
+    if (audio.paused && audio.readyState === 0) {
       playRadioPreset(presetKey, wrappedIndex + 1, currentSession);
     }
-  }, 2200);
+  }, 8500);
 
   const playPromise = audio.play();
   if (playPromise && typeof playPromise.then === 'function') {
@@ -3991,9 +3948,15 @@ function playRadioPreset(presetKey, urlIndex = 0, explicitSession = null) {
       clearRadioFailoverTimer();
       stopSynthRadio();
       if (playBtn) playBtn.innerText = "⏸ Pause";
-      setRadioStatus(`Live Stream: ${preset.label} (Relay #${wrappedIndex + 1})`);
-    }).catch(() => {
+      setRadioStatus(`Playing Live Music: ${preset.label} (Relay #${wrappedIndex + 1})`);
+    }).catch((err) => {
       if (currentSession !== radioSessionId) return;
+      if (err && err.name === 'NotAllowedError') {
+        clearRadioFailoverTimer();
+        setRadioStatus("Tap Play to allow audio playback");
+        if (playBtn) playBtn.innerText = "▶ Play";
+        return;
+      }
       clearRadioFailoverTimer();
       playRadioPreset(presetKey, wrappedIndex + 1, currentSession);
     });
@@ -4010,7 +3973,8 @@ function toggleRadio() {
   const playBtn = document.getElementById('radio-play-btn');
   if (!audio || !select) return;
 
-  const isPlayingStream = !audio.paused && !!audio.getAttribute('src');
+  const hasActiveSource = !!audio.getAttribute('src');
+  const isPlayingStream = !audio.paused && hasActiveSource;
   const isPlayingSynth = !!radioSynthTimer;
 
   if (isPlayingStream || isPlayingSynth) {
@@ -4020,6 +3984,15 @@ function toggleRadio() {
     stopSynthRadio();
     if (playBtn) playBtn.innerText = "▶ Play";
     setRadioStatus("Paused");
+  } else if (hasActiveSource && audio.paused && audio.readyState >= 2) {
+    stopSynthRadio();
+    audio.play().then(() => {
+      if (playBtn) playBtn.innerText = "⏸ Pause";
+      const preset = radioStationPresets[activeRadioPresetKey] || radioStationPresets.lofi;
+      setRadioStatus(`Playing Live Music: ${preset.label} (Relay #${activeRadioUrlIndex + 1})`);
+    }).catch(() => {
+      playRadioPreset(select.value, 0);
+    });
   } else {
     playRadioPreset(select.value, 0);
   }
